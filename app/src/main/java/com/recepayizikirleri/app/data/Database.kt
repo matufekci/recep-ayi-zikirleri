@@ -25,7 +25,7 @@ data class CompletionRecord(
 interface ZikirDao {
     @Query("SELECT * FROM zikir_progress ORDER BY programDay, zikirIndex")
     fun observeAll(): Flow<List<ZikirProgress>>
-    @Query("SELECT * FROM zikir_progress WHERE programDay=:day AND zikirIndex=:index LIMIT 1")
+    @Query("SELECT * FROM zikir_progress ORDER BY programDay, zikirIndex")\n    suspend fun getAllSnapshot(): List<ZikirProgress>\n    @Query("SELECT * FROM zikir_progress WHERE programDay=:day AND zikirIndex=:index LIMIT 1")
     suspend fun get(day: Int, index: Int): ZikirProgress?
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun put(item: ZikirProgress)
