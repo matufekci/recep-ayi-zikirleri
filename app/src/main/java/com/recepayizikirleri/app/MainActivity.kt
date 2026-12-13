@@ -159,7 +159,20 @@ class MainActivity : ComponentActivity() {
                                 pendingRestore = null
                                 if (uri != null) lifecycleScope.launch {
                                     runCatching { BackupManager.import(this@MainActivity, uri, dao) }
-                                        .onSuccess { Toast.makeText(this@MainActivity, "Yedek geri yüklendi.", Toast.LENGTH_LONG).show() }
+                                         .onSuccess {
+                                            val restoredPrefs = getSharedPreferences("recep_settings", MODE_PRIVATE)
+                                            monthLength = restoredPrefs.getInt("month_length", 30)
+                                            dailyNotify = restoredPrefs.getBoolean("notify_daily", true)
+                                            incompleteNotify = restoredPrefs.getBoolean("notify_incomplete", true)
+                                            previousNotify = restoredPrefs.getBoolean("notify_previous", true)
+                                            lifecycleScope.launch {
+                                                val restoredCompletion = dao.getCompletion() ?: CompletionRecord()
+                                                prayer = restoredCompletion.prayerDone
+                                                dua = restoredCompletion.duaDone
+                                            }
+                                            NotificationScheduler.scheduleAll(this@MainActivity)
+                                            Toast.makeText(this@MainActivity, "Yedek geri yüklendi.", Toast.LENGTH_LONG).show()
+                                        }
                                         .onFailure { Toast.makeText(this@MainActivity, "Geri yükleme başarısız: " + it.message, Toast.LENGTH_LONG).show() }
                                 }
                             }) { Text("Geri Yükle") }
