@@ -25,19 +25,40 @@ data class CompletionRecord(
 interface ZikirDao {
     @Query("SELECT * FROM zikir_progress ORDER BY programDay, zikirIndex")
     fun observeAll(): Flow<List<ZikirProgress>>
-    @Query("SELECT * FROM zikir_progress ORDER BY programDay, zikirIndex")\n    suspend fun getAllSnapshot(): List<ZikirProgress>\n    @Query("SELECT * FROM zikir_progress WHERE programDay=:day AND zikirIndex=:index LIMIT 1")
+
+    @Query("SELECT * FROM zikir_progress ORDER BY programDay, zikirIndex")
+    suspend fun getAllSnapshot(): List<ZikirProgress>
+
+    @Query("SELECT * FROM zikir_progress WHERE programDay=:day AND zikirIndex=:index LIMIT 1")
     suspend fun get(day: Int, index: Int): ZikirProgress?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun put(item: ZikirProgress)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun putAll(items: List<ZikirProgress>)
+
+    @Query("DELETE FROM zikir_progress")
+    suspend fun clearProgress()
+
     @Query("SELECT * FROM completion_record WHERE id=1")
     suspend fun getCompletion(): CompletionRecord?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun putCompletion(item: CompletionRecord)
+
+    @Transaction
+    suspend fun replaceAll(items: List<ZikirProgress>, completion: CompletionRecord) {
+        clearProgress()
+        putAll(items)
+        putCompletion(completion)
+    }
 }
 
 @Database(entities = [ZikirProgress::class, CompletionRecord::class], version = 1, exportSchema = false)
 abstract class ZikirDatabase : RoomDatabase() {
     abstract fun dao(): ZikirDao
+
     companion object {
         @Volatile private var instance: ZikirDatabase? = null
         fun get(context: Context): ZikirDatabase = instance ?: synchronized(this) {
