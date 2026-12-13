@@ -36,8 +36,9 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme(colorScheme = lightColorScheme(primary = Emerald, secondary = Gold, background = Cream, surface = Cream)) {
                 var tab by remember { mutableIntStateOf(0) }
+                val initialHijri = remember { HijriDateProvider.today() }
                 var monthLength by remember { mutableIntStateOf(30) }
-                var selectedDay by remember { mutableIntStateOf(1) }
+                var selectedDay by remember { mutableIntStateOf(if (initialHijri.month == 7) initialHijri.day.coerceIn(1, 30) else 1) }
                 var all by remember { mutableStateOf(emptyList<ZikirProgress>()) }
                 var active by remember { mutableStateOf<Program.Task?>(null) }
                 var count by remember { mutableIntStateOf(0) }
