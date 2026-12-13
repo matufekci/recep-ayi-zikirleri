@@ -62,11 +62,12 @@ object BackupManager {
         require(rows.map { it.programDay to it.zikirIndex }.distinct().size == rows.size) { "Yedekte yinelenen zikir kaydı var." }
         val c = root.optJSONObject("completion") ?: JSONObject()
         val completion = CompletionRecord(prayerDone = c.optBoolean("prayerDone"), duaDone = c.optBoolean("duaDone"))
-        dao.replaceAll(rows, completion)
         val settings = root.optJSONObject("settings")
+        val restoredMonthLength = settings?.optInt("monthLength", 30) ?: 30
+        require(restoredMonthLength == 29 || restoredMonthLength == 30) { "Yedekte geçersiz Recep ayı uzunluğu var." }
+        dao.replaceAll(rows, completion)
         if (settings != null) {
-            val monthLength = settings.optInt("monthLength", 30)
-            require(monthLength == 29 || monthLength == 30) { "Yedekte geçersiz Recep ayı uzunluğu var." }
+            val monthLength = restoredMonthLength
             context.getSharedPreferences("recep_settings", Context.MODE_PRIVATE).edit()
                 .putInt("month_length", monthLength)
                 .putBoolean("notify_daily", settings.optBoolean("notifyDaily", true))
