@@ -54,6 +54,7 @@ class MainActivity : ComponentActivity() {
                     dua = c.duaDone
                 }
                 val tasks = Program.tasksForDay(selectedDay.coerceIn(1, monthLength), monthLength)
+                val hijriLabel = remember { HijriDateProvider.today().display }
                 val bedi = all.firstOrNull { it.programDay == 29 && it.zikirIndex == 29 }?.count ?: 0
                 val varis = if (monthLength == 29) all.firstOrNull { it.programDay == 29 && it.zikirIndex == 30 }?.count ?: 0
                     else all.firstOrNull { it.programDay == 30 && it.zikirIndex == 30 }?.count ?: 0
@@ -74,7 +75,7 @@ class MainActivity : ComponentActivity() {
                             Text("Recep Ayı Zikirleri", color = Cream, fontSize = 21.sp, fontWeight = FontWeight.Bold)
                         }
                         when (tab) {
-                            0 -> HomeScreen(selectedDay, monthLength, tasks, all, onDay = { selectedDay = it }, onStart = { task ->
+                            0 -> HomeScreen(selectedDay, monthLength, tasks, all, hijriLabel, onDay = { selectedDay = it }, onStart = { task ->
                                 active = task
                                 count = all.firstOrNull { p -> p.programDay == task.programDay && p.zikirIndex == task.zikirIndex }?.count ?: 0
                                 undo = emptyList()
@@ -138,13 +139,14 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@Composable private fun HomeScreen(day: Int, monthLength: Int, tasks: List<Program.Task>, all: List<ZikirProgress>,
+@Composable private fun HomeScreen(day: Int, monthLength: Int, tasks: List<Program.Task>, all: List<ZikirProgress>, dateLabel: String,
                                    onDay: (Int) -> Unit, onStart: (Program.Task) -> Unit) {
     val total = all.sumOf { it.count }
     LazyColumn(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         item {
-            Text("HİCRÎ TAKVİM • RECEP", color = Emerald, fontWeight = FontWeight.SemiBold)
-            Text("Gün $day / $monthLength", color = Gold)
+            Text("HİCRÎ TAKVİM", color = Emerald, fontWeight = FontWeight.SemiBold)
+            Text(dateLabel, color = Gold)
+            Text("Program günü $day / $monthLength", color = Gold)
             Spacer(Modifier.height(14.dp))
             Card(colors = CardDefaults.cardColors(containerColor = Emerald), shape = RoundedCornerShape(26.dp), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
