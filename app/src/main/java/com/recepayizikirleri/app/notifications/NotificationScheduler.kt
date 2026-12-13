@@ -57,9 +57,18 @@ object NotificationScheduler {
 
     fun scheduleAll(context: Context) {
         createChannels(context)
-        schedule(context, ReminderRules.PREVIOUS, 9, 0)
-        schedule(context, ReminderRules.DAILY, 12, 0)
-        schedule(context, ReminderRules.INCOMPLETE, 16, 0)
+        val prefs = context.getSharedPreferences("recep_settings", Context.MODE_PRIVATE)
+        configure(context, ReminderRules.PREVIOUS, prefs.getBoolean("notify_previous", true), 9)
+        configure(context, ReminderRules.DAILY, prefs.getBoolean("notify_daily", true), 12)
+        configure(context, ReminderRules.INCOMPLETE, prefs.getBoolean("notify_incomplete", true), 16)
+    }
+
+    private fun configure(context: Context, type: Int, enabled: Boolean, hour: Int) {
+        if (enabled) schedule(context, type, hour, 0) else {
+            val intent = Intent(context, ZikirReminderReceiver::class.java).putExtra("type", type)
+            val pending = PendingIntent.getBroadcast(context, type, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            (context.getSystemService(Context.ALARM_SERVICE) as AlarmManager).cancel(pending)
+        }
     }
 
     private fun schedule(context: Context, type: Int, hour: Int, minute: Int) {
