@@ -110,8 +110,14 @@ class ZikirReminderReceiver : BroadcastReceiver() {
                 val day = HijriDateProvider.today().let { if (it.month == 7) it.day.coerceIn(1, monthLength) else 1 }
                 val rows = ZikirDatabase.get(context).dao().getAllSnapshot()
                 val counts = rows.associate { it.zikirIndex to it.count }
+                val previousMissing = (1 until day).flatMap { previousDay ->
+                    Program.tasksForDay(previousDay, monthLength).mapNotNull { task ->
+                        val n = rows.firstOrNull { it.programDay == task.programDay && it.zikirIndex == task.zikirIndex }?.count ?: 0
+                        if (n < 1000) "${previousDay}. gün ${task.name}: $n/1000" else null
+                    }
+                }
                 val show = when (type) {
-                    ReminderRules.PREVIOUS -> rows.any { it.programDay < day && it.count < 1000 }
+                    ReminderRules.PREVIOUS -> previousMissing.isNotEmpty()
                     else -> ReminderRules.shouldShow(type, day, monthLength, counts)
                 }
                 if (show) {
@@ -127,9 +133,7 @@ class ZikirReminderReceiver : BroadcastReceiver() {
                                 if (n < 1000) "${task.name}: $n/1000 (kalan ${1000-n})" else null
                             }.joinToString(" • ")
                         }
-                        else -> rows.filter { it.programDay < day && it.count < 1000 }
-                            .joinToString(" • ") { "${Program.items[it.zikirIndex-1].name}: ${it.count}/1000" }
-                            .ifBlank { "Önceki günlerden tamamlanmamış zikirleriniz bulunuyor." }
+                        else -> previousMissing.joinToString(" • ")
                     }
                     NotificationScheduler.notify(context, type,
                         when (type) { ReminderRules.DAILY -> "Günün Zikri"; ReminderRules.INCOMPLETE -> "Zikir Hatırlatması"; else -> "Eksik Zikirler" }, body)
