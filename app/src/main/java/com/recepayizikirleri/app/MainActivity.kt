@@ -47,6 +47,8 @@ class MainActivity : ComponentActivity() {
                 var showFinish by remember { mutableStateOf(false) }
                 LaunchedEffect(Unit) {
                     dao.observeAll().collect { all = it }
+                }
+                LaunchedEffect(Unit) {
                     val c = dao.getCompletion() ?: CompletionRecord()
                     prayer = c.prayerDone
                     dua = c.duaDone
