@@ -1,8 +1,12 @@
 package com.recepayizikirleri.app
 
-import android.os.Bundle\nimport android.os.Build\nimport android.content.pm.PackageManager\nimport com.recepayizikirleri.app.notifications.NotificationScheduler
+import android.os.Bundle
+import android.net.Uri
+import android.widget.Toast\nimport android.os.Build\nimport android.content.pm.PackageManager\nimport com.recepayizikirleri.app.notifications.NotificationScheduler
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -46,6 +50,17 @@ class MainActivity : ComponentActivity() {
                 var prayer by remember { mutableStateOf(false) }
                 var dua by remember { mutableStateOf(false) }
                 var showFinish by remember { mutableStateOf(false) }
+                var pendingRestore by remember { mutableStateOf<Uri?>(null) }
+                val exportBackup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+                    if (uri != null) lifecycleScope.launch {
+                        runCatching { BackupManager.export(this@MainActivity, uri, dao) }
+                            .onSuccess { Toast.makeText(this@MainActivity, "Yedek başarıyla oluşturuldu.", Toast.LENGTH_LONG).show() }
+                            .onFailure { Toast.makeText(this@MainActivity, "Yedekleme başarısız: " + it.message, Toast.LENGTH_LONG).show() }
+                    }
+                }
+                val importBackup = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+                    pendingRestore = uri
+                }
                 LaunchedEffect(Unit) {
                     dao.observeAll().collect { all = it }
                 }
@@ -83,7 +98,9 @@ class MainActivity : ComponentActivity() {
                             })
                             1 -> HistoryScreen(all)
                             2 -> ZikirListScreen(monthLength, all, onSelect = { selectedDay = it; tab = 0 })
-                            else -> SettingsScreen(monthLength, { monthLength = it; getSharedPreferences("recep_settings", MODE_PRIVATE).edit().putInt("month_length", it).apply(); NotificationScheduler.scheduleAll(this@MainActivity) }, prayer, { prayer = it; saveCompletion(it, dua) }, dua, { dua = it; saveCompletion(prayer, it) })
+                            else -> SettingsScreen(monthLength, { monthLength = it; getSharedPreferences("recep_settings", MODE_PRIVATE).edit().putInt("month_length", it).apply(); NotificationScheduler.scheduleAll(this@MainActivity) }, prayer, { prayer = it; saveCompletion(it, dua) }, dua, { dua = it; saveCompletion(prayer, it) },
+                                onExport = { exportBackup.launch("recep-ayi-zikirleri-yedek.json") },
+                                onImport = { importBackup.launch(arrayOf("application/json", "text/*", "*/*")) })
                         }
                     }
                 }
@@ -115,6 +132,25 @@ class MainActivity : ComponentActivity() {
                         },
                         confirmButton = { TextButton(onClick = { count = 1000; persist(task, count); active = null; if (finished || (task.zikirIndex == 30 && monthLength == 30) || (task.zikirIndex == 30 && monthLength == 29 && bedi >= 1000)) showFinish = true }) { Text("Zikir Tamamla", color = Emerald) } },
                         dismissButton = { TextButton(onClick = { active = null }) { Text("Kapat") } })
+                }
+                if (pendingRestore != null) {
+                    AlertDialog(
+                        onDismissRequest = { pendingRestore = null },
+                        title = { Text("Yedeği geri yükle?") },
+                        text = { Text("Mevcut zikir kayıtları ve tamamlanma işaretleri yedekteki verilerle değiştirilecek. Bu işlem geri alınamaz.") },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                val uri = pendingRestore
+                                pendingRestore = null
+                                if (uri != null) lifecycleScope.launch {
+                                    runCatching { BackupManager.import(this@MainActivity, uri, dao) }
+                                        .onSuccess { Toast.makeText(this@MainActivity, "Yedek geri yüklendi.", Toast.LENGTH_LONG).show() }
+                                        .onFailure { Toast.makeText(this@MainActivity, "Geri yükleme başarısız: " + it.message, Toast.LENGTH_LONG).show() }
+                                }
+                            }) { Text("Geri Yükle") }
+                        },
+                        dismissButton = { TextButton(onClick = { pendingRestore = null }) { Text("Vazgeç") } }
+                    )
                 }
                 if (showFinish || finished) {
                     AlertDialog(onDismissRequest = { showFinish = false }, containerColor = Cream,
@@ -208,7 +244,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable private fun SettingsScreen(monthLength: Int, setMonthLength: (Int) -> Unit, prayer: Boolean, setPrayer: (Boolean) -> Unit,
-                                       dua: Boolean, setDua: (Boolean) -> Unit) {
+                                       dua: Boolean, setDua: (Boolean) -> Unit, onExport: () -> Unit, onImport: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(18.dp)) {
         Text("Takvim Ayarları", color = Emerald, fontWeight = FontWeight.Bold, fontSize = 18.sp)
         Text("Recep ayının uzunluğu", color = Ink)
@@ -220,7 +256,14 @@ class MainActivity : ComponentActivity() {
         Text("Tamamlanma görevleri", color = Emerald, fontWeight = FontWeight.Bold, fontSize = 18.sp)
         Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(prayer, setPrayer); Text("İki rekât şükür namazı") }
         Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(dua, setDua); Text("Dua") }
+        Spacer(Modifier.height(20.dp))
+        Text("Yedekleme", color = Emerald, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+        Text("Zikir ilerlemesi ve tamamlanma işaretlerini JSON dosyası olarak saklayabilir veya geri yükleyebilirsin.", color = Ink, fontSize = 13.sp)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = onExport, colors = ButtonDefaults.buttonColors(containerColor = Emerald)) { Text("Yedek Oluştur") }
+            OutlinedButton(onClick = onImport) { Text("Yedeği Geri Yükle") }
+        }
         Spacer(Modifier.height(12.dp))
-        Text("Hicrî tarih ve bildirim seçenekleri geliştirme aşamasındadır. Tarih doğruluğu için manuel ayar eklenmeden otomatik tarih kesin kabul edilmemelidir.", color = Ink, fontSize = 12.sp)
+        Text("Hicrî tarih düzeltmesi ve bildirim saatlerini özelleştirme seçenekleri sonraki geliştirme aşamasındadır.", color = Ink, fontSize = 12.sp)
     }
 }
