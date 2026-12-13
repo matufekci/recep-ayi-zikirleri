@@ -50,6 +50,10 @@ class MainActivity : ComponentActivity() {
                 var prayer by remember { mutableStateOf(false) }
                 var dua by remember { mutableStateOf(false) }
                 var showFinish by remember { mutableStateOf(false) }
+                val settingsPrefs = getSharedPreferences("recep_settings", MODE_PRIVATE)
+                var dailyNotify by remember { mutableStateOf(settingsPrefs.getBoolean("notify_daily", true)) }
+                var incompleteNotify by remember { mutableStateOf(settingsPrefs.getBoolean("notify_incomplete", true)) }
+                var previousNotify by remember { mutableStateOf(settingsPrefs.getBoolean("notify_previous", true)) }
                 var pendingRestore by remember { mutableStateOf<Uri?>(null) }
                 val exportBackup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
                     if (uri != null) lifecycleScope.launch {
@@ -100,7 +104,11 @@ class MainActivity : ComponentActivity() {
                             2 -> ZikirListScreen(monthLength, all, onSelect = { selectedDay = it; tab = 0 })
                             else -> SettingsScreen(monthLength, { monthLength = it; getSharedPreferences("recep_settings", MODE_PRIVATE).edit().putInt("month_length", it).apply(); NotificationScheduler.scheduleAll(this@MainActivity) }, prayer, { prayer = it; saveCompletion(it, dua) }, dua, { dua = it; saveCompletion(prayer, it) },
                                 onExport = { exportBackup.launch("recep-ayi-zikirleri-yedek.json") },
-                                onImport = { importBackup.launch(arrayOf("application/json", "text/*", "*/*")) })
+                                onImport = { importBackup.launch(arrayOf("application/json", "text/*", "*/*")) },
+                                dailyNotify = dailyNotify, incompleteNotify = incompleteNotify, previousNotify = previousNotify,
+                                onDailyNotify = { dailyNotify = it; settingsPrefs.edit().putBoolean("notify_daily", it).apply(); NotificationScheduler.scheduleAll(this@MainActivity) },
+                                onIncompleteNotify = { incompleteNotify = it; settingsPrefs.edit().putBoolean("notify_incomplete", it).apply(); NotificationScheduler.scheduleAll(this@MainActivity) },
+                                onPreviousNotify = { previousNotify = it; settingsPrefs.edit().putBoolean("notify_previous", it).apply(); NotificationScheduler.scheduleAll(this@MainActivity) })
                         }
                     }
                 }
@@ -244,7 +252,9 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable private fun SettingsScreen(monthLength: Int, setMonthLength: (Int) -> Unit, prayer: Boolean, setPrayer: (Boolean) -> Unit,
-                                       dua: Boolean, setDua: (Boolean) -> Unit, onExport: () -> Unit, onImport: () -> Unit) {
+                                       dua: Boolean, setDua: (Boolean) -> Unit, onExport: () -> Unit, onImport: () -> Unit,
+                                       dailyNotify: Boolean, incompleteNotify: Boolean, previousNotify: Boolean,
+                                       onDailyNotify: (Boolean) -> Unit, onIncompleteNotify: (Boolean) -> Unit, onPreviousNotify: (Boolean) -> Unit) {
     Column(Modifier.fillMaxSize().padding(18.dp)) {
         Text("Takvim Ayarları", color = Emerald, fontWeight = FontWeight.Bold, fontSize = 18.sp)
         Text("Recep ayının uzunluğu", color = Ink)
@@ -257,6 +267,17 @@ class MainActivity : ComponentActivity() {
         Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(prayer, setPrayer); Text("İki rekât şükür namazı") }
         Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(dua, setDua); Text("Dua") }
         Spacer(Modifier.height(20.dp))
+        Text("Bildirim Ayarları", color = Emerald, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("Günlük zikir • 12.00", color = Ink); Switch(dailyNotify, onDailyNotify)
+        }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("Yarım kalan zikir • 16.00", color = Ink); Switch(incompleteNotify, onIncompleteNotify)
+        }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("Önceki gün eksikleri • 09.00", color = Ink); Switch(previousNotify, onPreviousNotify)
+        }
+        Spacer(Modifier.height(12.dp))
         Text("Yedekleme", color = Emerald, fontWeight = FontWeight.Bold, fontSize = 18.sp)
         Text("Zikir ilerlemesi ve tamamlanma işaretlerini JSON dosyası olarak saklayabilir veya geri yükleyebilirsin.", color = Ink, fontSize = 13.sp)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
