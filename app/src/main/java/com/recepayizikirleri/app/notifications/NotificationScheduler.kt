@@ -85,6 +85,13 @@ object NotificationScheduler {
     }
 
     internal fun scheduleAgain(context: Context, type: Int) {
+        val prefs = context.getSharedPreferences("recep_settings", Context.MODE_PRIVATE)
+        val enabledKey = when (type) {
+            ReminderRules.DAILY -> "notify_daily"
+            ReminderRules.INCOMPLETE -> "notify_incomplete"
+            else -> "notify_previous"
+        }
+        if (!prefs.getBoolean(enabledKey, true)) return
         val time = when (type) { ReminderRules.PREVIOUS -> 9; ReminderRules.DAILY -> 12; else -> 16 }
         schedule(context, type, time, 0)
     }
@@ -116,7 +123,9 @@ class ZikirReminderReceiver : BroadcastReceiver() {
             try {
                 val prefs = context.getSharedPreferences("recep_settings", Context.MODE_PRIVATE)
                 val monthLength = prefs.getInt("month_length", 30)
-                val day = HijriDateProvider.today().let { if (it.month == 7) it.day.coerceIn(1, monthLength) else 1 }
+                val hijriToday = HijriDateProvider.today()
+                val isRajab = hijriToday.month == 7
+                val day = hijriToday.day.coerceIn(1, monthLength)
                 val rows = ZikirDatabase.get(context).dao().getAllSnapshot()
                 val counts = rows.associate { it.zikirIndex to it.count }
                 val previousMissing = (1 until day).flatMap { previousDay ->
@@ -125,7 +134,7 @@ class ZikirReminderReceiver : BroadcastReceiver() {
                         if (n < 1000) "${previousDay}. gün ${task.name}: $n/1000" else null
                     }
                 }
-                val show = when (type) {
+                val show = isRajab && when (type) {
                     ReminderRules.PREVIOUS -> previousMissing.isNotEmpty()
                     else -> ReminderRules.shouldShow(type, day, monthLength, counts)
                 }
