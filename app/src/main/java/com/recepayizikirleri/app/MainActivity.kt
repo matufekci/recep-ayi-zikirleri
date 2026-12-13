@@ -1,6 +1,6 @@
 package com.recepayizikirleri.app
 
-import android.os.Bundle
+import android.os.Bundle\nimport android.os.Build\nimport android.content.pm.PackageManager\nimport com.recepayizikirleri.app.notifications.NotificationScheduler
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -37,7 +37,7 @@ class MainActivity : ComponentActivity() {
             MaterialTheme(colorScheme = lightColorScheme(primary = Emerald, secondary = Gold, background = Cream, surface = Cream)) {
                 var tab by remember { mutableIntStateOf(0) }
                 val initialHijri = remember { HijriDateProvider.today() }
-                var monthLength by remember { mutableIntStateOf(30) }
+                var monthLength by remember { mutableIntStateOf(getSharedPreferences("recep_settings", MODE_PRIVATE).getInt("month_length", 30)) }
                 var selectedDay by remember { mutableIntStateOf(if (initialHijri.month == 7) initialHijri.day.coerceIn(1, 30) else 1) }
                 var all by remember { mutableStateOf(emptyList<ZikirProgress>()) }
                 var active by remember { mutableStateOf<Program.Task?>(null) }
@@ -83,7 +83,7 @@ class MainActivity : ComponentActivity() {
                             })
                             1 -> HistoryScreen(all)
                             2 -> ZikirListScreen(monthLength, all, onSelect = { selectedDay = it; tab = 0 })
-                            else -> SettingsScreen(monthLength, { monthLength = it }, prayer, { prayer = it; saveCompletion(it, dua) }, dua, { dua = it; saveCompletion(prayer, it) })
+                            else -> SettingsScreen(monthLength, { monthLength = it; getSharedPreferences("recep_settings", MODE_PRIVATE).edit().putInt("month_length", it).apply(); NotificationScheduler.scheduleAll(this@MainActivity) }, prayer, { prayer = it; saveCompletion(it, dua) }, dua, { dua = it; saveCompletion(prayer, it) })
                         }
                     }
                 }
