@@ -109,7 +109,7 @@ class MainActivity : ComponentActivity() {
                             })
                             1 -> HistoryScreen(all)
                             2 -> ZikirListScreen(monthLength, all, onSelect = { selectedDay = it; tab = 0 })
-                            else -> SettingsScreen(monthLength, { monthLength = it; getSharedPreferences("recep_settings", MODE_PRIVATE).edit().putInt("month_length", it).apply(); NotificationScheduler.scheduleAll(this@MainActivity) }, prayer, { prayer = it; saveCompletion(it, dua) }, dua, { dua = it; saveCompletion(prayer, it) },
+                            else -> SettingsScreen(monthLength, { monthLength = it; selectedDay = selectedDay.coerceIn(1, it); getSharedPreferences("recep_settings", MODE_PRIVATE).edit().putInt("month_length", it).apply(); NotificationScheduler.scheduleAll(this@MainActivity) }, prayer, { prayer = it; saveCompletion(it, dua) }, dua, { dua = it; saveCompletion(prayer, it) },
                                 onExport = { exportBackup.launch("recep-ayi-zikirleri-yedek.json") },
                                 onImport = { importBackup.launch(arrayOf("application/json", "text/*", "*/*")) },
                                 dailyNotify = dailyNotify, incompleteNotify = incompleteNotify, previousNotify = previousNotify,
@@ -162,6 +162,7 @@ class MainActivity : ComponentActivity() {
                                          .onSuccess {
                                             val restoredPrefs = getSharedPreferences("recep_settings", MODE_PRIVATE)
                                             monthLength = restoredPrefs.getInt("month_length", 30)
+                                            selectedDay = selectedDay.coerceIn(1, monthLength)
                                             dailyNotify = restoredPrefs.getBoolean("notify_daily", true)
                                             incompleteNotify = restoredPrefs.getBoolean("notify_incomplete", true)
                                             previousNotify = restoredPrefs.getBoolean("notify_previous", true)
