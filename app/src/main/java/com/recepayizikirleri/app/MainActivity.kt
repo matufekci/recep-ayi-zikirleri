@@ -2,7 +2,10 @@ package com.recepayizikirleri.app
 
 import android.os.Bundle
 import android.net.Uri
-import android.widget.Toast\nimport android.os.Build\nimport android.content.pm.PackageManager\nimport com.recepayizikirleri.app.notifications.NotificationScheduler
+import android.widget.Toast
+import android.os.Build
+import android.content.pm.PackageManager
+import com.recepayizikirleri.app.notifications.NotificationScheduler
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
