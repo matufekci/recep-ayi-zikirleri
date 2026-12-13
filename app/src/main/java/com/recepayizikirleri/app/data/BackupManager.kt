@@ -27,6 +27,12 @@ object BackupManager {
         root.put("completion", JSONObject()
             .put("prayerDone", completion.prayerDone)
             .put("duaDone", completion.duaDone))
+        val prefs = context.getSharedPreferences("recep_settings", Context.MODE_PRIVATE)
+        root.put("settings", JSONObject()
+            .put("monthLength", prefs.getInt("month_length", 30))
+            .put("notifyDaily", prefs.getBoolean("notify_daily", true))
+            .put("notifyIncomplete", prefs.getBoolean("notify_incomplete", true))
+            .put("notifyPrevious", prefs.getBoolean("notify_previous", true)))
         context.contentResolver.openOutputStream(uri)?.bufferedWriter(Charsets.UTF_8)?.use { it.write(root.toString(2)) }
             ?: error("Yedek dosyası oluşturulamadı.")
     }
@@ -57,5 +63,16 @@ object BackupManager {
         val c = root.optJSONObject("completion") ?: JSONObject()
         val completion = CompletionRecord(prayerDone = c.optBoolean("prayerDone"), duaDone = c.optBoolean("duaDone"))
         dao.replaceAll(rows, completion)
+        val settings = root.optJSONObject("settings")
+        if (settings != null) {
+            val monthLength = settings.optInt("monthLength", 30)
+            require(monthLength == 29 || monthLength == 30) { "Yedekte geçersiz Recep ayı uzunluğu var." }
+            context.getSharedPreferences("recep_settings", Context.MODE_PRIVATE).edit()
+                .putInt("month_length", monthLength)
+                .putBoolean("notify_daily", settings.optBoolean("notifyDaily", true))
+                .putBoolean("notify_incomplete", settings.optBoolean("notifyIncomplete", true))
+                .putBoolean("notify_previous", settings.optBoolean("notifyPrevious", true))
+                .apply()
+        }
     }
 }
