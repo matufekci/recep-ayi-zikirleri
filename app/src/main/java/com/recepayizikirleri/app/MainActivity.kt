@@ -44,9 +44,6 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         NotificationScheduler.scheduleAll(this)
-        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 410)
-        }
         setContent {
             MaterialTheme(colorScheme = lightColorScheme(primary = Emerald, secondary = Gold, background = Cream, surface = Cream)) {
                 var tab by remember { mutableIntStateOf(0) }
@@ -60,6 +57,7 @@ class MainActivity : ComponentActivity() {
                 var prayer by remember { mutableStateOf(false) }
                 var dua by remember { mutableStateOf(false) }
                 var showFinish by remember { mutableStateOf(false) }
+                var welcomeDone by remember { mutableStateOf(getSharedPreferences("recep_settings", MODE_PRIVATE).getBoolean("welcome_done", false)) }
                 val settingsPrefs = getSharedPreferences("recep_settings", MODE_PRIVATE)
                 var dailyNotify by remember { mutableStateOf(settingsPrefs.getBoolean("notify_daily", true)) }
                 var incompleteNotify by remember { mutableStateOf(settingsPrefs.getBoolean("notify_incomplete", true)) }
@@ -183,6 +181,15 @@ class MainActivity : ComponentActivity() {
                         },
                         dismissButton = { TextButton(onClick = { pendingRestore = null }) { Text("Vazgeç") } }
                     )
+                }
+                if (!welcomeDone) {
+                    WelcomeScreen(onContinue = {
+                        welcomeDone = true
+                        settingsPrefs.edit().putBoolean("welcome_done", true).apply()
+                        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 410)
+                        }
+                    })
                 }
                 if (showFinish || finished) {
                     AlertDialog(onDismissRequest = { showFinish = false }, containerColor = Cream,
@@ -343,6 +350,42 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+}
+
+
+@Composable private fun WelcomeScreen(onContinue: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = {},
+        containerColor = Cream,
+        shape = RoundedCornerShape(30.dp),
+        title = {
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(Modifier.size(86.dp).clip(CircleShape)
+                    .background(Brush.verticalGradient(listOf(Color(0xFF1A5A49), Deep)))
+                    .border(2.dp, Gold, CircleShape), contentAlignment = Alignment.Center
+                ) { Text("☾", color = Gold, fontSize = 48.sp) }
+                Spacer(Modifier.height(12.dp))
+                Text("RECEP AYI", color = Emerald, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
+                Text("Zikirleri", color = Deep, fontSize = 29.sp, fontWeight = FontWeight.Bold, fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
+            }
+        },
+        text = {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("Manevî yolculuğunuza hoş geldiniz.", color = Ink, fontSize = 15.sp, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(12.dp))
+                Text("Recep ayının otuz günlük zikir programını takip edin; günlük ilerlemenizi, eksiklerinizi ve tamamladığınız zikirleri güvenle kaydedin.", color = Ink.copy(alpha = .82f), textAlign = TextAlign.Center, fontSize = 13.sp)
+                Spacer(Modifier.height(14.dp))
+                Text("Bildirim izni yalnızca zikir hatırlatmaları içindir. İzin vermeseniz de uygulamanın sayaç ve kayıt özelliklerini kullanabilirsiniz.", color = Emerald, textAlign = TextAlign.Center, fontSize = 12.sp)
+                Spacer(Modifier.height(8.dp))
+                Text("Hicrî tarih cihazınızda yerel olarak hesaplanır; gerektiğinde ayarlardan düzeltilebilir.", color = Ink.copy(alpha = .72f), textAlign = TextAlign.Center, fontSize = 11.sp)
+            }
+        },
+        confirmButton = {
+            Button(onClick = onContinue, modifier = Modifier.fillMaxWidth().height(50.dp),
+                shape = RoundedCornerShape(50.dp), colors = ButtonDefaults.buttonColors(containerColor = Emerald)
+            ) { Text("BAŞLAYALIM", color = Gold, fontWeight = FontWeight.Bold, letterSpacing = 1.sp) }
+        }
+    )
 }
 
 @Composable private fun HistoryScreen(all: List<ZikirProgress>) {
