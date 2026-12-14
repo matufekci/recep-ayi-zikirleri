@@ -32,7 +32,14 @@ object BackupManager {
             .put("monthLength", prefs.getInt("month_length", 30))
             .put("notifyDaily", prefs.getBoolean("notify_daily", true))
             .put("notifyIncomplete", prefs.getBoolean("notify_incomplete", true))
-            .put("notifyPrevious", prefs.getBoolean("notify_previous", true)))
+            .put("notifyPrevious", prefs.getBoolean("notify_previous", true))
+            .put("hijriOffset", prefs.getInt("hijri_offset", 0))
+            .put("dailyHour", prefs.getInt("time_daily_hour", 12))
+            .put("dailyMinute", prefs.getInt("time_daily_minute", 0))
+            .put("incompleteHour", prefs.getInt("time_incomplete_hour", 16))
+            .put("incompleteMinute", prefs.getInt("time_incomplete_minute", 0))
+            .put("previousHour", prefs.getInt("time_previous_hour", 9))
+            .put("previousMinute", prefs.getInt("time_previous_minute", 0)))
         context.contentResolver.openOutputStream(uri)?.bufferedWriter(Charsets.UTF_8)?.use { it.write(root.toString(2)) }
             ?: error("Yedek dosyası oluşturulamadı.")
     }
@@ -65,6 +72,12 @@ object BackupManager {
         val settings = root.optJSONObject("settings")
         val restoredMonthLength = settings?.optInt("monthLength", 30) ?: 30
         require(restoredMonthLength == 29 || restoredMonthLength == 30) { "Yedekte geçersiz Recep ayı uzunluğu var." }
+        val offset = settings?.optInt("hijriOffset", 0) ?: 0
+        require(offset in -2..2) { "Yedekte geçersiz Hicrî tarih düzeltmesi var." }
+        fun validTime(hour: Int, minute: Int) = hour in 0..23 && minute in 0..59
+        require(validTime(settings?.optInt("dailyHour", 12) ?: 12, settings?.optInt("dailyMinute", 0) ?: 0)) { "Günlük bildirim saati geçersiz." }
+        require(validTime(settings?.optInt("incompleteHour", 16) ?: 16, settings?.optInt("incompleteMinute", 0) ?: 0)) { "Yarım kalan bildirim saati geçersiz." }
+        require(validTime(settings?.optInt("previousHour", 9) ?: 9, settings?.optInt("previousMinute", 0) ?: 0)) { "Eksik zikir bildirim saati geçersiz." }
         dao.replaceAll(rows, completion)
         if (settings != null) {
             val monthLength = restoredMonthLength
@@ -73,6 +86,13 @@ object BackupManager {
                 .putBoolean("notify_daily", settings.optBoolean("notifyDaily", true))
                 .putBoolean("notify_incomplete", settings.optBoolean("notifyIncomplete", true))
                 .putBoolean("notify_previous", settings.optBoolean("notifyPrevious", true))
+                .putInt("hijri_offset", offset)
+                .putInt("time_daily_hour", settings.optInt("dailyHour", 12))
+                .putInt("time_daily_minute", settings.optInt("dailyMinute", 0))
+                .putInt("time_incomplete_hour", settings.optInt("incompleteHour", 16))
+                .putInt("time_incomplete_minute", settings.optInt("incompleteMinute", 0))
+                .putInt("time_previous_hour", settings.optInt("previousHour", 9))
+                .putInt("time_previous_minute", settings.optInt("previousMinute", 0))
                 .apply()
         }
     }
