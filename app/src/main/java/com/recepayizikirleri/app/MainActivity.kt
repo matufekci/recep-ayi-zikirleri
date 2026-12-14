@@ -53,6 +53,7 @@ class MainActivity : ComponentActivity() {
                 var tab by remember { mutableIntStateOf(0) }
                 val initialHijri = remember { HijriDateProvider.today() }
                 var monthLength by remember { mutableIntStateOf(getSharedPreferences("recep_settings", MODE_PRIVATE).getInt("month_length", 30)) }
+                var hijriOffset by remember { mutableIntStateOf(getSharedPreferences("recep_settings", MODE_PRIVATE).getInt("hijri_offset", 0)) }
                 var selectedDay by remember { mutableIntStateOf(if (initialHijri.month == 7) initialHijri.day.coerceIn(1, 30) else 1) }
                 var all by remember { mutableStateOf(emptyList<ZikirProgress>()) }
                 var active by remember { mutableStateOf<Program.Task?>(null) }
@@ -86,7 +87,7 @@ class MainActivity : ComponentActivity() {
                     dua = c.duaDone
                 }
                 val tasks = Program.tasksForDay(selectedDay.coerceIn(1, monthLength), monthLength)
-                val hijriLabel = remember { HijriDateProvider.today().display }
+                val hijriLabel = remember(hijriOffset) { HijriDateProvider.today(hijriOffset).display }
                 val bedi = all.firstOrNull { it.programDay == 29 && it.zikirIndex == 29 }?.count ?: 0
                 val varis = if (monthLength == 29) all.firstOrNull { it.programDay == 29 && it.zikirIndex == 30 }?.count ?: 0
                     else all.firstOrNull { it.programDay == 30 && it.zikirIndex == 30 }?.count ?: 0
@@ -118,6 +119,22 @@ class MainActivity : ComponentActivity() {
                                 onExport = { exportBackup.launch("recep-ayi-zikirleri-yedek.json") },
                                 onImport = { importBackup.launch(arrayOf("application/json", "text/*", "*/*")) },
                                 dailyNotify = dailyNotify, incompleteNotify = incompleteNotify, previousNotify = previousNotify,
+                                hijriOffset = hijriOffset, onHijriOffset = { hijriOffset = it; settingsPrefs.edit().putInt("hijri_offset", it).apply() },
+                                dailyTime = "%02d:%02d".format(settingsPrefs.getInt("time_daily_hour", 12), settingsPrefs.getInt("time_daily_minute", 0)),
+                                incompleteTime = "%02d:%02d".format(settingsPrefs.getInt("time_incomplete_hour", 16), settingsPrefs.getInt("time_incomplete_minute", 0)),
+                                previousTime = "%02d:%02d".format(settingsPrefs.getInt("time_previous_hour", 9), settingsPrefs.getInt("time_previous_minute", 0)),
+                                onSaveTimes = { daily, incomplete, previous ->
+                                    fun saveTime(prefix: String, value: String) {
+                                        val parts = value.split(":")
+                                        val hour = parts.getOrNull(0)?.toIntOrNull()
+                                        val minute = parts.getOrNull(1)?.toIntOrNull()
+                                        if (hour != null && minute != null && hour in 0..23 && minute in 0..59) {
+                                            settingsPrefs.edit().putInt("time_${prefix}_hour", hour).putInt("time_${prefix}_minute", minute).apply()
+                                        }
+                                    }
+                                    saveTime("daily", daily); saveTime("incomplete", incomplete); saveTime("previous", previous)
+                                    NotificationScheduler.scheduleAll(this@MainActivity)
+                                },
                                 onDailyNotify = { dailyNotify = it; settingsPrefs.edit().putBoolean("notify_daily", it).apply(); NotificationScheduler.scheduleAll(this@MainActivity) },
                                 onIncompleteNotify = { incompleteNotify = it; settingsPrefs.edit().putBoolean("notify_incomplete", it).apply(); NotificationScheduler.scheduleAll(this@MainActivity) },
                                 onPreviousNotify = { previousNotify = it; settingsPrefs.edit().putBoolean("notify_previous", it).apply(); NotificationScheduler.scheduleAll(this@MainActivity) })
@@ -477,9 +494,22 @@ class MainActivity : ComponentActivity() {
 @Composable private fun SettingsScreen(monthLength: Int, setMonthLength: (Int) -> Unit, prayer: Boolean, setPrayer: (Boolean) -> Unit,
                                        dua: Boolean, setDua: (Boolean) -> Unit, onExport: () -> Unit, onImport: () -> Unit,
                                        dailyNotify: Boolean, incompleteNotify: Boolean, previousNotify: Boolean,
+                                       hijriOffset: Int, onHijriOffset: (Int) -> Unit,
+                                       dailyTime: String, incompleteTime: String, previousTime: String,
+                                       onSaveTimes: (String, String, String) -> Unit,
                                        onDailyNotify: (Boolean) -> Unit, onIncompleteNotify: (Boolean) -> Unit, onPreviousNotify: (Boolean) -> Unit) {
-    Column(Modifier.fillMaxSize().padding(18.dp)) {
+    var dailyTimeText by remember(dailyTime) { mutableStateOf(dailyTime) }
+    var incompleteTimeText by remember(incompleteTime) { mutableStateOf(incompleteTime) }
+    var previousTimeText by remember(previousTime) { mutableStateOf(previousTime) }
+    Column(Modifier.fillMaxSize().padding(18.dp).verticalScroll(rememberScrollState())) {
         Text("Takvim Ayarları", color = Emerald, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+        Text("Hicrî tarih düzeltmesi", color = Ink, fontWeight = FontWeight.Medium)
+        Text("Cihazın yerel Hicrî takvim hesabını gün farkıyla düzeltin.", color = Ink.copy(alpha = .7f), fontSize = 12.sp)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            (-2..2).forEach { offset ->
+                FilterChip(selected = hijriOffset == offset, onClick = { onHijriOffset(offset) }, label = { Text(if (offset > 0) "+$offset" else offset.toString()) })
+            }
+        }
         Text("Recep ayının uzunluğu", color = Ink)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(selected = monthLength == 29, onClick = { setMonthLength(29) }, label = { Text("29 Gün") })
@@ -501,6 +531,13 @@ class MainActivity : ComponentActivity() {
             Text("Önceki gün eksikleri • 09.00", color = Ink); Switch(previousNotify, onPreviousNotify)
         }
         Spacer(Modifier.height(12.dp))
+        Text("Hatırlatma saatleri", color = Emerald, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+        Text("Saatleri 24 saat biçiminde girin (SS:DD).", color = Ink.copy(alpha = .7f), fontSize = 12.sp)
+        OutlinedTextField(value = dailyTimeText, onValueChange = { dailyTimeText = it }, label = { Text("Günlük zikir") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(value = incompleteTimeText, onValueChange = { incompleteTimeText = it }, label = { Text("Yarım kalan zikir") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(value = previousTimeText, onValueChange = { previousTimeText = it }, label = { Text("Önceki gün eksikleri") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        Button(onClick = { onSaveTimes(dailyTimeText, incompleteTimeText, previousTimeText) }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Emerald)) { Text("SAATLERİ KAYDET") }
+        Spacer(Modifier.height(12.dp))
         Text("Yedekleme", color = Emerald, fontWeight = FontWeight.Bold, fontSize = 18.sp)
         Text("Zikir ilerlemesi ve tamamlanma işaretlerini JSON dosyası olarak saklayabilir veya geri yükleyebilirsin.", color = Ink, fontSize = 13.sp)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -508,6 +545,6 @@ class MainActivity : ComponentActivity() {
             OutlinedButton(onClick = onImport) { Text("Yedeği Geri Yükle") }
         }
         Spacer(Modifier.height(12.dp))
-        Text("Hicrî tarih düzeltmesi ve bildirim saatlerini özelleştirme seçenekleri sonraki geliştirme aşamasındadır.", color = Ink, fontSize = 12.sp)
+
     }
 }
