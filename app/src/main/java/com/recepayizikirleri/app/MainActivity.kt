@@ -61,9 +61,17 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme(colorScheme = lightColorScheme(primary = Emerald, secondary = Gold, background = Cream, surface = Cream)) {
                 var tab by remember { mutableIntStateOf(0) }
-                val initialHijri = remember { HijriDateProvider.today() }
-                var monthLength by remember { mutableIntStateOf(getSharedPreferences("recep_settings", MODE_PRIVATE).getInt("month_length", 30)) }
-                var hijriOffset by remember { mutableIntStateOf(getSharedPreferences("recep_settings", MODE_PRIVATE).getInt("hijri_offset", 0)) }
+                val settingsPrefs = getSharedPreferences("recep_settings", MODE_PRIVATE)
+                // Android ICU'nun yerel Hicrî hesabı Türkiye'de kullanılan takvimden bu tarihte
+                // bir gün geride kalabildiği için ilk kurulum varsayılanı +1 gündür.
+                // Kullanıcının daha önce seçtiği düzeltme değeri aynen korunur.
+                var hijriOffset by remember {
+                    mutableIntStateOf(
+                        if (settingsPrefs.contains("hijri_offset")) settingsPrefs.getInt("hijri_offset", 1) else 1
+                    )
+                }
+                val initialHijri = remember(hijriOffset) { HijriDateProvider.today(hijriOffset) }
+                var monthLength by remember { mutableIntStateOf(settingsPrefs.getInt("month_length", 30)) }
                 var selectedDay by remember { mutableIntStateOf(if (initialHijri.month == 7) initialHijri.day.coerceIn(1, 30) else 1) }
                 var all by remember { mutableStateOf(emptyList<ZikirProgress>()) }
                 var active by remember { mutableStateOf<Program.Task?>(null) }
@@ -73,7 +81,6 @@ class MainActivity : ComponentActivity() {
                 var dua by remember { mutableStateOf(false) }
                 var showFinish by remember { mutableStateOf(false) }
                 var welcomeDone by remember { mutableStateOf(getSharedPreferences("recep_settings", MODE_PRIVATE).getBoolean("welcome_done", false)) }
-                val settingsPrefs = getSharedPreferences("recep_settings", MODE_PRIVATE)
                 var dailyNotify by remember { mutableStateOf(settingsPrefs.getBoolean("notify_daily", true)) }
                 var incompleteNotify by remember { mutableStateOf(settingsPrefs.getBoolean("notify_incomplete", true)) }
                 var previousNotify by remember { mutableStateOf(settingsPrefs.getBoolean("notify_previous", true)) }
