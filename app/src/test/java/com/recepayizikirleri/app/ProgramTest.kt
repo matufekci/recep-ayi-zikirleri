@@ -19,6 +19,7 @@ class ProgramTest {
     }
     @Test fun thirtyDayProgramFinishesOnlyAfterVarisOnDayThirty() {
         assertFalse(Program.isFinished(30, 1000, 999))
-        assertTrue(Program.isFinished(30, 0, 1000))
+        assertFalse(Program.isFinished(30, 0, 1000))
+        assertTrue(Program.isFinished(30, 1000, 1000))
     }
 }
