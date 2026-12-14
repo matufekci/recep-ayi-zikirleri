@@ -211,7 +211,9 @@ class MainActivity : ComponentActivity() {
                         text = { Text("${task.name} zikri 1000/1000 olarak işaretlenecek. Bu işlem kayıt altına alınacak.") },
                         confirmButton = { TextButton(onClick = {
                             count = 1000; persist(task, count); active = null; confirmComplete = false
-                            if (finished || (task.zikirIndex == 30 && monthLength == 30) || (task.zikirIndex == 30 && monthLength == 29 && bedi >= 1000)) showFinish = true
+                            val bediAfter = if (task.zikirIndex == 29) 1000 else bedi
+                            val varisAfter = if (task.zikirIndex == 30) 1000 else varis
+                            if (Program.isFinished(monthLength, bediAfter, varisAfter)) showFinish = true
                         }) { Text("ONAYLA", color = Emerald, fontWeight = FontWeight.Bold) } },
                         dismissButton = { TextButton(onClick = { confirmComplete = false }) { Text("VAZGEÇ") } }
                     )
