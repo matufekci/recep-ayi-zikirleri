@@ -22,5 +22,5 @@ object Program {
     }
 
     fun isFinished(monthLength: Int, bedi: Int, varis: Int): Boolean =
-        if (monthLength == 29) bedi >= 1000 && varis >= 1000 else varis >= 1000
+        bedi >= 1000 && varis >= 1000
 }
