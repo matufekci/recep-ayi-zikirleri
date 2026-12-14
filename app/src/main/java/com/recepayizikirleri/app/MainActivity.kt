@@ -152,8 +152,16 @@ class MainActivity : ComponentActivity() {
                     val currentProgress = (count / 1000f).coerceIn(0f, 1f)
                     Dialog(onDismissRequest = { active = null }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
                         Surface(modifier = Modifier.fillMaxSize(), color = Deep) {
+                            Box(Modifier.fillMaxSize().background(Deep)) {
+                                AsyncImage(
+                                    model = "https://images.pexels.com/photos/30499659/pexels-photo-30499659.jpeg?auto=compress&cs=tinysrgb&w=1200",
+                                    contentDescription = "Gece ışıklarıyla aydınlatılmış cami mimarisi",
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxWidth().height(560.dp)
+                                )
+                                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x33000000), Color(0xD9062923), Deep))))
                             Column(
-                                Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF164D40), Deep))).padding(horizontal = 22.dp, vertical = 18.dp),
+                                Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 18.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.SpaceBetween
                             ) {
@@ -204,6 +212,7 @@ class MainActivity : ComponentActivity() {
                                     Spacer(Modifier.height(6.dp))
                                     Text("İlerlemeniz her sayımda otomatik kaydedilir.", color = Cream.copy(alpha = .58f), fontSize = 10.sp)
                                 }
+                            }
                             }
                         }
                     }
@@ -377,6 +386,7 @@ class MainActivity : ComponentActivity() {
                     }
                     Spacer(Modifier.height(13.dp))
                     Text("“Kalpler ancak Allah’ı zikretmekle huzur bulur.”", color = Cream.copy(alpha = .88f), fontSize = 11.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Serif, textAlign = TextAlign.Center)
+                    Text("MİMARİ FOTOĞRAF: HALİL İBRAHİM ÇETİN / PEXELS", color = Cream.copy(alpha = .42f), fontSize = 7.sp, letterSpacing = .5.sp)
                 }
             }
             Spacer(Modifier.height(14.dp))
