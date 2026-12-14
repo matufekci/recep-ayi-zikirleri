@@ -72,3 +72,9 @@ Kesin kural: main dalına dokunma.
 
 ## Sürekli çalışma protokolü
 Her anlamlı değişiklikte şartnameyi kontrol et, yalnızca feature/recep-ayi-zikirleri üzerinde çalış, kod değişikliğini küçük commitlere ayır, CI test/build/artifact sonucunu doğrula. APK'yı yalnızca son kaynak commit için başarılı build ve indirilebilir artefakt doğrulamasından sonra teslim et. Yeni sohbette bu dosyayı okuyarak devam et. Bu dosya birebir sohbet dökümü değil, proje handoff notudur; her mesajı arka planda otomatik kaydetme garantisi yoktur.
+
+## 2026-12-14 — Hicrî tarih bir gün geride görünme düzeltmesi
+- Kullanıcı, cihazda 5 Recep olmasına rağmen uygulamanın 4 Recep gösterdiğini bildirdi.
+- Kök neden adayı: Android ICU IslamicCalendar yerel hesaplaması ile Türkiye'de takip edilen Hicrî takvim arasında bir günlük fark; uygulamada varsayılan düzeltme 0 gündü.
+- `MainActivity.kt` içinde ilk kurulum varsayılan Hicrî düzeltme +1 güne alındı. Kullanıcının daha önce `hijri_offset` kaydettiği değer korunuyor. Ana ekrandaki seçili gün başlangıcı da düzeltilmiş tarihten hesaplanıyor.
+- Commit: ead054a8134535bc659dca165bd498952fb97b26. CI sonucu henüz doğrulanmadı; cihaz üzerinde 5 Recep kontrolü de gerekli.
