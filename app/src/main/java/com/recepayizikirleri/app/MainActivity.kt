@@ -29,6 +29,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.hapticfeedback.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.lifecycleScope
 import com.recepayizikirleri.app.data.*
 import kotlinx.coroutines.launch
@@ -121,33 +125,84 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 active?.let { task ->
-                    AlertDialog(onDismissRequest = { active = null }, containerColor = Cream,
-                        title = { Text(task.name, color = Emerald, fontWeight = FontWeight.Bold) },
-                        text = {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("${task.programDay}. Gün • Hedef 1000", color = Ink)
-                                Spacer(Modifier.height(14.dp))
-                                Box(Modifier.size(190.dp).clip(CircleShape).background(Emerald), contentAlignment = Alignment.Center) {
-                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text("$count", color = Cream, fontSize = 42.sp, fontWeight = FontWeight.Bold)
-                                        Text("/ 1000", color = Gold)
+                    var confirmComplete by remember(task) { mutableStateOf(false) }
+                    var confirmReset by remember(task) { mutableStateOf(false) }
+                    val haptics = LocalHapticFeedback.current
+                    val currentProgress = (count / 1000f).coerceIn(0f, 1f)
+                    Dialog(onDismissRequest = { active = null }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+                        Surface(modifier = Modifier.fillMaxSize(), color = Deep) {
+                            Column(
+                                Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF164D40), Deep))).padding(horizontal = 22.dp, vertical = 18.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                        TextButton(onClick = { active = null }) { Text("‹  GERİ", color = Gold, fontWeight = FontWeight.Bold) }
+                                        Spacer(Modifier.weight(1f))
+                                        Text("RECEP AYI ZİKİRLERİ", color = Cream.copy(alpha = .75f), fontSize = 10.sp, letterSpacing = 1.5.sp)
+                                    }
+                                    Spacer(Modifier.height(18.dp))
+                                    Text("${task.programDay}. GÜN", color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                                    Text(task.name, color = Cream, fontSize = 27.sp, fontWeight = FontWeight.Bold, fontFamily = androidx.compose.ui.text.font.FontFamily.Serif, textAlign = TextAlign.Center)
+                                    Text("1000 ZİKİR HEDEFİ", color = Cream.copy(alpha = .65f), fontSize = 11.sp, letterSpacing = 1.5.sp)
+                                }
+                                Box(Modifier.size(270.dp), contentAlignment = Alignment.Center) {
+                                    CircularProgressIndicator(progress = { currentProgress }, modifier = Modifier.fillMaxSize(), color = Gold, trackColor = Cream.copy(alpha = .13f), strokeWidth = 13.dp)
+                                    Box(Modifier.size(236.dp).clip(CircleShape).background(Color(0xFF0D3B32)).border(1.dp, Gold.copy(alpha = .55f), CircleShape), contentAlignment = Alignment.Center) {
+                                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                            Text(count.toString(), color = Cream, fontSize = 62.sp, fontWeight = FontWeight.Light)
+                                            Text("/ 1000", color = Gold, fontSize = 18.sp, fontWeight = FontWeight.Medium)
+                                            Spacer(Modifier.height(5.dp))
+                                            Text("KALAN ${(1000-count).coerceAtLeast(0)}", color = Cream.copy(alpha = .7f), fontSize = 10.sp, letterSpacing = 1.5.sp)
+                                        }
                                     }
                                 }
-                                Text("Kalan: ${(1000-count).coerceAtLeast(0)}", color = Ink)
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                                    listOf(1, 10, 100).forEach { n ->
-                                        Button(onClick = { undo = undo + count; count = (count+n).coerceAtMost(1000); persist(task, count) },
-                                            colors = ButtonDefaults.buttonColors(containerColor = Emerald)) { Text("+$n") }
+                                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                                        listOf(1, 10, 100).forEach { n ->
+                                            Button(onClick = {
+                                                if (count < 1000) {
+                                                    undo = undo + count
+                                                    count = (count + n).coerceAtMost(1000)
+                                                    persist(task, count)
+                                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                                }
+                                            }, modifier = Modifier.weight(1f).height(58.dp), shape = RoundedCornerShape(16.dp),
+                                                colors = ButtonDefaults.buttonColors(containerColor = if (n == 1) Color(0xFFE8D7B4) else Color(0xFF236653), contentColor = if (n == 1) Deep else Cream)
+                                            ) { Text("+$n", fontSize = 18.sp, fontWeight = FontWeight.Bold) }
+                                        }
                                     }
-                                }
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    OutlinedButton(onClick = { if (undo.isNotEmpty()) { count = undo.last(); undo = undo.dropLast(1); persist(task, count) } }) { Text("Geri al") }
-                                    OutlinedButton(onClick = { undo = undo + count; count = 0; persist(task, count) }) { Text("Sıfırla") }
+                                    Spacer(Modifier.height(10.dp))
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                                        OutlinedButton(onClick = { if (undo.isNotEmpty()) { count = undo.last(); undo = undo.dropLast(1); persist(task, count) } }, modifier = Modifier.weight(1f).height(48.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Gold.copy(alpha = .65f)), colors = ButtonDefaults.outlinedButtonColors(contentColor = Cream)) { Text("↶  GERİ AL") }
+                                        OutlinedButton(onClick = { confirmReset = true }, modifier = Modifier.weight(1f).height(48.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Gold.copy(alpha = .65f)), colors = ButtonDefaults.outlinedButtonColors(contentColor = Cream)) { Text("SIFIRLA") }
+                                    }
+                                    Spacer(Modifier.height(12.dp))
+                                    Button(onClick = { confirmComplete = true }, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(50.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE4C58A), contentColor = Deep)) { Text("ZİKİRİ TAMAMLA", fontWeight = FontWeight.Bold, letterSpacing = 1.sp) }
+                                    Spacer(Modifier.height(6.dp))
+                                    Text("İlerlemeniz her sayımda otomatik kaydedilir.", color = Cream.copy(alpha = .58f), fontSize = 10.sp)
                                 }
                             }
-                        },
-                        confirmButton = { TextButton(onClick = { count = 1000; persist(task, count); active = null; if (finished || (task.zikirIndex == 30 && monthLength == 30) || (task.zikirIndex == 30 && monthLength == 29 && bedi >= 1000)) showFinish = true }) { Text("Zikir Tamamla", color = Emerald) } },
-                        dismissButton = { TextButton(onClick = { active = null }) { Text("Kapat") } })
+                        }
+                    }
+                    if (confirmComplete) AlertDialog(
+                        onDismissRequest = { confirmComplete = false }, containerColor = Cream,
+                        title = { Text("Zikri tamamla?", color = Emerald, fontWeight = FontWeight.Bold) },
+                        text = { Text("${task.name} zikri 1000/1000 olarak işaretlenecek. Bu işlem kayıt altına alınacak.") },
+                        confirmButton = { TextButton(onClick = {
+                            count = 1000; persist(task, count); active = null; confirmComplete = false
+                            if (finished || (task.zikirIndex == 30 && monthLength == 30) || (task.zikirIndex == 30 && monthLength == 29 && bedi >= 1000)) showFinish = true
+                        }) { Text("ONAYLA", color = Emerald, fontWeight = FontWeight.Bold) } },
+                        dismissButton = { TextButton(onClick = { confirmComplete = false }) { Text("VAZGEÇ") } }
+                    )
+                    if (confirmReset) AlertDialog(
+                        onDismissRequest = { confirmReset = false }, containerColor = Cream,
+                        title = { Text("Sayacı sıfırla?", color = Emerald, fontWeight = FontWeight.Bold) },
+                        text = { Text("Bu zikrin mevcut sayımı sıfırlanacak.") },
+                        confirmButton = { TextButton(onClick = { undo = undo + count; count = 0; persist(task, count); confirmReset = false }) { Text("SIFIRLA", color = Emerald) } },
+                        dismissButton = { TextButton(onClick = { confirmReset = false }) { Text("VAZGEÇ") } }
+                    )
                 }
                 if (pendingRestore != null) {
                     AlertDialog(
