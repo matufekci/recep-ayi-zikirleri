@@ -115,7 +115,7 @@ class MainActivity : ComponentActivity() {
                                 count = all.firstOrNull { p -> p.programDay == task.programDay && p.zikirIndex == task.zikirIndex }?.count ?: 0
                                 undo = emptyList()
                             })
-                            1 -> HistoryScreen(all)
+                            1 -> HistoryScreen(monthLength, all)
                             2 -> ZikirListScreen(monthLength, all, onSelect = { selectedDay = it; tab = 0 })
                             else -> SettingsScreen(monthLength, { monthLength = it; selectedDay = selectedDay.coerceIn(1, it); getSharedPreferences("recep_settings", MODE_PRIVATE).edit().putInt("month_length", it).apply(); NotificationScheduler.scheduleAll(this@MainActivity) }, prayer, { prayer = it; saveCompletion(it, dua) }, dua, { dua = it; saveCompletion(prayer, it) },
                                 onExport = { exportBackup.launch("recep-ayi-zikirleri-yedek.json") },
@@ -464,18 +464,69 @@ class MainActivity : ComponentActivity() {
     )
 }
 
-@Composable private fun HistoryScreen(all: List<ZikirProgress>) {
-    LazyColumn(Modifier.fillMaxSize().padding(16.dp)) {
-        items(all) { p ->
-            Card(Modifier.fillMaxWidth().padding(vertical = 4.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (p.count >= 1000) "✓" else "◷", color = Emerald, fontSize = 22.sp)
-                    Spacer(Modifier.width(12.dp))
-                    Column { Text("${p.programDay}. Gün • ${Program.items[p.zikirIndex-1].name}", color = Ink, fontWeight = FontWeight.Bold); Text("${p.count}/1000", color = Emerald) }
+@Composable private fun HistoryScreen(monthLength: Int, all: List<ZikirProgress>) {
+    val total = all.sumOf { it.count }
+    val completedDays = (1..monthLength).count { day ->
+        Program.tasksForDay(day, monthLength).all { task ->
+            (all.firstOrNull { it.programDay == task.programDay && it.zikirIndex == task.zikirIndex }?.count ?: 0) >= 1000
+        }
+    }
+    val pendingTasks = (1..monthLength).sumOf { day ->
+        Program.tasksForDay(day, monthLength).count { task ->
+            (all.firstOrNull { it.programDay == task.programDay && it.zikirIndex == task.zikirIndex }?.count ?: 0) < 1000
+        }
+    }
+    LazyColumn(Modifier.fillMaxSize().background(Cream).padding(horizontal = 16.dp), contentPadding = PaddingValues(top = 16.dp, bottom = 24.dp)) {
+        item {
+            Text("Zikir Yolculuğunuz", color = Deep, fontSize = 25.sp, fontWeight = FontWeight.Bold, fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
+            Text("Günlük ilerlemeniz ve tamamlanma kayıtlarınız", color = Ink.copy(alpha = .7f), fontSize = 12.sp)
+            Spacer(Modifier.height(14.dp))
+            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Brush.verticalGradient(listOf(Color(0xFF164D40), Deep))).border(1.dp, Gold.copy(alpha = .65f), RoundedCornerShape(22.dp)).padding(16.dp)) {
+                Column {
+                    Text("GENEL İLERLEME", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                    Text("$completedDays / $monthLength gün tamamlandı", color = Cream, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(9.dp))
+                    LinearProgressIndicator(progress = { completedDays / monthLength.toFloat() }, modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape), color = Gold, trackColor = Cream.copy(alpha = .2f))
+                    Spacer(Modifier.height(13.dp))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Column { Text("TOPLAM ZİKİR", color = Cream.copy(alpha = .65f), fontSize = 9.sp); Text(total.toString(), color = Cream, fontSize = 20.sp, fontWeight = FontWeight.Bold) }
+                        Column { Text("EKSİK ZİKİR", color = Cream.copy(alpha = .65f), fontSize = 9.sp); Text(pendingTasks.toString(), color = Gold, fontSize = 20.sp, fontWeight = FontWeight.Bold) }
+                    }
+                }
+            }
+            Spacer(Modifier.height(18.dp))
+            Text("Günlük geçmiş", color = Deep, fontSize = 19.sp, fontWeight = FontWeight.Bold, fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
+        }
+        items((1..monthLength).toList()) { day ->
+            val tasks = Program.tasksForDay(day, monthLength)
+            val done = tasks.all { task -> (all.firstOrNull { it.programDay == task.programDay && it.zikirIndex == task.zikirIndex }?.count ?: 0) >= 1000 }
+            Card(Modifier.fillMaxWidth().padding(vertical = 5.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFCF5)), shape = RoundedCornerShape(18.dp), border = androidx.compose.foundation.BorderStroke(1.dp, if (done) Gold.copy(alpha = .7f) else Color(0xFFE7DDCA))) {
+                Column(Modifier.padding(14.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(38.dp).clip(CircleShape).background(if (done) Emerald else Color(0xFFE9DFC9)), contentAlignment = Alignment.Center) {
+                            Text(if (done) "✓" else day.toString(), color = if (done) Gold else Emerald, fontWeight = FontWeight.Bold)
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("$day. Gün", color = Deep, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                            Text(if (done) "Tamamlandı" else if (tasks.any { task -> (all.firstOrNull { it.programDay == task.programDay && it.zikirIndex == task.zikirIndex }?.count ?: 0) > 0 }) "Devam ediyor / eksik" else "Başlanmadı", color = if (done) Emerald else Ink.copy(alpha = .65f), fontSize = 11.sp)
+                        }
+                        Text(if (done) "TAMAM" else "AÇIK", color = if (done) Emerald else Ink.copy(alpha = .6f), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    tasks.forEach { task ->
+                        val n = all.firstOrNull { it.programDay == task.programDay && it.zikirIndex == task.zikirIndex }?.count ?: 0
+                        Text(task.name, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                        Spacer(Modifier.height(4.dp))
+                        LinearProgressIndicator(progress = { (n / 1000f).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape), color = Emerald, trackColor = Color(0xFFE8DFC9))
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text("$n / 1000", color = Emerald, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text("Kalan ${(1000-n).coerceAtLeast(0)}", color = Ink.copy(alpha = .65f), fontSize = 10.sp)
+                        }
+                    }
                 }
             }
         }
-        if (all.isEmpty()) item { Text("Henüz zikir kaydı bulunmuyor.", color = Ink) }
     }
 }
 
