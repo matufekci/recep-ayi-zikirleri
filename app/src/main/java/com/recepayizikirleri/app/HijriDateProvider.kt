@@ -15,7 +15,8 @@ object HijriDateProvider {
 
     fun today(offsetDays: Int = 0): HijriDate {
         val calendar = IslamicCalendar()
-        calendar.timeInMillis = System.currentTimeMillis()\n        calendar.add(Calendar.DAY_OF_MONTH, offsetDays.coerceIn(-2, 2))
+        calendar.timeInMillis = System.currentTimeMillis()
+        calendar.add(Calendar.DAY_OF_MONTH, offsetDays.coerceIn(-2, 2))
         val month = calendar.get(Calendar.MONTH).coerceIn(0, 11)
         return HijriDate(
             day = calendar.get(Calendar.DAY_OF_MONTH),
