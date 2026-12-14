@@ -58,13 +58,13 @@ object NotificationScheduler {
     fun scheduleAll(context: Context) {
         createChannels(context)
         val prefs = context.getSharedPreferences("recep_settings", Context.MODE_PRIVATE)
-        configure(context, ReminderRules.PREVIOUS, prefs.getBoolean("notify_previous", true), 9)
-        configure(context, ReminderRules.DAILY, prefs.getBoolean("notify_daily", true), 12)
-        configure(context, ReminderRules.INCOMPLETE, prefs.getBoolean("notify_incomplete", true), 16)
+        configure(context, ReminderRules.PREVIOUS, prefs.getBoolean("notify_previous", true), prefs.getInt("time_previous_hour", 9), prefs.getInt("time_previous_minute", 0))
+        configure(context, ReminderRules.DAILY, prefs.getBoolean("notify_daily", true), prefs.getInt("time_daily_hour", 12), prefs.getInt("time_daily_minute", 0))
+        configure(context, ReminderRules.INCOMPLETE, prefs.getBoolean("notify_incomplete", true), prefs.getInt("time_incomplete_hour", 16), prefs.getInt("time_incomplete_minute", 0))
     }
 
-    private fun configure(context: Context, type: Int, enabled: Boolean, hour: Int) {
-        if (enabled) schedule(context, type, hour, 0) else {
+    private fun configure(context: Context, type: Int, enabled: Boolean, hour: Int, minute: Int) {
+        if (enabled) schedule(context, type, hour, minute) else {
             val intent = Intent(context, ZikirReminderReceiver::class.java).putExtra("type", type)
             val pending = PendingIntent.getBroadcast(context, type, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             (context.getSystemService(Context.ALARM_SERVICE) as AlarmManager).cancel(pending)
@@ -92,8 +92,8 @@ object NotificationScheduler {
             else -> "notify_previous"
         }
         if (!prefs.getBoolean(enabledKey, true)) return
-        val time = when (type) { ReminderRules.PREVIOUS -> 9; ReminderRules.DAILY -> 12; else -> 16 }
-        schedule(context, type, time, 0)
+        val prefix = when (type) { ReminderRules.PREVIOUS -> "previous"; ReminderRules.DAILY -> "daily"; else -> "incomplete" }
+        schedule(context, type, prefs.getInt("time_${prefix}_hour", when (type) { ReminderRules.PREVIOUS -> 9; ReminderRules.DAILY -> 12; else -> 16 }), prefs.getInt("time_${prefix}_minute", 0))
     }
 
     internal fun notify(context: Context, type: Int, title: String, body: String) {
