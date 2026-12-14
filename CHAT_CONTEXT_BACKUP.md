@@ -9,7 +9,7 @@ Kural: main dalına dokunma.
 Kullanıcı, proje çalışmalarının sohbet bağlamı değişse veya yeni sohbete geçilse bile son yedekten sürdürülmesini istiyor. Yeni sohbette bu dosya okunarak mevcut durum, kararlar ve sıradaki adımlar geri yüklenmelidir. Kullanıcı gereksiz soru sorulmadan APK çıktısına kadar devam edilmesini istiyor.
 
 ## Projenin amacı ve teslim
-Recep Ayı Zikirleri Android uygulamasını geliştir, test et, debug APK üret ve indirilebilir çıktıyı kullanıcıya sun. Kullanıcı teknik başlangıç seviyesinde; sonuç odaklı, Türkçe ve adım adım değil doğrudan uygulanmış çıktı bekliyor.
+Recep Ayı Zikirleri Android uygulamasını geliştir, test et, debug APK üret ve indirilebilir çıktıyı kullanıcıya sun. Kullanıcı teknik başlangıç seviyesinde; sonuç odaklı, Türkçe ve doğrudan uygulanmış çıktı bekliyor.
 
 ## Önceden yapılan geliştirmeler
 - Günlük zikir hatırlatması 12:00, tamamlanmayan zikir hatırlatması 16:00, önceki gün eksik zikirler hatırlatması 09:00 için bağımsız bildirim anahtarları.
@@ -27,32 +27,38 @@ Recep Ayı Zikirleri Android uygulamasını geliştir, test et, debug APK üret 
 - Room bağımlılıkları Kotlin 2.1 metadata uyumluluğu için 2.7.2'ye yükseltildi.
 - Maven Central 429 hatalarını azaltmak için Google-hosted Maven Central mirror eklendi.
 
-## Son bilinen yapılandırma
+## Son yapılandırma
 - Root Gradle: Kotlin KAPT plugin 2.0.21.
 - App Gradle: KAPT ve Room 2.7.2 (runtime, ktx, compiler).
 - Workflow: .github/workflows/android.yml
 - CI görevleri: unit tests, debug APK build, artifact upload.
 - Artifact adı: recep-ayi-zikirleri-debug-apk
 
-## Son CI durumu
-- Workflow run: 49184380374 (Run #33)
-- URL: https://github.com/matufekci/recep-ayi-zikirleri/actions/runs/49184380374
-- Commit: 64867212c61eedacc6f14673a72f609179e5e513
-- Commit mesajı: build: upgrade Room for Kotlin metadata 2.1 support
-- Job ID: 151304470227
-- Son kontrol: run in_progress; setup job, checkout, Java, Android SDK, Gradle setup ve SDK paket kurulumu başarılı; Run unit tests aşaması çalışıyordu; Build debug APK ve artifact upload henüz başlamamıştı.
-- Job log indirme denemesi 404 BlobNotFound verdi; run/job status API ile tekrar kontrol et.
-- Henüz APK üretildiği doğrulanmadı.
+## APK derleme sonucu — BAŞARILI
+- Workflow run: 49184718300 (Run #34)
+- URL: https://github.com/matufekci/recep-ayi-zikirleri/actions/runs/49184718300
+- Kaynak dal: feature/recep-ayi-zikirleri
+- Commit: 1d4b64a9ee416107319c398a9c2e30886d3e198c
+- Job ID: 151305657845
+- Tüm adımlar başarılı: Java, Android SDK, Gradle setup, SDK paket kurulumu, unit tests, Build debug APK ve artifact upload.
+- Artifact ID: 16705497081
+- Artifact adı: recep-ayi-zikirleri-debug-apk
+- Artifact ZIP: recep-ayi-zikirleri-debug-apk.zip
+- Artifact boyutu: 16,865,581 byte
+- APK ZIP'ten çıkarıldı ve doğrulandı: app-debug.apk
+- APK boyutu: 17,403,792 byte
+- APK dosya yolu (bu oturumun çalışma alanı): /mnt/data/recep-apk-extract/app-debug.apk
+- APK dosya SHA-256: 49d9f15c49ed1aa77d8d79c849dfc17bcc701bd6d14b47b8619c3aa3720f471f
+- APK dosyası Android package olarak tanındı; iç ZIP bütünlük testi hatasız tamamlandı.
+- Kullanıcıya doğrudan APK dosyası sunulduğunda bu oturumda doğrulanmış dosya yolunu kullan: sandbox:/mnt/data/recep-apk-extract/app-debug.apk
+- Önceki Run #33 (49184380374) iptal edildi; #34 başarılı derlemedir.
 
 ## Sıradaki işlemler
-1. Run #33 durumunu kontrol et:
-   mcp__GitHub__fetch_workflow_run_jobs({repo_full_name:"matufekci/recep-ayi-zikirleri",run_id:49184380374})
-2. Gerekirse run durumunu API'den kontrol et:
-   https://api.github.com/repos/matufekci/recep-ayi-zikirleri/actions/runs/49184380374
-3. Başarısızsa job loglarını al; gerçek hata satırlarına göre düzelt. Dosya güncellemeden önce mcp__GitHub__fetch_file ile güncel içeriği ve SHA'yı al; mcp__GitHub__update_file ile yalnızca feature/recep-ayi-zikirleri dalını güncelle.
-4. Başarılıysa mcp__GitHub__fetch_workflow_run_artifacts ile recep-ayi-zikirleri-debug-apk artifact'ını bul.
-5. mcp__GitHub__download_workflow_artifact ile ZIP'i indir; dönen file_uri referansını kullan. Gerçek APK dosyası doğrulanmadan başarı iddiasında bulunma.
-6. APK teslim edilene kadar işi sürdür; main dalına dokunma.
+1. Kullanıcıya doğrulanmış APK dosyasını indirilebilir bağlantıyla teslim et.
+2. İstenirse sonraki aşamada fiziksel cihaz kurulumu/işlev testi için yönlendir; ancak APK teslimini geciktirme.
+3. Yeni geliştirme yapılırsa yalnızca feature/recep-ayi-zikirleri dalında çalış.
+4. Her anlamlı proje ilerlemesinden sonra bu dosyayı güncelle; güncellemeden önce fetch_file ile güncel SHA'yı al.
+5. main dalına dokunma.
 
 ## Sohbet yedeği çalışma protokolü
-Bu dosya mevcut oturumun devam notudur; sohbetin birebir tam dökümü değildir. Yeni oturumda önce bu dosyayı oku ve işleme buradaki son durumdan devam et. Her anlamlı proje ilerlemesinden sonra bu dosyayı güncelle. Bu asistan, gelecekteki mesajları arka planda veya otomatik olarak her seferinde kaydetmeyi garanti edemez; güncelleme yalnızca ilgili araç çağrısı gerçekleştirildiğinde yapılmış olur. Kullanıcı yeni bir sohbete geçerse bu dosyanın okunmasını iste veya erişim varsa kendin oku.
+Bu dosya mevcut oturumun devam notudur; sohbetin birebir tam dökümü değildir. Yeni oturumda önce bu dosyayı oku ve işleme buradaki son durumdan devam et. Her anlamlı proje ilerlemesinden sonra bu dosyayı güncelle. Gelecekteki mesajları arka planda veya otomatik olarak her seferinde kaydetmek garanti edilemez; güncelleme yalnızca ilgili araç çağrısı gerçekleştirildiğinde yapılmış olur. Kullanıcı yeni sohbete geçerse bu dosyayı okuyarak son durumdan devam et.
