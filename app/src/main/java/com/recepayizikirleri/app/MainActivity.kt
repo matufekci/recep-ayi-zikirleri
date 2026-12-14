@@ -239,6 +239,7 @@ class MainActivity : ComponentActivity() {
                                          .onSuccess {
                                             val restoredPrefs = getSharedPreferences("recep_settings", MODE_PRIVATE)
                                             monthLength = restoredPrefs.getInt("month_length", 30)
+                                            hijriOffset = restoredPrefs.getInt("hijri_offset", 0)
                                             selectedDay = selectedDay.coerceIn(1, monthLength)
                                             dailyNotify = restoredPrefs.getBoolean("notify_daily", true)
                                             incompleteNotify = restoredPrefs.getBoolean("notify_incomplete", true)
