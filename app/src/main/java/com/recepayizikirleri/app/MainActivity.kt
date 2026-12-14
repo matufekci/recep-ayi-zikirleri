@@ -18,6 +18,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.MenuBook
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.ui.unit.Dp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -97,20 +103,32 @@ class MainActivity : ComponentActivity() {
                     else all.firstOrNull { it.programDay == 30 && it.zikirIndex == 30 }?.count ?: 0
                 val finished = Program.isFinished(monthLength, bedi, varis)
                 Scaffold(containerColor = Cream, bottomBar = {
-                    NavigationBar(containerColor = Deep, contentColor = Cream) {
+                    NavigationBar(containerColor = Deep, contentColor = Cream, tonalElevation = 10.dp) {
+                        val navIcons = listOf(Icons.Outlined.Home, Icons.Outlined.History, Icons.Outlined.MenuBook, Icons.Outlined.Settings)
                         listOf("Ana Sayfa", "Tarihçe", "Zikir Listesi", "Ayarlar").forEachIndexed { i, label ->
-                            NavigationBarItem(selected = tab == i, onClick = { tab = i },
-                                icon = { Text(listOf("⌂", "◷", "☷", "⚙")[i], color = if (tab == i) Gold else Cream, fontSize = 20.sp) },
-                                label = { Text(label, fontSize = 10.sp) })
+                            NavigationBarItem(
+                                selected = tab == i,
+                                onClick = { tab = i },
+                                icon = { Icon(imageVector = navIcons[i], contentDescription = label) },
+                                label = { Text(label, fontSize = 10.sp, fontWeight = if (tab == i) FontWeight.SemiBold else FontWeight.Normal) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = Gold,
+                                    selectedTextColor = Gold,
+                                    indicatorColor = Color(0xFF164D40),
+                                    unselectedIconColor = Cream.copy(alpha = .62f),
+                                    unselectedTextColor = Cream.copy(alpha = .62f)
+                                )
+                            )
                         }
                     }
                 }) { padding ->
                     Column(Modifier.fillMaxSize().padding(padding).background(Cream)) {
-                        Row(Modifier.fillMaxWidth().background(Deep).padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(Deep, Color(0xFF124338), Deep))).padding(horizontal = 18.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text("☾", color = Gold, fontSize = 25.sp)
                             Spacer(Modifier.width(12.dp))
-                            Text("Recep Ayı Zikirleri", color = Cream, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                            Text("Recep Ayı Zikirleri", color = Cream, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, fontFamily = androidx.compose.ui.text.font.FontFamily.Serif, letterSpacing = .4.sp)
                         }
+                        Box(Modifier.fillMaxWidth().height(1.dp).background(Brush.horizontalGradient(listOf(Color.Transparent, Gold.copy(alpha = .75f), Color.Transparent))))
                         when (tab) {
                             0 -> HomeScreen(selectedDay, monthLength, tasks, all, hijriLabel, onDay = { selectedDay = it }, onStart = { task ->
                                 active = task
@@ -281,7 +299,18 @@ class MainActivity : ComponentActivity() {
                 }
                 if (showFinish || finished) {
                     AlertDialog(onDismissRequest = { showFinish = false }, containerColor = Cream,
-                        title = { Text("Program Tamamlandı!", color = Emerald, fontWeight = FontWeight.Bold) },
+                        title = {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                AsyncImage(
+                                    model = "https://images.pexels.com/photos/30499659/pexels-photo-30499659.jpeg?auto=compress&cs=tinysrgb&w=1200",
+                                    contentDescription = "Aydınlatılmış cami mimarisi",
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxWidth().height(128.dp).clip(RoundedCornerShape(16.dp))
+                                )
+                                Spacer(Modifier.height(10.dp))
+                                Text("Program Tamamlandı!", color = Emerald, fontWeight = FontWeight.Bold)
+                            }
+                        },
                         text = { Column {
                             Text("Recep ayı zikir programını tamamladınız. Allah kabul eylesin.")
                             Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(prayer, { prayer = it; saveCompletion(it, dua) }); Text("İki rekât şükür namazı") }
@@ -456,6 +485,13 @@ class MainActivity : ComponentActivity() {
         shape = RoundedCornerShape(30.dp),
         title = {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                AsyncImage(
+                    model = "https://images.pexels.com/photos/30499659/pexels-photo-30499659.jpeg?auto=compress&cs=tinysrgb&w=1200",
+                    contentDescription = "Gece ışıklarıyla aydınlatılmış cami",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxWidth().height(145.dp).clip(RoundedCornerShape(18.dp)).border(1.dp, Gold, RoundedCornerShape(18.dp))
+                )
+                Spacer(Modifier.height(12.dp))
                 Box(Modifier.size(86.dp).clip(CircleShape)
                     .background(Brush.verticalGradient(listOf(Color(0xFF1A5A49), Deep)))
                     .border(2.dp, Gold, CircleShape), contentAlignment = Alignment.Center
@@ -484,6 +520,27 @@ class MainActivity : ComponentActivity() {
     )
 }
 
+@Composable private fun MosqueBanner(title: String, subtitle: String, height: Dp = 170.dp) {
+    val shape = RoundedCornerShape(22.dp)
+    Box(
+        Modifier.fillMaxWidth().height(height).shadow(8.dp, shape).clip(shape)
+            .border(1.dp, Gold.copy(alpha = .78f), shape)
+    ) {
+        AsyncImage(
+            model = "https://images.pexels.com/photos/30499659/pexels-photo-30499659.jpeg?auto=compress&cs=tinysrgb&w=1200",
+            contentDescription = "Gece ışıklarıyla aydınlatılmış cami mimarisi",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x22000000), Color(0xE8062923)))))
+        Column(Modifier.align(Alignment.BottomStart).padding(18.dp)) {
+            Text(title, color = Cream, fontSize = 24.sp, fontWeight = FontWeight.Bold, fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
+            Spacer(Modifier.height(3.dp))
+            Text(subtitle, color = Cream.copy(alpha = .82f), fontSize = 11.sp)
+        }
+    }
+}
+
 @Composable private fun HistoryScreen(monthLength: Int, all: List<ZikirProgress>) {
     val total = all.sumOf { it.count }
     val completedDays = (1..monthLength).count { day ->
@@ -498,8 +555,7 @@ class MainActivity : ComponentActivity() {
     }
     LazyColumn(Modifier.fillMaxSize().background(Cream).padding(horizontal = 16.dp), contentPadding = PaddingValues(top = 16.dp, bottom = 24.dp)) {
         item {
-            Text("Zikir Yolculuğunuz", color = Deep, fontSize = 25.sp, fontWeight = FontWeight.Bold, fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
-            Text("Günlük ilerlemeniz ve tamamlanma kayıtlarınız", color = Ink.copy(alpha = .7f), fontSize = 12.sp)
+            MosqueBanner("Zikir Yolculuğunuz", "Günlük ilerlemeniz ve tamamlanma kayıtlarınız", 180.dp)
             Spacer(Modifier.height(14.dp))
             Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Brush.verticalGradient(listOf(Color(0xFF164D40), Deep))).border(1.dp, Gold.copy(alpha = .65f), RoundedCornerShape(22.dp)).padding(16.dp)) {
                 Column {
@@ -553,8 +609,7 @@ class MainActivity : ComponentActivity() {
 @Composable private fun ZikirListScreen(monthLength: Int, all: List<ZikirProgress>, onSelect: (Int) -> Unit) {
     LazyColumn(Modifier.fillMaxSize().background(Cream).padding(horizontal = 16.dp), contentPadding = PaddingValues(top = 16.dp, bottom = 24.dp)) {
         item {
-            Text("30 Günlük Program", color = Deep, fontSize = 25.sp, fontWeight = FontWeight.Bold, fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
-            Text("Her zikir için hedef 1000 adettir.", color = Ink.copy(alpha = .7f), fontSize = 12.sp)
+            MosqueBanner("30 Günlük Program", "Her zikir için hedef 1000 adettir.", 165.dp)
             Spacer(Modifier.height(12.dp))
         }
         items((1..monthLength).toList()) { day ->
@@ -602,6 +657,8 @@ class MainActivity : ComponentActivity() {
     var incompleteTimeText by remember(incompleteTime) { mutableStateOf(incompleteTime) }
     var previousTimeText by remember(previousTime) { mutableStateOf(previousTime) }
     Column(Modifier.fillMaxSize().padding(18.dp).verticalScroll(rememberScrollState())) {
+        MosqueBanner("Ayarlar", "Takvim, bildirim ve yedekleme", 165.dp)
+        Spacer(Modifier.height(16.dp))
         Text("Takvim Ayarları", color = Emerald, fontWeight = FontWeight.Bold, fontSize = 18.sp)
         Text("Hicrî tarih düzeltmesi", color = Ink, fontWeight = FontWeight.Medium)
         Text("Cihazın yerel Hicrî takvim hesabını gün farkıyla düzeltin.", color = Ink.copy(alpha = .7f), fontSize = 12.sp)
