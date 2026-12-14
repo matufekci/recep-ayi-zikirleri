@@ -31,6 +31,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.window.Dialog
@@ -321,10 +323,17 @@ class MainActivity : ComponentActivity() {
             Box(
                 Modifier.fillMaxWidth().shadow(8.dp, RoundedCornerShape(28.dp))
                     .clip(RoundedCornerShape(28.dp))
-                    .background(Brush.verticalGradient(listOf(Color(0xFF164D40), Deep)))
-                    .border(1.dp, Gold.copy(alpha = .75f), RoundedCornerShape(28.dp))
+                    .background(Deep)
+                    .border(1.dp, Gold.copy(alpha = .82f), RoundedCornerShape(28.dp))
                     .padding(18.dp)
             ) {
+                AsyncImage(
+                    model = "https://images.pexels.com/photos/30499659/pexels-photo-30499659.jpeg?auto=compress&cs=tinysrgb&w=1200",
+                    contentDescription = "Gece ışıklarıyla aydınlatılmış cami ve minareler",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxWidth().height(430.dp)
+                )
+                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x16000000), Color(0xB8062923), Deep))))
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                     Text("✦  MÜBAREK RECEP AYI  ✦", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp)
                     Spacer(Modifier.height(7.dp))
