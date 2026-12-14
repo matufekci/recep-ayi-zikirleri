@@ -1,64 +1,74 @@
 # Sohbet / Proje Devam Yedeği
 
-Son güncelleme: 2026-12-14 (Türkiye saati)
+Son güncelleme: 2026-12-14
 Depo: matufekci/recep-ayi-zikirleri
 Çalışma dalı: feature/recep-ayi-zikirleri
-Kural: main dalına dokunma.
+Kesin kural: main dalına dokunma.
 
-## Kullanıcının devam talimatı
-Kullanıcı, proje çalışmalarının sohbet bağlamı değişse veya yeni sohbete geçilse bile son yedekten sürdürülmesini istiyor. Yeni sohbette bu dosya okunarak mevcut durum, kararlar ve sıradaki adımlar geri yüklenmelidir. Kullanıcı gereksiz soru sorulmadan APK çıktısına kadar devam edilmesini istiyor.
+## Kullanıcının kalıcı talimatı
+İlk paylaşılan PROFESYONELANDR.docx dosyasındaki 13 sayfalık şartname ve ilk tasarım görseli geliştirme boyunca ana kabul kriteridir. Her yeni değişiklikten önce şartnameyle karşılaştır. Kullanıcı açıkça istemedikçe tasarım konseptini değiştirme. Kullanıcı arka planda devam edilmesini, gereksiz mesaj gönderilmemesini ve derleme/test turlarının bitirilmemesini istedi. APK yalnızca son değişikliklerin derlemesi başarıyla tamamlanıp artefakt doğrulandığında teslim edilir.
 
-## Projenin amacı ve teslim
-Recep Ayı Zikirleri Android uygulamasını geliştir, test et, debug APK üret ve indirilebilir çıktıyı kullanıcıya sun. Kullanıcı teknik başlangıç seviyesinde; sonuç odaklı, Türkçe ve doğrudan uygulanmış çıktı bekliyor.
+## İlk şartnamenin ana kontrol listesi
+- Kotlin, Jetpack Compose + Material 3, MVVM/Clean Architecture, Room, DataStore/Coroutines/StateFlow, offline-first; min API 24.
+- İlk açılış/karşılama: logo, açıklama, bildirim izni açıklaması ve talebi, takvim doğrulama bilgisi; izin reddedilse de uygulama çalışır.
+- Tasarım referansına sadakat: koyu zümrüt/lacivert, altın işlemeler, krem/bej kartlar, gerçekçi cami/İslami mimari görselleri, hilal/geometrik motifler, büyük dairesel sayaç, koyu yeşil butonlar, premium alt navigasyon, gölge/derinlik.
+- Yerel Hicrî takvim; çevrimdışı; ±2 gün düzeltme; Recep başlangıç tarihini elle seçme; 29/30 gün seçimi; otomatiğe dönüş; belirsizliği gösterme.
+- Programdaki 30 zikir adı ve sırası değiştirilmeyecek; her biri 1000.
+- 29 günlük senaryoda 29. gün YA BEDİ ve YA VARİS iki ayrı sayaç/kayıt; ikisi de bitmeden program bitmez; ardından 2 rekât şükür namazı ve dua ayrı işaretlenir.
+- 30 günlük senaryoda 29. gün YA BEDİ, 30. gün YA VARİS; her ikisi tamamlanmadan bitiş ekranı gösterilmez.
+- Ana ekran: tarih, gün, zikir, hedef, çekilen sayı, dairesel ilerleme, başla, toplam ilerleme, önceki eksikler, son işlem; dört sekmeli alt navigasyon.
+- Sayaç: +1/+10/+100, geri al, sıfırla onayı, titreşim/ses ayarı, tamamla onayı, kalıcı kayıt, hedef 1000'i aşmaz.
+- 3 bağımsız bildirim: varsayılan 12:00 / 16:00 / 09:00; ayrı aç/kapat ve değiştirilebilir saatler; reboot/timezone/update sonrası yeniden kurulum.
+- Eksik zikirler ayrı tutulur; yeni gün sayacına eklenmez; geçmişten tamamlanabilir.
+- Tarihçe: gün, zikir, hedef, sayı, kalan, durum, tamamlanma tarihi; tüm/ay/yıl filtreleri.
+- Tamamlanma ekranı; iki görev bağımsız saklanır.
+- Ayarlar: bildirimler, Hicrî düzeltme, başlangıç tarihi, ay uzunluğu, sayaç, görünüm, yedekleme.
+- Room modelleri/migrasyon; JSON SAF export/import; veri doğrulama; istatistik grafikleri.
+- Testler: sayaç işlemleri, 29/30 ay, takvim, bildirimler, reboot/timezone, yedekleme.
+- Hiçbir Diyanet/namaz vakti servisi, GPS, konum veya çevrimiçi takvim kullanılmayacak.
 
-## Önceden yapılan geliştirmeler
-- Günlük zikir hatırlatması 12:00, tamamlanmayan zikir hatırlatması 16:00, önceki gün eksik zikirler hatırlatması 09:00 için bağımsız bildirim anahtarları.
-- 29/30 günlük Recep ayı desteği; 29 gün seçilince 30. gün akışının kurala uygun ele alınması.
-- JSON yedekleme/geri yükleme.
-- Room DAO snapshot/transaction tanımları düzeltmeleri.
-- Android 13+ bildirim izni isteme.
-- Recep ayı dışında hatırlatmaları bastırma ve kapalı bildirim kanallarına uyma.
-- Yedek içinde ay uzunluğu ve bildirim ayarlarını saklama.
-- Geri yükleme sonrası ayarlar ve tamamlanma durumunu yenileme.
-- Veritabanı geri yüklemesinden önce yedek ayarlarını doğrulama.
-- Ay uzunluğu değişince seçili günü sınırlandırma.
-- CI eşzamanlılıkta eski derlemeleri iptal etme.
-- KSP yerine Kotlin KAPT kullanımı.
-- Room bağımlılıkları Kotlin 2.1 metadata uyumluluğu için 2.7.2'ye yükseltildi.
-- Maven Central 429 hatalarını azaltmak için Google-hosted Maven Central mirror eklendi.
+## Daha önce tamamlanan altyapı
+- Bağımsız günlük / yarım kalan / önceki eksik bildirimleri.
+- 29/30 günlük program ve özel 29. gün iki zikir eşlemesi.
+- JSON yedekleme/geri yükleme; Room DAO snapshot/transaction.
+- Android 13+ bildirim izni.
+- Recep dışı bildirimleri engelleme.
+- Ay uzunluğu ve bildirim ayarlarının yedeğe alınması.
+- Geri yükleme sonrası ayar/ilerleme yenileme ve yedek doğrulama.
+- Kotlin KAPT ve Room 2.7.2; Maven Central mirror.
+- CI workflow: .github/workflows/android.yml; test, debug APK, artifact upload.
+- Branch: feature/recep-ayi-zikirleri. main'e dokunulmayacak.
 
-## Son yapılandırma
-- Root Gradle: Kotlin KAPT plugin 2.0.21.
-- App Gradle: KAPT ve Room 2.7.2 (runtime, ktx, compiler).
-- Workflow: .github/workflows/android.yml
-- CI görevleri: unit tests, debug APK build, artifact upload.
-- Artifact adı: recep-ayi-zikirleri-debug-apk
+## Son tasarım/işlev geliştirmeleri
+- Commit ebb691656b9bb4a753ffb7070580d095b3b2f2c2: premium zümrüt-altın ana ekran tasarımı; gün seçimi ve progress ring.
+- Commit 4ef1a8c1b457dbb5ec3b5a5431fe4c0627159f74: bildirim saatlerini bağımsız tercihlerden okuma ve zamanlama.
+- Commit b927be8f99adff84c26b7b2422a0f1bb4293c918: ilk açılış karşılama ve izin açıklaması; bildirim izni karşılama sonrası.
+- Commit 279ffd7eed773ad212ff3c4146a7aae16a67912a: tam ekran zikir sayacı; +1/+10/+100; geri al; sıfırlama onayı; tamamla onayı; haptik geribildirim.
+- Commit 26a184f8b7198a001b612445c44f8165522043cc: yerel Hicrî tarih ±2 gün düzeltme altyapısı.
+- Commit f1e06264effceea6e25c0c0e633ba6ad83de6e98: ayarlarda Hicrî düzeltme ve bildirim saatleri düzenleme.
+- Commit 2fdde3491c2c031b3c02e0231b91803ff0a903f2: 29 ve 30 günlük senaryolarda YA BEDİ ve YA VARİS ikisi de tamamlanmadan bitiş yok.
+- Commit 76377e727fb906e826308ad2ff67b90a7dcb831a: bitiş ekranını yalnızca iki son zikir tamamlanınca göster.
+- Commit 495c8bff9fb8b5955288de0a8744b7178fd62628: 29/30 tamamlanma testleri.
+- Commit 3fb16a7d826f2a2e00b4da0a082735426bee5085: Hicrî düzeltme ve bildirim saatleri yedek kapsamına alındı.
+- Commit f738167d4a34663792c5e65be42011d8c09d4dba: yedek geri yüklemede Hicrî offset yenilenir.
+- Commit 906854b3beed8a5745c318b419560e4143c00248: tarihçe ekranı günlük ilerleme ve istatistik kartlarıyla yeniden tasarlandı.
 
-## APK derleme sonucu — BAŞARILI
-- Workflow run: 49184718300 (Run #34)
-- URL: https://github.com/matufekci/recep-ayi-zikirleri/actions/runs/49184718300
-- Kaynak dal: feature/recep-ayi-zikirleri
-- Commit: 1d4b64a9ee416107319c398a9c2e30886d3e198c
-- Job ID: 151305657845
-- Tüm adımlar başarılı: Java, Android SDK, Gradle setup, SDK paket kurulumu, unit tests, Build debug APK ve artifact upload.
-- Artifact ID: 16705497081
-- Artifact adı: recep-ayi-zikirleri-debug-apk
-- Artifact ZIP: recep-ayi-zikirleri-debug-apk.zip
-- Artifact boyutu: 16,865,581 byte
-- APK ZIP'ten çıkarıldı ve doğrulandı: app-debug.apk
-- APK boyutu: 17,403,792 byte
-- APK dosya yolu (bu oturumun çalışma alanı): /mnt/data/recep-apk-extract/app-debug.apk
-- APK dosya SHA-256: 49d9f15c49ed1aa77d8d79c849dfc17bcc701bd6d14b47b8619c3aa3720f471f
-- APK dosyası Android package olarak tanındı; iç ZIP bütünlük testi hatasız tamamlandı.
-- Kullanıcıya doğrudan APK dosyası sunulduğunda bu oturumda doğrulanmış dosya yolunu kullan: sandbox:/mnt/data/recep-apk-extract/app-debug.apk
-- Önceki Run #33 (49184380374) iptal edildi; #34 başarılı derlemedir.
+## Son bilinen derleme
+- Önceki başarılı APK: workflow #34, run ID 49184718300.
+- Eski APK SHA-256: 49d9f15c49ed1aa77d8d79c849dfc17bcc701bd6d14b47b8619c3aa3720f471f.
+- Bu APK yeni tasarım değişikliklerini içermez; kullanıcıya yeni teslim olarak sunulmayacak.
+- Yeni tasarım build run #49: 49188080274; commit 906854b3beed8a5745c318b419560e4143c00248; son gözlemde birim testleri sürüyordu. Yeni artifact henüz doğrulanmadı.
+- Sonraki işlem: run #49 sonucunu al; hata varsa log incele/düzelt; başarılıysa artefaktı indir ve doğrula. Sonraki commitler için yeni CI run takip et.
 
-## Sıradaki işlemler
-1. Kullanıcıya doğrulanmış APK dosyasını indirilebilir bağlantıyla teslim et.
-2. İstenirse sonraki aşamada fiziksel cihaz kurulumu/işlev testi için yönlendir; ancak APK teslimini geciktirme.
-3. Yeni geliştirme yapılırsa yalnızca feature/recep-ayi-zikirleri dalında çalış.
-4. Her anlamlı proje ilerlemesinden sonra bu dosyayı güncelle; güncellemeden önce fetch_file ile güncel SHA'yı al.
-5. main dalına dokunma.
+## Açık işler — şartnameye göre
+1. İlk tasarım görseliyle gerçek ekranların görsel karşılaştırması; cami mimarisi/arka plan görsel varlıkları ve ikon seti hâlâ eksik.
+2. Hicrî Recep başlangıç tarihini elle seçme ve bu tarihten gün numarasını gerçek hesaplama; otomatiğe dönüş.
+3. Sayaç titreşim/ses ayarlarını kullanıcı tercihiyle aç/kapat; animasyon/tema/yazı boyutu.
+4. Tarihçe tüm/ay/yıl filtreleri; geçmiş zikirleri ayrı sayaçtan tamamlama.
+5. Bildirimlerde eksik özet ayrıntısı, bildirime basınca ilgili zikir ekranına yönlendirme ve kesin alarm izinleri/uygun fallback kontrolü.
+6. Room model kapsamı ve migration denetimi; DataStore kullanımı şartnameyle karşılaştırılmalı.
+7. Android ikon/adaptive icon/themed icon, gerçek ekran görselleri, README, test raporu.
+8. Şartname kapsamlı test matrisi; gerçek cihaz/emülatör test edilmeden cihaz uyumluluğu iddiası yapılmamalı.
 
-## Sohbet yedeği çalışma protokolü
-Bu dosya mevcut oturumun devam notudur; sohbetin birebir tam dökümü değildir. Yeni oturumda önce bu dosyayı oku ve işleme buradaki son durumdan devam et. Her anlamlı proje ilerlemesinden sonra bu dosyayı güncelle. Gelecekteki mesajları arka planda veya otomatik olarak her seferinde kaydetmek garanti edilemez; güncelleme yalnızca ilgili araç çağrısı gerçekleştirildiğinde yapılmış olur. Kullanıcı yeni sohbete geçerse bu dosyayı okuyarak son durumdan devam et.
+## Sürekli çalışma protokolü
+Her anlamlı değişiklikte şartnameyi kontrol et, yalnızca feature/recep-ayi-zikirleri üzerinde çalış, kod değişikliğini küçük commitlere ayır, CI test/build/artifact sonucunu doğrula. APK'yı yalnızca son kaynak commit için başarılı build ve indirilebilir artefakt doğrulamasından sonra teslim et. Yeni sohbette bu dosyayı okuyarak devam et. Bu dosya birebir sohbet dökümü değil, proje handoff notudur; her mesajı arka planda otomatik kaydetme garantisi yoktur.
