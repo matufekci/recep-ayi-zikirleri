@@ -532,15 +532,40 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable private fun ZikirListScreen(monthLength: Int, all: List<ZikirProgress>, onSelect: (Int) -> Unit) {
-    LazyColumn(Modifier.fillMaxSize().padding(16.dp)) {
+    LazyColumn(Modifier.fillMaxSize().background(Cream).padding(horizontal = 16.dp), contentPadding = PaddingValues(top = 16.dp, bottom = 24.dp)) {
+        item {
+            Text("30 Günlük Program", color = Deep, fontSize = 25.sp, fontWeight = FontWeight.Bold, fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
+            Text("Her zikir için hedef 1000 adettir.", color = Ink.copy(alpha = .7f), fontSize = 12.sp)
+            Spacer(Modifier.height(12.dp))
+        }
         items((1..monthLength).toList()) { day ->
-            val names = Program.tasksForDay(day, monthLength).joinToString(" + ") { it.name }
-            Card(Modifier.fillMaxWidth().padding(vertical = 4.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-                Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("$day", color = Gold, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.width(14.dp))
-                    Text(names, color = Emerald, modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold)
-                    TextButton(onClick = { onSelect(day) }) { Text("Aç") }
+            val tasks = Program.tasksForDay(day, monthLength)
+            val progressValues = tasks.map { task -> all.firstOrNull { it.programDay == task.programDay && it.zikirIndex == task.zikirIndex }?.count ?: 0 }
+            val dayDone = progressValues.all { it >= 1000 }
+            Card(Modifier.fillMaxWidth().padding(vertical = 5.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFCF5)), shape = RoundedCornerShape(18.dp), border = androidx.compose.foundation.BorderStroke(1.dp, if (dayDone) Gold.copy(alpha = .75f) else Color(0xFFE7DDCA))) {
+                Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(40.dp).clip(CircleShape).background(if (dayDone) Emerald else Color(0xFFE9DFC9)), contentAlignment = Alignment.Center) {
+                            Text(if (dayDone) "✓" else day.toString(), color = if (dayDone) Gold else Emerald, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                        }
+                        Spacer(Modifier.width(11.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("$day. Gün", color = Deep, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                            Text(if (dayDone) "Gün tamamlandı" else if (progressValues.any { it > 0 }) "Zikir devam ediyor" else "Henüz başlanmadı", color = Ink.copy(alpha = .65f), fontSize = 11.sp)
+                        }
+                        TextButton(onClick = { onSelect(day) }) { Text("AÇ  ›", color = Emerald, fontWeight = FontWeight.Bold) }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    tasks.forEachIndexed { index, task ->
+                        val value = progressValues[index]
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text(task.name, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                            Text("$value / 1000", color = Emerald, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        }
+                        Spacer(Modifier.height(4.dp))
+                        LinearProgressIndicator(progress = { (value / 1000f).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape), color = Emerald, trackColor = Color(0xFFE8DFC9))
+                        if (index < tasks.lastIndex) Spacer(Modifier.height(8.dp))
+                    }
                 }
             }
         }
