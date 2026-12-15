@@ -1,3 +1,28 @@
+// ── Tema sistemi (Zümrüt / Gül / Gül Kurusu) ──
+var THEME_KEY = "preview_theme";
+function applySiteTheme(t) {
+  var b = document.body;
+  b.classList.toggle("t-gul", t === 1);
+  b.classList.toggle("t-gk", t === 2);
+  document.querySelectorAll("img[data-gul]").forEach(function (img) {
+    if (!img.getAttribute("data-orig")) img.setAttribute("data-orig", img.getAttribute("src"));
+    var next = t === 1 ? img.getAttribute("data-gul")
+             : t === 2 ? img.getAttribute("data-gk")
+             : img.getAttribute("data-orig");
+    if (img.getAttribute("src") !== next) img.setAttribute("src", next);
+  });
+  document.querySelectorAll("[data-theme]").forEach(function (el) {
+    el.classList.toggle("active", +el.getAttribute("data-theme") === t);
+  });
+  try { localStorage.setItem(THEME_KEY, String(t)); } catch (err) {}
+}
+document.addEventListener("click", function (e) {
+  var btn = e.target.closest("[data-theme]");
+  if (btn) applySiteTheme(+btn.getAttribute("data-theme"));
+});
+try { applySiteTheme(parseInt(localStorage.getItem(THEME_KEY) || "0", 10)); }
+catch (err) { applySiteTheme(0); }
+
 // Telefonu tıklayınca büyüt — tek telefonda ekrana odaklan
 // ".go-list" öğeleri (eksik zikir kartı) listeyi açar — uygulamadaki gibi
 function openPhoneInLightbox(box, card) {
@@ -7,6 +32,7 @@ function openPhoneInLightbox(box, card) {
   box.classList.add("open");
 }
 document.addEventListener("click", function (e) {
+  if (e.target.closest("[data-theme]")) return; // tema seçimi ışık kutusunu açmasın
   var box = document.getElementById("lightbox");
   var goList = e.target.closest(".go-list");
   if (goList && !box.contains(e.target)) {

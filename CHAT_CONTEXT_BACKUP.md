@@ -370,3 +370,11 @@ Orijinal 8 ekran görseli Arena oturumuna kullanıcı tarafından tekrar yüklen
 - **Bildirim rengi:** NotificationScheduler `.setColor(Emerald.toArgb())` (internal palet + import).
 - onCreate: setContent ÖNCESİ applyTheme(pref, this) — ilk kare doğru temayla.
 - Doğrulama: balance373/373,1593/1593; themedRes13+1; tüm bağlantılar grep OK. CI kapısı = derleme.
+
+## Önizleme sitesi tema uyumu (15 Aralık 2026)
+- docs/ üç temaya uyumlu hale getirildi (kullanıcı "uyumlu hale getir" dedi).
+- **style.css**:20+ yeni CSS değişkeni (--pill/--today-bg/--ring-arc/--metal/--gold-rgb...); rest dönüşümü:23 altın +13 krem +23 deep rgba → rgba(var(--rgb)); hardcode greens → var. `body.t-gul` / `body.t-gk` sınıfları tüm paleti + gradyanları (page/header/topbar/metal) değiştirir. Tema seçici butonları + karşılama (.s-welcome) stilleri eklendi.
+- **index.html**: üst bara3 butonlu tema seçici; yeni **2 · Karşılama / Tema Seçimi** figürü (id=welcome-card, tema kartları tıklanınca site teması değişir — data-theme'ler JS ile senkron);_caption'lar1-8'e yeniden numaralandı, "Yedi"→"Sekiz" (meta/header/h2/hint);11 görsеле data-gul/data-gk öznitelikleri (night, frame×2, courtyard×3, tesbih×3, panorama×2, sunset).
+- **app.js**: applySiteTheme(t) — body sınıfı + img src swap (data-orig ile geri dönüş) + [data-theme] active senkronu + localStorage("preview_theme"); tema tıklaması lightbox'ı açmaz (guard); lightbox klonları da swap'e dahil.
+- **Doğrulama (puppeteer)**:8 figür/8 caption sıralı; d1 yeşil→d2 t-gul+gül src'ler→d3 welcome kartından t-gk→d4 geri zümrüt; ring conic rgb(224,116,143) gül; layout taşma yok (goBottom619<760);13 öğelik stil matrisi3 temada tam eşleşme;0 JS hatası. Ek dosyalar .qa/ (gitignore).
+- Görsel ek boru hattı bu turda yanlış dosya döndürdü (stale) — programatik kanıtla geçildi; kullanıcı canlı siteyi kendi gözünde doğrulayacak.

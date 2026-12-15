@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Recep Ayı Zikirleri · Tasarım Önizlemesi</title>
-<meta name="description" content="Recep Ayı Zikirleri Android uygulamasının yedi ekranlık tasarım önizlemesi — çevrimdışı, Kotlin + Jetpack Compose.">
+<meta name="description" content="Recep Ayı Zikirleri Android uygulamasının sekiz ekranlık tasarım önizlemesi — çevrimdışı, Kotlin + Jetpack Compose.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%23062923'/><path d='M14.5 5.5A6.5 6.5 0 1 0 18 12 5 5 0 0 1 14.5 5.5Z' fill='%23e9c87c'/></svg>">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -38,8 +38,13 @@
       <span class="brand-icon"><svg width="26" height="26" fill="#e9c87c"><use href="#i-crescent"/></svg></span>
       <div>
         <h1>Recep Ayı Zikirleri</h1>
-        <p>Çevrimdışı Android uygulaması · Yedi ekran tasarım önizlemesi</p>
+        <p>Çevrimdışı Android uygulaması · Sekiz ekran tasarım önizlemesi</p>
       </div>
+    </div>
+    <div class="theme-switch" aria-label="Tema seçimi">
+      <button data-theme="0" class="active"><i style="background:#2e9e55"></i>Zümrüt</button>
+      <button data-theme="1"><i style="background:#d9698a"></i>Gül</button>
+      <button data-theme="2"><i style="background:#c4838e"></i>Gül Kurusu</button>
     </div>
     <div class="badges">
       <img class="ci-badge" src="https://github.com/matufekci/recep-ayi-zikirleri/actions/workflows/android.yml/badge.svg" alt="CI durumu">
@@ -50,9 +55,9 @@
 </header>
 
 <section class="hero">
-  <h2>Yedi ekran, <em>referans tasarıma birebir</em></h2>
+  <h2>Sekiz ekran, <em>referans tasarıma birebir</em></h2>
   <p>Aşağıdaki önizleme, uygulamanın gerçek ekranlarını HTML olarak yeniden canlandırır — aynı renkler, aynı tipografi, aynı varlıklar. Telefona tıklayarak büyütün.</p>
-  <p class="hint">▲ Ekran görüntüsü için sayfayı kaydırın: yedi telefon tek karede.</p>
+  <p class="hint">▲ Ekran görüntüsü için sayfayı kaydırın: sekiz telefon tek karede.</p>
 </section>
 
 <section class="gallery" id="gallery">
@@ -60,9 +65,9 @@
   <!-- 1 · AÇILIŞ -->
   <figure class="phone-card">
     <div class="phone"><div class="screen s-splash">
-      <img class="photo" src="assets/mosque_night_portrait.jpg" alt="">
+      <img class="photo" src="assets/mosque_night_portrait.jpg" data-gul="assets/mosque_night_portrait_gul.jpg" data-gk="assets/mosque_night_portrait_gk.jpg" alt="">
       <div class="veil"></div>
-      <img class="frame" src="assets/gold_frame.webp" alt="">
+      <img class="frame" src="assets/gold_frame.webp" data-gul="assets/gold_frame_gul.webp" data-gk="assets/gold_frame_gk.webp" alt="">
       <div class="statusbar"><span>21:47</span>
         <span class="sb-right"><span class="sb-bars"><i></i><i></i><i></i><i></i></span><span class="sb-wifi"></span><span class="sb-batt"></span></span>
       </div>
@@ -81,7 +86,53 @@
     <figcaption>1 · Açılış / Yükleniyor</figcaption>
   </figure>
 
-  <!-- 2 · ANA SAYFA -->
+
+  <!-- 2 · KARŞILAMA (tema seçimi) -->
+  <figure class="phone-card" id="welcome-card">
+    <div class="phone"><div class="screen s-welcome">
+      <img class="photo" src="assets/mosque_night_portrait.jpg" data-gul="assets/mosque_night_portrait_gul.jpg" data-gk="assets/mosque_night_portrait_gk.jpg" alt="">
+      <div class="veil"></div>
+      <img class="frame" src="assets/gold_frame.webp" data-gul="assets/gold_frame_gul.webp" data-gk="assets/gold_frame_gk.webp" alt="">
+      <div class="statusbar"><span>21:47</span>
+        <span class="sb-right"><span class="sb-bars"><i></i><i></i><i></i><i></i></span><span class="sb-wifi"></span><span class="sb-batt"></span></span>
+      </div>
+      <div class="content">
+        <div class="w-title">Recep Ayı<br>Zikirleri</div>
+        <div class="ornament"><i></i><b></b><i></i></div>
+        <div class="w-sub">Rabbinize yaklaşmak için bir adım daha...</div>
+        <div class="w-label">TEMA SEÇİN</div>
+        <div class="wt-row">
+          <div class="wt-card active" data-theme="0">
+            <div class="wt-dots"><i style="background:#062923"></i><i style="background:#d8b56d"></i><i style="background:#f6ebd4"></i></div>
+            <div class="wt-name">Zümrüt</div>
+          </div>
+          <div class="wt-card" data-theme="1">
+            <div class="wt-dots"><i style="background:#2a0d14"></i><i style="background:#d9a2ac"></i><i style="background:#f3e2e6"></i></div>
+            <div class="wt-name">Gül</div>
+          </div>
+          <div class="wt-card" data-theme="2">
+            <div class="wt-dots"><i style="background:#25171a"></i><i style="background:#c7a29c"></i><i style="background:#eddfdb"></i></div>
+            <div class="wt-name">Gül Kurusu</div>
+          </div>
+        </div>
+        <div class="w-label">AY UZUNLUĞU</div>
+        <div class="wt-pillrow">
+          <div class="wt-pill on">30 Gün</div>
+          <div class="wt-pill">29 Gün</div>
+        </div>
+        <div class="wt-switchrow">
+          <div class="t"><b>Günlük Hatırlatma</b><span>Her gün zikir hatırlatması gönderilsin</span></div>
+          <div class="wt-sw"></div>
+        </div>
+        <div class="w-note">Bildirim izni yalnızca hatırlatmalar içindir. İzin vermeseniz de uygulamayı kullanabilirsiniz.</div>
+        <div class="w-go">BAŞLAYALIM</div>
+      </div>
+    </div></div>
+    <figcaption>2 · Karşılama / Tema Seçimi</figcaption>
+  </figure>
+
+
+  <!-- 3 · ANA SAYFA -->
   <figure class="phone-card">
     <div class="phone"><div class="screen s-home">
       <div class="statusbar"><span>21:47</span>
@@ -93,7 +144,7 @@
         <span class="tb-btn go-settings" title="Ayarlar"><svg><use href="#i-gear"/></svg></span>
       </div>
       <div class="content">
-        <img class="hero-photo" src="assets/mosque_courtyard_day.jpg" alt="">
+        <img class="hero-photo" src="assets/mosque_courtyard_day.jpg" data-gul="assets/mosque_courtyard_day_gul.jpg" data-gk="assets/mosque_courtyard_day_gk.jpg" alt="">
         <div class="hero-veil"></div>
         <div class="home-inner">
           <div class="date">5 Recep 1447</div>
@@ -107,7 +158,7 @@
           <div class="pill"><svg><use href="#i-calendar"/></svg> Gün 1 / 30</div>
           <div class="ring">
             <div class="ring-inner">
-              <img src="assets/tesbih.webp" alt="">
+              <img src="assets/tesbih.webp" data-gul="assets/tesbih_gul.webp" data-gk="assets/tesbih_gk.webp" alt="">
               <b>0 / 1000</b>
             </div>
           </div>
@@ -115,7 +166,7 @@
         </div>
         <div class="home-flow">
           <div class="banner card">
-            <img src="assets/mosque_panorama.jpg" alt="">
+            <img src="assets/mosque_panorama.jpg" data-gul="assets/mosque_panorama_gul.jpg" data-gk="assets/mosque_panorama_gk.jpg" alt="">
             <p>Recep ayının bereketiyle<br>Rabbine daha yakın ol…</p>
           </div>
           <div class="home-stats">
@@ -130,28 +181,28 @@
         </div>
       </div>
     </div></div>
-    <figcaption>2 · Ana Sayfa</figcaption>
+    <figcaption>3 · Ana Sayfa</figcaption>
   </figure>
 
-  <!-- 3 · ZİKİR BAŞLATMA -->
+  <!-- 4 · ZİKİR BAŞLATMA -->
   <figure class="phone-card">
     <div class="phone"><div class="screen s-dialog">
-      <div class="backdrop"><img src="assets/mosque_courtyard_day.jpg" alt=""></div>
+      <div class="backdrop"><img src="assets/mosque_courtyard_day.jpg" data-gul="assets/mosque_courtyard_day_gul.jpg" data-gk="assets/mosque_courtyard_day_gk.jpg" alt=""></div>
       <div class="statusbar"><span>21:47</span>
         <span class="sb-right"><span class="sb-bars"><i></i><i></i><i></i><i></i></span><span class="sb-wifi"></span><span class="sb-batt"></span></span>
       </div>
       <div class="modal">
-        <img class="beads" src="assets/tesbih.webp" alt="">
+        <img class="beads" src="assets/tesbih.webp" data-gul="assets/tesbih_gul.webp" data-gk="assets/tesbih_gk.webp" alt="">
         <h3>Zikri Başlattınız</h3>
         <p>Allah'ım! Bu zikirleri samimiyetle senin rızan için çekmeyi nasip eyle.</p>
         <div class="ornament"><i></i><b></b><i></i></div>
         <button class="btn-primary">Tamam</button>
       </div>
     </div></div>
-    <figcaption>3 · Zikir Başlatma Onayı</figcaption>
+    <figcaption>4 · Zikir Başlatma Onayı</figcaption>
   </figure>
 
-  <!-- 4 · ZİKİR LİSTESİ (Tarihçe ile birleştirilmiş) -->
+  <!-- 5 · ZİKİR LİSTESİ (Tarihçe ile birleştirilmiş) -->
   <figure class="phone-card" id="list-card">
     <div class="phone"><div class="screen s-list">
       <div class="statusbar"><span>21:47</span>
@@ -182,15 +233,15 @@
         <div class="row"><span class="num">9</span><span class="txt"><small>1000 Defa</small><b>Ya Fettah</b><i class="prog muted">Başlanmadı</i></span><span class="rowend"><span class="chip pending">Bekliyor</span></span></div>
         <div class="row"><span class="num">10</span><span class="txt"><small>1000 Defa</small><b>Ya Kabid</b><i class="prog muted">Başlanmadı</i></span><span class="rowend"><span class="chip pending">Bekliyor</span></span></div>
         <div class="quote-card">
-          <img src="assets/mosque_panorama.jpg" alt="">
+          <img src="assets/mosque_panorama.jpg" data-gul="assets/mosque_panorama_gul.jpg" data-gk="assets/mosque_panorama_gk.jpg" alt="">
           <div class="q">Rabbine sadakat,<br>hayatına bereket getirir.</div>
         </div>
       </div>
     </div></div>
-    <figcaption>4 · 30 Günlük Zikir Listesi</figcaption>
+    <figcaption>5 · 30 Günlük Zikir Listesi</figcaption>
   </figure>
 
-  <!-- 5 · AYARLAR -->
+  <!-- 6 · AYARLAR -->
   <figure class="phone-card" id="settings-card">
     <div class="phone"><div class="screen s-settings">
       <div class="statusbar"><span>21:50</span>
@@ -233,13 +284,13 @@
         </div>
       </div>
     </div></div>
-    <figcaption>5 · Ayarlar</figcaption>
+    <figcaption>6 · Ayarlar</figcaption>
   </figure>
 
-  <!-- 6 · BİLDİRİMLER -->
+  <!-- 7 · BİLDİRİMLER -->
   <figure class="phone-card">
     <div class="phone"><div class="screen s-shade">
-      <img class="photo" src="assets/mosque_courtyard_day.jpg" alt="">
+      <img class="photo" src="assets/mosque_courtyard_day.jpg" data-gul="assets/mosque_courtyard_day_gul.jpg" data-gk="assets/mosque_courtyard_day_gk.jpg" alt="">
       <div class="statusbar"><span>21:47</span>
         <span class="sb-right"><span class="sb-bars"><i></i><i></i><i></i><i></i></span><span class="sb-wifi"></span><span class="sb-batt"></span></span>
       </div>
@@ -259,15 +310,15 @@
         <div class="shade-foot">Bildirim ayarları</div>
       </div>
     </div></div>
-    <figcaption>6 · Bildirimler</figcaption>
+    <figcaption>7 · Bildirimler</figcaption>
   </figure>
 
-  <!-- 7 · TAMAMLANMA -->
+  <!-- 8 · TAMAMLANMA -->
   <figure class="phone-card">
     <div class="phone"><div class="screen s-finish">
-      <img class="photo" src="assets/mosque_sunset_portrait.jpg" alt="">
+      <img class="photo" src="assets/mosque_sunset_portrait.jpg" data-gul="assets/mosque_sunset_portrait_gul.jpg" data-gk="assets/mosque_sunset_portrait_gk.jpg" alt="">
       <div class="veil"></div>
-      <img class="frame" src="assets/gold_frame.webp" alt="">
+      <img class="frame" src="assets/gold_frame.webp" data-gul="assets/gold_frame_gul.webp" data-gk="assets/gold_frame_gk.webp" alt="">
       <div class="frame-dim"></div>
       <div class="statusbar"><span>21:58</span>
         <span class="sb-right"><span class="sb-bars"><i></i><i></i><i></i><i></i></span><span class="sb-wifi"></span><span class="sb-batt"></span></span>
@@ -294,7 +345,7 @@
         </div>
       </div>
     </div></div>
-    <figcaption>7 · Tamamlanma</figcaption>
+    <figcaption>8 · Tamamlanma</figcaption>
   </figure>
 
 </section>
