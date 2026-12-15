@@ -337,3 +337,9 @@ Orijinal 8 ekran görseli Arena oturumuna kullanıcı tarafından tekrar yüklen
   - `mipmap/ic_launcher.xml` — API24-25 için tam vektör fallback
   - `values/colors.xml` → `ic_launcher_background`
 - XML doğrulama ✓; derleme kapısı CI.
+
+## Ultra gerçekçi ikon (15 Aralık 2026)
+- Aynı tasarım (mihrab + hilal + yıldız + kapı + kaide) photorealistic3D render'a çevrildi (generate_image: altın işlemeli mihrab, dokulu zümrüt zemin, PBR/stüdyo ışık).
+- %90 merkez kırpma (altın çerçeve daire maskesinde okunsun) → `drawable-xxxhdpi/ic_launcher_foreground.webp`432×432 q92 (35KB) — adaptive icon foreground.
+- API24-25 fallback: `mipmap/ic_launcher.png`192px (vektör xml silindi); `drawable/ic_launcher_foreground.xml` (vektör) tip çakışmaması için silindi.
+- Daire maske önizlemesi doğrulandı: `/tmp/shot/icon_circle_preview.png` (+ workspace `icon_preview.png`, commit dışı).
