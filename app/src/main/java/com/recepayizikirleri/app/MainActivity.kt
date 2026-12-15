@@ -328,25 +328,66 @@ class MainActivity : ComponentActivity() {
                     })
                 }
                 if (showFinish || finished) {
-                    AlertDialog(onDismissRequest = { showFinish = false }, containerColor = Cream,
-                        title = {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                AsyncImage(
-                                    model = "https://images.pexels.com/photos/30499659/pexels-photo-30499659.jpeg?auto=compress&cs=tinysrgb&w=1200",
-                                    contentDescription = "Aydınlatılmış cami mimarisi",
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.fillMaxWidth().height(128.dp).clip(RoundedCornerShape(16.dp))
-                                )
+                    Dialog(onDismissRequest = { showFinish = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+                        Box(Modifier.fillMaxSize().background(Deep)) {
+                            AsyncImage(
+                                model = "https://images.pexels.com/photos/30499659/pexels-photo-30499659.jpeg?auto=compress&cs=tinysrgb&w=1200",
+                                contentDescription = "Gün batımında cami silüeti",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x66062923), Color(0xB8062923), Color(0xF2062923)))))
+                            Column(
+                                Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 28.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.SpaceBetween
+                            ) {
                                 Spacer(Modifier.height(10.dp))
-                                Text("Program Tamamlandı!", color = Emerald, fontWeight = FontWeight.Bold)
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Box(Modifier.size(112.dp).clip(RoundedCornerShape(30.dp))
+                                        .background(Color(0xEE07382E)).border(2.dp, Gold, RoundedCornerShape(30.dp)),
+                                        contentAlignment = Alignment.Center) {
+                                        Text("✓", color = Gold, fontSize = 66.sp, fontWeight = FontWeight.Light)
+                                    }
+                                    Spacer(Modifier.height(20.dp))
+                                    Text("$monthLength Gün Tamamlandı!", color = Gold, fontSize = 27.sp, fontWeight = FontWeight.Bold,
+                                        fontFamily = androidx.compose.ui.text.font.FontFamily.Serif, textAlign = TextAlign.Center)
+                                    Spacer(Modifier.height(14.dp))
+                                    Text("Recep ayı zikirlerini başarıyla tamamladınız.\nAllah kabul eylesin.",
+                                        color = Cream, fontSize = 16.sp, textAlign = TextAlign.Center, lineHeight = 24.sp)
+                                }
+                                Card(
+                                    Modifier.fillMaxWidth(),
+                                    colors = CardDefaults.cardColors(containerColor = Color(0xFFF3E2C1)),
+                                    shape = RoundedCornerShape(22.dp),
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, Gold)
+                                ) {
+                                    Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Text("Şükür Namazı (2 Rekât)", color = Deep, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Checkbox(prayer, { prayer = it; saveCompletion(it, dua) })
+                                            Text("Şükür namazını kıldım", color = Ink, fontSize = 13.sp)
+                                        }
+                                        Divider(color = Gold.copy(alpha = .6f))
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Checkbox(dua, { dua = it; saveCompletion(prayer, it) })
+                                            Text("Dua ettim", color = Ink, fontSize = 13.sp)
+                                        }
+                                    }
+                                }
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text("Rabbine sadakat, hayatına bereket getirir.", color = Cream.copy(alpha = .82f), fontSize = 11.sp)
+                                    Spacer(Modifier.height(14.dp))
+                                    Button(
+                                        onClick = { showFinish = false },
+                                        modifier = Modifier.fillMaxWidth().height(54.dp).shadow(6.dp, RoundedCornerShape(50.dp)),
+                                        shape = RoundedCornerShape(50.dp),
+                                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF176447), contentColor = Cream)
+                                    ) { Text("TAMAM", fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp) }
+                                }
                             }
-                        },
-                        text = { Column {
-                            Text("Recep ayı zikir programını tamamladınız. Allah kabul eylesin.")
-                            Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(prayer, { prayer = it; saveCompletion(it, dua) }); Text("İki rekât şükür namazı") }
-                            Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(dua, { dua = it; saveCompletion(prayer, it) }); Text("Dua") }
-                        } },
-                        confirmButton = { TextButton(onClick = { showFinish = false }) { Text("Tamam") } })
+                        }
+                    }
                 }
             }
         }
@@ -525,45 +566,55 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable private fun WelcomeScreen(onContinue: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = {},
-        containerColor = Cream,
-        shape = RoundedCornerShape(30.dp),
-        title = {
-            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                AsyncImage(
-                    model = "https://images.pexels.com/photos/30499659/pexels-photo-30499659.jpeg?auto=compress&cs=tinysrgb&w=1200",
-                    contentDescription = "Gece ışıklarıyla aydınlatılmış cami",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxWidth().height(145.dp).clip(RoundedCornerShape(18.dp)).border(1.dp, Gold, RoundedCornerShape(18.dp))
-                )
-                Spacer(Modifier.height(12.dp))
-                Box(Modifier.size(86.dp).clip(CircleShape)
-                    .background(Brush.verticalGradient(listOf(Color(0xFF1A5A49), Deep)))
-                    .border(2.dp, Gold, CircleShape), contentAlignment = Alignment.Center
-                ) { Text("☾", color = Gold, fontSize = 48.sp) }
-                Spacer(Modifier.height(12.dp))
-                Text("RECEP AYI", color = Emerald, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
-                Text("Zikirleri", color = Deep, fontSize = 29.sp, fontWeight = FontWeight.Bold, fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
-            }
-        },
-        text = {
+    Box(Modifier.fillMaxSize().background(Deep)) {
+        AsyncImage(
+            model = "https://images.pexels.com/photos/30499659/pexels-photo-30499659.jpeg?auto=compress&cs=tinysrgb&w=1200",
+            contentDescription = "Gece ışıklarıyla aydınlatılmış cami avlusu ve minareler",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+        Box(Modifier.fillMaxSize().background(
+            Brush.verticalGradient(listOf(Color(0xA0062923), Color(0x33062923), Color(0xF0062923)))
+        ))
+        Column(
+            Modifier.fillMaxSize().padding(horizontal = 28.dp, vertical = 34.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Spacer(Modifier.height(12.dp))
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Manevî yolculuğunuza hoş geldiniz.", color = Ink, fontSize = 15.sp, textAlign = TextAlign.Center)
-                Spacer(Modifier.height(12.dp))
-                Text("Recep ayının otuz günlük zikir programını takip edin; günlük ilerlemenizi, eksiklerinizi ve tamamladığınız zikirleri güvenle kaydedin.", color = Ink.copy(alpha = .82f), textAlign = TextAlign.Center, fontSize = 13.sp)
-                Spacer(Modifier.height(14.dp))
-                Text("Bildirim izni yalnızca zikir hatırlatmaları içindir. İzin vermeseniz de uygulamanın sayaç ve kayıt özelliklerini kullanabilirsiniz.", color = Emerald, textAlign = TextAlign.Center, fontSize = 12.sp)
-                Spacer(Modifier.height(8.dp))
-                Text("Hicrî tarih cihazınızda yerel olarak hesaplanır; gerektiğinde ayarlardan düzeltilebilir.", color = Ink.copy(alpha = .72f), textAlign = TextAlign.Center, fontSize = 11.sp)
+                Box(
+                    Modifier.size(76.dp).clip(CircleShape)
+                        .background(Color(0xCC062923))
+                        .border(1.5.dp, Gold, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) { Text("☾", color = Gold, fontSize = 45.sp) }
+                Spacer(Modifier.height(22.dp))
+                Text("RECEP AYI", color = Gold, fontSize = 16.sp, fontWeight = FontWeight.Bold, letterSpacing = 4.sp)
+                Text("Zikirleri", color = Cream, fontSize = 38.sp, fontWeight = FontWeight.Bold,
+                    fontFamily = androidx.compose.ui.text.font.FontFamily.Serif, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(20.dp))
+                Box(Modifier.width(130.dp).height(1.dp).background(Gold))
+                Spacer(Modifier.height(18.dp))
+                Text("Rabbinize yaklaşmak için\nbir adım daha…", color = Cream, fontSize = 15.sp,
+                    textAlign = TextAlign.Center, lineHeight = 23.sp)
             }
-        },
-        confirmButton = {
-            Button(onClick = onContinue, modifier = Modifier.fillMaxWidth().height(50.dp),
-                shape = RoundedCornerShape(50.dp), colors = ButtonDefaults.buttonColors(containerColor = Emerald)
-            ) { Text("BAŞLAYALIM", color = Gold, fontWeight = FontWeight.Bold, letterSpacing = 1.sp) }
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("Recep ayının zikir yolculuğunu takip edin; ilerlemenizi ve eksiklerinizi güvenle kaydedin.",
+                    color = Cream.copy(alpha = .86f), fontSize = 12.sp, textAlign = TextAlign.Center, lineHeight = 18.sp)
+                Spacer(Modifier.height(14.dp))
+                Text("Bildirim izni yalnızca hatırlatmalar içindir. İzin vermeseniz de uygulamayı kullanabilirsiniz.",
+                    color = Cream.copy(alpha = .7f), fontSize = 10.sp, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(22.dp))
+                Button(
+                    onClick = onContinue,
+                    modifier = Modifier.fillMaxWidth().height(54.dp).shadow(7.dp, RoundedCornerShape(50.dp)),
+                    shape = RoundedCornerShape(50.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF176447), contentColor = Cream)
+                ) { Text("BAŞLAYALIM", fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp) }
+            }
         }
-    )
+    }
 }
 
 @Composable private fun MosqueBanner(title: String, subtitle: String, height: Dp = 170.dp) {
