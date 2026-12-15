@@ -78,3 +78,14 @@ Her anlamlı değişiklikte şartnameyi kontrol et, yalnızca feature/recep-ayi-
 - Kök neden adayı: Android ICU IslamicCalendar yerel hesaplaması ile Türkiye'de takip edilen Hicrî takvim arasında bir günlük fark; uygulamada varsayılan düzeltme 0 gündü.
 - `MainActivity.kt` içinde ilk kurulum varsayılan Hicrî düzeltme +1 güne alındı. Kullanıcının daha önce `hijri_offset` kaydettiği değer korunuyor. Ana ekrandaki seçili gün başlangıcı da düzeltilmiş tarihten hesaplanıyor.
 - Commit: ead054a8134535bc659dca165bd498952fb97b26. CI sonucu henüz doğrulanmadı; cihaz üzerinde 5 Recep kontrolü de gerekli.
+
+
+## 2026-12-15 — Tasarım referansı, tarihçe filtreleri ve doğrulanmış build
+- Kullanıcı yeni 8 ekranlı referans görselini bu projenin güncel görsel kabul kriteri olarak paylaştı. Görselde koyu zümrüt/lacivert, altın işlemeler, krem kartlar, cami mimarisi, büyük dairesel sayaç ve dört sekmeli alt navigasyon bulunuyor.
+- Kullanıcı onayıyla Kitaplıkta Recep Ayı Zikirleri projesi dışındaki dosyalar temizlendi; proje için PROFESYONELANDR.docx, recep-ayi-zikirleri-project.zip ve iki görsel dosyası korundu.
+- PROFESYONELANDR.docx 13 sayfa olarak yeniden okundu. Tasarım referansına ek olarak 29/30 günlük algoritma, bildirim, eksik zikir, tarihçe, yedekleme ve test gereksinimleri teyit edildi.
+- Commit ead054a8134535bc659dca165bd498952fb97b26 için Android CI ilk denemesi cancelled oldu; sonraki run #61 (49256924062) başarılı. Unit test, assembleDebug ve artifact upload adımlarının tamamı success.
+- Run #61 artifact: recep-ayi-zikirleri-debug-apk, artifact ID 16736526731, SHA-256 9cdb00f01bd079245bd9a177c3b69b029f0d6903ab79038edcbb8ff755877007. Bu build +1 Hicrî düzeltmesini içeriyor.
+- Commit 3306cdaadc7aa5434be3d012f47525110597cfaa: tarihçe ekranına Tüm Geçmiş / Bu Ay / Bu Yıl filtreleri, tamamlanma tarihi gösterimi eklendi; üst çubuk referansa yaklaştırıldı ve Zikre Başla butonu koyu yeşile alındı.
+- Bu son commit için CI ve APK henüz doğrulanmadı. Tarihçe filtreleri yalnızca completedAt değeri bulunan kayıtları ay/yıl filtrelerine dahil eder; kısmi ilerleme kaydı olan fakat tamamlanma zamanı bulunmayan kayıtlar Tüm Geçmiş filtresinde görünür.
+- Görsel varlık denetimi: Altın Detaylı Zikir Uygulaması İkonu.png, "NEFS ZİKİRLERİ" yazdığı için bu uygulamanın ikonu olarak kullanılmamalı. Altın Hatlı Zümrüt Medalyon ve Cami.png üzerinde belirli bir Esma yazısı bulunduğundan genel ekran görseli olarak dikkatle kullanılmalı; yeni özgün Recep Ayı Zikirleri ikonu ve genel cami görseli hâlâ gerekli.
