@@ -129,3 +129,9 @@ Her anlamlı değişiklikte şartnameyi kontrol et, yalnızca feature/recep-ayi-
 - Pexels'e bağlı uzak görsel çağrıları kaldırıldı. Karşılama, ana ekran, sayaç ve tamamlanma görselleri yerel `drawable-nodpi/mosque_courtyard.jpg` kaynağından yükleniyor.
 - Böylece ilk açılışta fotoğraf indirme veya ağ bağlantısı gerekmiyor; ekranlar aynı görsel diliyle çevrimdışı da görüntüleniyor.
 - MainActivity içindeki 5 görsel çağrısı yerel kaynağa geçirildi.
+
+
+## 2026-12-15 — Liste, tarihçe ve ayarlar ekranları: görsel bütünlük
+- Zikir listesi, tarihçe ve ayarlar ekranlarının üst kısmına yerel cami görseliyle kemerli, altın çerçeveli başlık alanları eklendi.
+- Ortak MosqueBanner bileşeni kemerli üst hat, zümrüt karartma katmanı, altın bölüm etiketi ve serif başlıkla tek tasarım diline alındı.
+- Zikir listesinin altındaki tekrar eden banner kaldırıldı; banner artık ekranın giriş kompozisyonunda kullanılıyor.

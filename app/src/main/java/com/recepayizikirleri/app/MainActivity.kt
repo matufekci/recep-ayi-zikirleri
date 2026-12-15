@@ -692,22 +692,24 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable private fun MosqueBanner(title: String, subtitle: String, height: Dp = 170.dp) {
-    val shape = RoundedCornerShape(22.dp)
+    val shape = RoundedCornerShape(topStart = 66.dp, topEnd = 66.dp, bottomStart = 22.dp, bottomEnd = 22.dp)
     Box(
         Modifier.fillMaxWidth().height(height).shadow(8.dp, shape).clip(shape)
-            .border(1.dp, Gold.copy(alpha = .78f), shape)
+            .border(1.5.dp, Gold.copy(alpha = .9f), shape)
     ) {
         Image(
-                                    painter = painterResource(id = R.drawable.mosque_courtyard),
-                                    contentDescription = "Gece ışıklarıyla aydınlatılmış cami mimarisi",
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.fillMaxSize()
-                                )
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x22000000), Color(0xE8062923)))))
-        Column(Modifier.align(Alignment.BottomStart).padding(18.dp)) {
-            Text(title, color = Cream, fontSize = 24.sp, fontWeight = FontWeight.Bold, fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
-            Spacer(Modifier.height(3.dp))
-            Text(subtitle, color = Cream.copy(alpha = .82f), fontSize = 11.sp)
+            painter = painterResource(id = R.drawable.mosque_courtyard),
+            contentDescription = "Gece ışıklarıyla aydınlatılmış cami mimarisi",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x18000000), Color(0x4D062923), Color(0xF2062923)))))
+        Column(Modifier.align(Alignment.BottomStart).padding(horizontal = 18.dp, vertical = 15.dp)) {
+            Text("✦  RECEP AYI  ✦", color = Gold, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+            Spacer(Modifier.height(4.dp))
+            Text(title, color = Cream, fontSize = 22.sp, fontWeight = FontWeight.Bold, fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
+            Box(Modifier.padding(top = 7.dp, bottom = 6.dp).width(48.dp).height(1.dp).background(Gold))
+            Text(subtitle, color = Cream.copy(alpha = .9f), fontSize = 11.sp)
         }
     }
 }
@@ -748,6 +750,10 @@ class MainActivity : ComponentActivity() {
     }
 
     LazyColumn(Modifier.fillMaxSize().background(Cream).padding(horizontal = 16.dp), contentPadding = PaddingValues(top = 16.dp, bottom = 24.dp)) {
+        item {
+            MosqueBanner("Zikir Yolculuğunuz", "Günlük ilerlemenizi ve tamamlanma durumunuzu takip edin.", 142.dp)
+            Spacer(Modifier.height(14.dp))
+        }
         item {
             Spacer(Modifier.height(4.dp))
             Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Brush.verticalGradient(listOf(Color(0xFF164D40), Deep))).border(1.dp, Gold.copy(alpha = .65f), RoundedCornerShape(22.dp)).padding(16.dp)) {
@@ -828,6 +834,8 @@ class MainActivity : ComponentActivity() {
         contentPadding = PaddingValues(top = 12.dp, bottom = 22.dp)
     ) {
         item {
+            MosqueBanner("Recep Ayı Zikir Programı", "Her gün bir adım, her adımda istikrar.", 146.dp)
+            Spacer(Modifier.height(12.dp))
             Card(
                 Modifier.fillMaxWidth().padding(bottom = 10.dp),
                 colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFCF5)),
@@ -892,10 +900,6 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
-        item {
-            Spacer(Modifier.height(8.dp))
-            MosqueBanner("Her gün bir adım", "Rabbine sadakat, hayatına bereket getirir.", 125.dp)
-        }
     }
 }
 
@@ -911,6 +915,8 @@ class MainActivity : ComponentActivity() {
     var previousTimeText by remember(previousTime) { mutableStateOf(previousTime) }
     val cardColors = CardDefaults.cardColors(containerColor = Color(0xFFFFFCF5))
     Column(Modifier.fillMaxSize().background(Cream).verticalScroll(rememberScrollState()).padding(14.dp)) {
+        MosqueBanner("Kişisel Ayarlar", "Hatırlatmalarınızı ve zikir tercihlerinizi düzenleyin.", 142.dp)
+        Spacer(Modifier.height(14.dp))
         Card(Modifier.fillMaxWidth(), colors = cardColors, shape = RoundedCornerShape(18.dp),
             border = androidx.compose.foundation.BorderStroke(1.dp, Gold.copy(alpha = .55f))) {
             Column(Modifier.fillMaxWidth().padding(16.dp)) {
