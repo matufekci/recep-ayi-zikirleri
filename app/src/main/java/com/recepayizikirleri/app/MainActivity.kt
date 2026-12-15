@@ -45,6 +45,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
@@ -110,16 +111,6 @@ internal var GoldMetal by mutableStateOf(Brush.linearGradient(
 internal fun applyTheme(id: Int, activity: MainActivity? = null) {
     themeId = id
     when (id) {
-        1 -> { // Gül — koyu gül/bordo
-            Emerald = Color(0xFF521827); Deep = Color(0xFF2A0D14)
-            Gold = Color(0xFFD9A2AC); GoldLight = Color(0xFFEFC3CB); GoldSoft = Color(0xFFE4B4BD); CreamBtn = Color(0xFFEFCDD4)
-            Cream = Color(0xFFF3E2E6); Ink = Color(0xFF3A222A); CardCream = Color(0xFFFCF5F6)
-            ActionGreen = Color(0xFF8E3349); RingGreen = Color(0xFFE0748F)
-            ArcLight = Color(0xFFF2A7B8); ArcMid = Color(0xFFD9698A); ArcDark = Color(0xFFA84460)
-            ChipDoneBg = Color(0xFFF7DFE4); ChipDoneText = Color(0xFF9C3B56); ChipTodayBg = Color(0xFFA84460)
-            ChipPendingBg = Color(0xFFF0E2E4); ChipPendingText = Color(0xFF9A868A)
-            GoldMetal = Brush.linearGradient(listOf(Color(0xFFFBE6EB), Color(0xFFF1C9D1), Color(0xFFDFA7B2), Color(0xFFF7DAE0), Color(0xFFD9A2AC)))
-        }
         2 -> { // Gül Kurusu — mat toz pembe
             Emerald = Color(0xFF55363C); Deep = Color(0xFF25171A)
             Gold = Color(0xFFC7A29C); GoldLight = Color(0xFFDCC0BB); GoldSoft = Color(0xFFD2ACA6); CreamBtn = Color(0xFFE4CCC7)
@@ -147,9 +138,9 @@ internal fun applyTheme(id: Int, activity: MainActivity? = null) {
     }
 }
 
-// Tema uyumlu drawable seçimi
-@Composable private fun themedRes(green: Int, gul: Int, gk: Int): Int =
-    when (themeId) { 1 -> gul; 2 -> gk; else -> green }
+// Tema uyumlu drawable seçimi (Gül teması kaldırıldı)
+@Composable private fun themedRes(green: Int, gk: Int): Int =
+    if (themeId == 2) gk else green
 
 class MainActivity : ComponentActivity() {
     private val dao by lazy { ZikirDatabase.get(this).dao() }
@@ -292,7 +283,7 @@ class MainActivity : ComponentActivity() {
                         Surface(modifier = Modifier.fillMaxSize(), color = Deep) {
                             Box(Modifier.fillMaxSize().background(Deep)) {
                                 Image(
-                                    painter = painterResource(id = themedRes(R.drawable.mosque_night_portrait, R.drawable.mosque_night_portrait_gul, R.drawable.mosque_night_portrait_gk)),
+                                    painter = painterResource(id = themedRes(R.drawable.mosque_night_portrait, R.drawable.mosque_night_portrait_gk)),
                                     contentDescription = "Gece ışıklarıyla aydınlatılmış cami mimarisi",
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier.fillMaxSize()
@@ -319,7 +310,7 @@ class MainActivity : ComponentActivity() {
                                     CircularProgressIndicator(progress = { currentProgress }, modifier = Modifier.fillMaxSize(), color = Gold, trackColor = Cream.copy(alpha = .13f), strokeWidth = 13.dp)
                                     Box(Modifier.size(230.dp).clip(CircleShape).background(Emerald).border(1.dp, Gold.copy(alpha = .55f), CircleShape), contentAlignment = Alignment.Center) {
                                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                            Image(painter = painterResource(id = themedRes(R.drawable.tesbih, R.drawable.tesbih_gul, R.drawable.tesbih_gk)), contentDescription = null,
+                                            Image(painter = painterResource(id = themedRes(R.drawable.tesbih, R.drawable.tesbih_gk)), contentDescription = null,
                                                 modifier = Modifier.size(width = 96.dp, height = 48.dp))
                                             Spacer(Modifier.height(4.dp))
                                             Text(count.toString(), color = Cream, fontSize = 54.sp, fontWeight = FontWeight.Light)
@@ -439,7 +430,7 @@ class MainActivity : ComponentActivity() {
                     Dialog(onDismissRequest = { }, properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)) {
                         Box(Modifier.fillMaxSize().background(Deep)) {
                             Image(
-                                painter = painterResource(id = themedRes(R.drawable.mosque_sunset_portrait, R.drawable.mosque_sunset_portrait_gul, R.drawable.mosque_sunset_portrait_gk)),
+                                painter = painterResource(id = themedRes(R.drawable.mosque_sunset_portrait, R.drawable.mosque_sunset_portrait_gk)),
                                 contentDescription = "Gün batımında cami silüeti",
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier.fillMaxSize()
@@ -447,7 +438,7 @@ class MainActivity : ComponentActivity() {
                             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Deep.copy(alpha = 0.333f), Deep.copy(alpha = 0.600f), Deep.copy(alpha = 0.902f)))))
                             Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color.Transparent, Deep.copy(alpha = 0.400f)))))
                             Image(
-                                painter = painterResource(id = themedRes(R.drawable.gold_frame, R.drawable.gold_frame_gul, R.drawable.gold_frame_gk)),
+                                painter = painterResource(id = themedRes(R.drawable.gold_frame, R.drawable.gold_frame_gk)),
                                 contentDescription = null,
                                 contentScale = ContentScale.FillBounds,
                                 modifier = Modifier.fillMaxSize()
@@ -639,7 +630,7 @@ class MainActivity : ComponentActivity() {
             contentAlignment = Alignment.Center
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Image(painter = painterResource(id = themedRes(R.drawable.tesbih, R.drawable.tesbih_gul, R.drawable.tesbih_gk)), contentDescription = null,
+                Image(painter = painterResource(id = themedRes(R.drawable.tesbih, R.drawable.tesbih_gk)), contentDescription = null,
                     modifier = Modifier.size(width = 82.dp, height = 41.dp))
                 Spacer(Modifier.height(2.dp))
                 Text("$count / 1000", color = Deep, fontSize = 19.sp, fontWeight = FontWeight.Bold)
@@ -674,7 +665,7 @@ class MainActivity : ComponentActivity() {
 @Composable private fun SplashOverlay() {
     Box(Modifier.fillMaxSize().background(Deep)) {
         Image(
-            painter = painterResource(id = themedRes(R.drawable.mosque_night_portrait, R.drawable.mosque_night_portrait_gul, R.drawable.mosque_night_portrait_gk)),
+            painter = painterResource(id = themedRes(R.drawable.mosque_night_portrait, R.drawable.mosque_night_portrait_gk)),
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize()
@@ -684,7 +675,7 @@ class MainActivity : ComponentActivity() {
         ))
         Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color.Transparent, Deep.copy(alpha = 0.349f)))))
         Image(
-            painter = painterResource(id = themedRes(R.drawable.gold_frame, R.drawable.gold_frame_gul, R.drawable.gold_frame_gk)),
+            painter = painterResource(id = themedRes(R.drawable.gold_frame, R.drawable.gold_frame_gk)),
             contentDescription = null,
             contentScale = ContentScale.FillBounds,
             modifier = Modifier.fillMaxSize()
@@ -726,104 +717,116 @@ class MainActivity : ComponentActivity() {
     dailyNotify: Boolean, onDailyNotify: (Boolean) -> Unit
 ) {
     val themeOptions = listOf(
-        Triple("Zümrüt", Color(0xFF062923), Color(0xFFD8B56D)),
-        Triple("Gül", Color(0xFF2A0D14), Color(0xFFD9A2AC)),
-        Triple("Gül Kurusu", Color(0xFF25171A), Color(0xFFC7A29C))
+        Triple("Zümrüt", 0, Color(0xFF2E9E55)),
+        Triple("Gül Kurusu", 2, Color(0xFFC4838E))
     )
     Box(Modifier.fillMaxSize().background(Deep)) {
+        // Düşük opaklıkta gerçek fotoğraf — yalnızca derinlik katar
         Image(
-            painter = painterResource(id = themedRes(R.drawable.mosque_night_portrait, R.drawable.mosque_night_portrait_gul, R.drawable.mosque_night_portrait_gk)),
-            contentDescription = "Gece ışıklarıyla aydınlatılmış cami avlusu ve minareler",
+            painter = painterResource(id = themedRes(R.drawable.mosque_night_portrait, R.drawable.mosque_night_portrait_gk)),
+            contentDescription = null,
             contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize().alpha(0.30f)
         )
         Box(Modifier.fillMaxSize().background(
-            Brush.verticalGradient(listOf(Deep.copy(alpha = .702f), Deep.copy(alpha = .267f), Deep.copy(alpha = .949f)))
+            Brush.verticalGradient(listOf(Deep.copy(alpha = .88f), Deep.copy(alpha = .55f), Deep.copy(alpha = .96f)))
         ))
-        Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color.Transparent, Deep.copy(alpha = .349f)))))
-        Image(
-            painter = painterResource(id = themedRes(R.drawable.gold_frame, R.drawable.gold_frame_gul, R.drawable.gold_frame_gk)),
-            contentDescription = null,
-            contentScale = ContentScale.FillBounds,
-            modifier = Modifier.fillMaxSize()
+        Box(Modifier.fillMaxSize().background(
+            Brush.radialGradient(listOf(Color.Transparent, Deep.copy(alpha = .8f)))
+        ))
+        // İnce altın çerçeve — sade ve gösterişsiz
+        Box(
+            Modifier.fillMaxSize().padding(12.dp)
+                .border(1.dp, Gold.copy(alpha = .45f), RoundedCornerShape(20.dp))
         )
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-                .padding(horizontal = 26.dp, vertical = 30.dp),
+                .padding(horizontal = 26.dp, vertical = 34.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            Spacer(Modifier.height(16.dp))
+            OrnamentDivider(130.dp)
+            Spacer(Modifier.height(16.dp))
             Text("Recep Ayı", style = TextStyle(brush = GoldMetal, fontSize = 32.sp, fontWeight = FontWeight.Bold,
                 fontFamily = Serif, textAlign = TextAlign.Center, lineHeight = 36.sp))
             Text("Zikirleri", style = TextStyle(brush = GoldMetal, fontSize = 32.sp, fontWeight = FontWeight.Bold,
                 fontFamily = Serif, textAlign = TextAlign.Center, lineHeight = 36.sp))
             Spacer(Modifier.height(10.dp))
-            OrnamentDivider(140.dp)
-            Spacer(Modifier.height(10.dp))
-            Text("Rabbinize yaklaşmak için bir adım daha...", color = Cream, fontSize = 13.sp, textAlign = TextAlign.Center)
-            Spacer(Modifier.height(22.dp))
-            Text("TEMA SEÇİN", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-            Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                themeOptions.forEachIndexed { i, (name, swatchDeep, swatchGold) ->
-                    val selected = themeId == i
-                    Column(
-                        Modifier.weight(1f)
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(Color.White.copy(alpha = .07f))
-                            .border(if (selected) 2.dp else 1.dp, if (selected) Gold else Gold.copy(alpha = .3f), RoundedCornerShape(16.dp))
-                            .clickable { onThemeChange(i) }
-                            .padding(vertical = 12.dp, horizontal = 6.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Box(Modifier.size(16.dp).clip(CircleShape).background(swatchDeep).border(1.dp, Color.White.copy(alpha = .25f), CircleShape))
-                            Box(Modifier.size(16.dp).clip(CircleShape).background(swatchGold))
-                            Box(Modifier.size(16.dp).clip(CircleShape).background(Cream))
+            Text("Rabbinize yaklaşmak için bir adım daha...", color = Cream.copy(alpha = .85f),
+                fontSize = 13.sp, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(26.dp))
+            // Cam kart — gerçekçi derinlik, sade düzen
+            Card(
+                Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = .07f)),
+                shape = RoundedCornerShape(24.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 10.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Gold.copy(alpha = .35f))
+            ) {
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 18.dp)) {
+                    Text("TEMA", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                    Spacer(Modifier.height(12.dp))
+                    themeOptions.forEach { (name, tid, swatch) ->
+                        val selected = themeId == tid
+                        Row(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                                .background(if (selected) Color.White.copy(alpha = .10f) else Color.Transparent)
+                                .border(1.dp, if (selected) Gold else Color.White.copy(alpha = .18f), RoundedCornerShape(14.dp))
+                                .clickable { onThemeChange(tid) }
+                                .padding(horizontal = 13.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(Modifier.size(22.dp).clip(CircleShape).background(swatch)
+                                .border(2.dp, if (selected) Gold else Color.White.copy(alpha = .4f), CircleShape))
+                            Spacer(Modifier.width(12.dp))
+                            Text(name, color = Cream, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.weight(1f))
+                            if (selected) Text("✓", color = Gold, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                         }
-                        Spacer(Modifier.height(7.dp))
-                        Text(name, color = if (selected) Gold else Cream, fontSize = 11.sp,
-                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)
+                        Spacer(Modifier.height(10.dp))
+                    }
+                    HorizontalDivider(color = Gold.copy(alpha = .25f))
+                    Spacer(Modifier.height(14.dp))
+                    Text("AY UZUNLUĞU", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                    Spacer(Modifier.height(10.dp))
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(50.dp))
+                            .background(Color.White.copy(alpha = .07f))
+                            .padding(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        listOf(30 to "30 Gün", 29 to "29 Gün").forEach { (len, label) ->
+                            val sel = monthLength == len
+                            Box(
+                                Modifier.weight(1f).clip(RoundedCornerShape(50.dp))
+                                    .background(if (sel) ActionGreen else Color.Transparent)
+                                    .clickable { onMonthLength(len) }
+                                    .padding(vertical = 10.dp),
+                                contentAlignment = Alignment.Center
+                            ) { Text(label, color = if (sel) Cream else Cream.copy(alpha = .7f),
+                                fontSize = 13.sp, fontWeight = FontWeight.Bold) }
+                        }
+                    }
+                    Spacer(Modifier.height(16.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Günlük Hatırlatma", color = Cream, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                            Spacer(Modifier.height(2.dp))
+                            Text("Her gün zikir hatırlatması gönderilsin", color = Cream.copy(alpha = .65f), fontSize = 11.sp)
+                        }
+                        Switch(checked = dailyNotify, onCheckedChange = onDailyNotify,
+                            colors = SwitchDefaults.colors(checkedThumbColor = Cream, checkedTrackColor = ActionGreen,
+                                uncheckedTrackColor = Color.White.copy(alpha = .18f), uncheckedThumbColor = Cream))
                     }
                 }
             }
-            Spacer(Modifier.height(20.dp))
-            Text("AY UZUNLUĞU", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                listOf(30 to "30 Gün", 29 to "29 Gün").forEach { (len, label) ->
-                    val selected = monthLength == len
-                    Box(
-                        Modifier.weight(1f).clip(RoundedCornerShape(50.dp))
-                            .background(if (selected) ActionGreen else Color.White.copy(alpha = .07f))
-                            .border(1.dp, if (selected) Gold else Gold.copy(alpha = .3f), RoundedCornerShape(50.dp))
-                            .clickable { onMonthLength(len) }
-                            .padding(vertical = 11.dp),
-                        contentAlignment = Alignment.Center
-                    ) { Text(label, color = Cream, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
-                }
-            }
-            Spacer(Modifier.height(16.dp))
-            Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
-                    .background(Color.White.copy(alpha = .07f))
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text("Günlük Hatırlatma", color = Cream, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                    Text("Her gün zikir hatırlatması gönderilsin", color = Cream.copy(alpha = .68f), fontSize = 10.sp)
-                }
-                Switch(checked = dailyNotify, onCheckedChange = onDailyNotify,
-                    colors = SwitchDefaults.colors(checkedThumbColor = Cream, checkedTrackColor = ActionGreen,
-                        uncheckedTrackColor = Color.White.copy(alpha = .2f), uncheckedThumbColor = Cream))
-            }
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(18.dp))
             Text("Bildirim izni yalnızca hatırlatmalar içindir. İzin vermeseniz de uygulamayı kullanabilirsiniz.",
-                color = Cream.copy(alpha = .66f), fontSize = 10.sp, textAlign = TextAlign.Center, lineHeight = 15.sp)
+                color = Cream.copy(alpha = .6f), fontSize = 10.5.sp, textAlign = TextAlign.Center, lineHeight = 15.sp)
             Spacer(Modifier.height(16.dp))
             Button(
                 onClick = onContinue,
-                modifier = Modifier.fillMaxWidth().height(52.dp).shadow(7.dp, RoundedCornerShape(50.dp)),
+                modifier = Modifier.fillMaxWidth().height(54.dp).shadow(9.dp, RoundedCornerShape(50.dp)),
                 shape = RoundedCornerShape(50.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = ActionGreen, contentColor = Cream)
             ) { Text("BAŞLAYALIM", fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp) }
@@ -846,7 +849,7 @@ class MainActivity : ComponentActivity() {
                 Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Image(painter = painterResource(id = themedRes(R.drawable.tesbih, R.drawable.tesbih_gul, R.drawable.tesbih_gk)), contentDescription = null,
+                Image(painter = painterResource(id = themedRes(R.drawable.tesbih, R.drawable.tesbih_gk)), contentDescription = null,
                     modifier = Modifier.size(width = 154.dp, height = 78.dp))
                 Spacer(Modifier.height(14.dp))
                 Text("Zikri Başlattınız", color = Deep, fontSize = 21.sp, fontWeight = FontWeight.Bold, fontFamily = Serif)
@@ -897,7 +900,7 @@ class MainActivity : ComponentActivity() {
                     .background(Deep)
             ) {
                 Image(
-                    painter = painterResource(id = themedRes(R.drawable.mosque_courtyard_day, R.drawable.mosque_courtyard_day_gul, R.drawable.mosque_courtyard_day_gk)),
+                    painter = painterResource(id = themedRes(R.drawable.mosque_courtyard_day, R.drawable.mosque_courtyard_day_gk)),
                     contentDescription = "Cami avlusu, kubbeler ve minareler",
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
@@ -964,7 +967,7 @@ class MainActivity : ComponentActivity() {
             ) {
                 Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Image(
-                        painter = painterResource(id = themedRes(R.drawable.mosque_panorama, R.drawable.mosque_panorama_gul, R.drawable.mosque_panorama_gk)),
+                        painter = painterResource(id = themedRes(R.drawable.mosque_panorama, R.drawable.mosque_panorama_gk)),
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.size(width = 74.dp, height = 56.dp).clip(RoundedCornerShape(10.dp))
@@ -1140,7 +1143,7 @@ class MainActivity : ComponentActivity() {
                     .border(1.5.dp, Gold.copy(alpha = .85f), RoundedCornerShape(18.dp))
             ) {
                 Image(
-                    painter = painterResource(id = themedRes(R.drawable.mosque_panorama, R.drawable.mosque_panorama_gul, R.drawable.mosque_panorama_gk)),
+                    painter = painterResource(id = themedRes(R.drawable.mosque_panorama, R.drawable.mosque_panorama_gk)),
                     contentDescription = "Cami silüeti",
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
@@ -1306,7 +1309,7 @@ class MainActivity : ComponentActivity() {
                     letterSpacing = 1.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
                 Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("Zümrüt" to 0, "Gül" to 1, "Gül Kurusu" to 2).forEach { (label, tid) ->
+                    listOf("Zümrüt" to 0, "Gül Kurusu" to 2).forEach { (label, tid) ->
                         val sel = themeId == tid
                         Row(
                             Modifier.weight(1f).clip(RoundedCornerShape(50.dp))
@@ -1318,7 +1321,7 @@ class MainActivity : ComponentActivity() {
                             horizontalArrangement = Arrangement.Center
                         ) {
                             Box(Modifier.size(10.dp).clip(CircleShape).background(
-                                when (tid) { 1 -> Color(0xFF521827); 2 -> Color(0xFF55363C); else -> Color(0xFF0B3B32) }))
+                                when (tid) { 2 -> Color(0xFF55363C); else -> Color(0xFF0B3B32) }))
                             Spacer(Modifier.width(5.dp))
                             Text(label, color = if (sel) Cream else Ink, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                         }

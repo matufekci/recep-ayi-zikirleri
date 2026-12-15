@@ -1,14 +1,13 @@
 // ── Tema sistemi (Zümrüt / Gül / Gül Kurusu) ──
 var THEME_KEY = "preview_theme";
 function applySiteTheme(t) {
+  if (t === 1) t = 0; // Gül teması kaldırıldı
   var b = document.body;
   b.classList.toggle("t-gul", t === 1);
   b.classList.toggle("t-gk", t === 2);
-  document.querySelectorAll("img[data-gul]").forEach(function (img) {
+  document.querySelectorAll("img[data-gk]").forEach(function (img) {
     if (!img.getAttribute("data-orig")) img.setAttribute("data-orig", img.getAttribute("src"));
-    var next = t === 1 ? img.getAttribute("data-gul")
-             : t === 2 ? img.getAttribute("data-gk")
-             : img.getAttribute("data-orig");
+    var next = t === 2 ? img.getAttribute("data-gk") : img.getAttribute("data-orig");
     if (img.getAttribute("src") !== next) img.setAttribute("src", next);
   });
   document.querySelectorAll("[data-theme]").forEach(function (el) {

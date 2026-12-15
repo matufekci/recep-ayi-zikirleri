@@ -596,17 +596,6 @@ footer {
 
 
 /* ════════ Tema sistemi (Zümrüt / Gül / Gül Kurusu) ════════ */
-body.t-gul {
-  --emerald: #521827; --deep: #2a0d14; --gold: #d9a2ac; --gold-light: #efc3cb;
-  --cream: #f3e2e6; --card: #fcf5f6; --ink: #3a222a; --action: #8e3349;
-  --chip-done-bg: #f7dfe4; --chip-done-tx: #9c3b56; --chip-pending-bg: #f0e2e4; --chip-pending-tx: #9a868a;
-  --pill: #efcdd4; --today-bg: #f7dfe4; --circle-pending: #f0e2e4; --dialog: #fcf5f6;
-  --medal: #f7e3e8; --divider: rgba(217, 162, 172, .5); --ring-track: #f6e9ec;
-  --ring-arc: #e0748f; --done: #a84460; --page-glow: #4a1522; --page-bg: #1f0a10;
-  --header-1: #3f1320; --topbar-mid: #5f2131; --btn-hover: #a84460;
-  --gold-rgb: 217, 162, 172; --cream-rgb: 243, 226, 230; --deep-rgb: 42, 13, 20;
-  --metal: linear-gradient(120deg, #fbe6eb, #f1c9d1 35%, #dfa7b2 60%, #f7dae0 85%);
-}
 body.t-gk {
   --emerald: #55363c; --deep: #25171a; --gold: #c7a29c; --gold-light: #dcc0bb;
   --cream: #eddfdb; --card: #faf3f1; --ink: #34262a; --action: #8a5560;
@@ -643,48 +632,71 @@ body.t-gk {
 .s-settings .tchip:hover { border-color: var(--gold); }
 .s-settings .tchip.on { background: var(--action); border-color: var(--gold); color: var(--cream); }
 
-/* ════════ 2 · KARŞILAMA ════════ */
+/* ════════ 2 · KARŞILAMA (yeni tasarım) ════════ */
+.s-welcome .photo.dim { opacity: .30; }
+.s-welcome .w-scrim {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgb(var(--deep-rgb) / .88), rgb(var(--deep-rgb) / .55) 45%, rgb(var(--deep-rgb) / .96));
+}
+.s-welcome .w-vignette {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at center, transparent 38%, rgb(var(--deep-rgb) / .82) 100%);
+}
+.s-welcome .w-line {
+  position: absolute; inset: 12px; border: 1px solid rgba(var(--gold-rgb), .45);
+  border-radius: 20px; pointer-events: none; z-index: 4;
+}
 .s-welcome .content {
   position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column;
-  align-items: center; justify-content: center; padding: 34px 24px 20px; text-align: center;
+  align-items: center; justify-content: center; padding: 30px 26px 20px; text-align: center;
 }
+.s-welcome .ornament { margin-bottom: 14px; }
 .s-welcome .w-title {
   font-family: var(--serif); font-size: 30px; font-weight: 700; line-height: 1.15;
   background: var(--metal); -webkit-background-clip: text; background-clip: text; color: transparent;
 }
-.s-welcome .ornament { margin-top: 12px; }
-.s-welcome .w-sub { color: var(--cream); font-size: 12.5px; margin-top: 12px; }
-.s-welcome .w-label { color: var(--gold); font-size: 10.5px; font-weight: 700; letter-spacing: 2px; margin-top: 20px; }
-.s-welcome .wt-row { display: flex; gap: 8px; margin-top: 10px; width: 100%; }
-.s-welcome .wt-card {
-  flex: 1; background: rgba(255, 255, 255, .07); border: 1px solid rgba(var(--gold-rgb), .35);
-  border-radius: 14px; padding: 11px 4px; cursor: pointer; transition: .15s;
+.s-welcome .w-sub { color: rgba(var(--cream-rgb), .85); font-size: 12.5px; margin-top: 10px; }
+.s-welcome .glass {
+  width: 100%; margin-top: 22px; padding: 16px 15px;
+  background: rgba(255, 255, 255, .07); border: 1px solid rgba(var(--gold-rgb), .35);
+  border-radius: 24px; box-shadow: 0 18px 44px rgba(0, 0, 0, .45);
+  backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); text-align: left;
 }
-.s-welcome .wt-card:hover { background: rgba(255, 255, 255, .13); }
-.s-welcome .wt-card.active { border: 2px solid var(--gold); background: rgba(255, 255, 255, .13); }
-.s-welcome .wt-dots { display: flex; gap: 4px; justify-content: center; }
-.s-welcome .wt-dots i { width: 14px; height: 14px; border-radius: 50%; display: block; border: 1px solid rgba(255, 255, 255, .35); }
-.s-welcome .wt-name { color: var(--cream); font-size: 11px; margin-top: 7px; font-weight: 600; }
-.s-welcome .wt-card.active .wt-name { color: var(--gold); font-weight: 700; }
-.s-welcome .wt-pillrow { display: flex; gap: 8px; margin-top: 10px; width: 100%; }
+.s-welcome .w-label { color: var(--gold); font-size: 10.5px; font-weight: 700; letter-spacing: 2px; }
+.s-welcome .wt-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.s-welcome .wt-card {
+  display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 14px;
+  background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .16);
+  cursor: pointer; transition: .15s;
+}
+.s-welcome .wt-card:hover { background: rgba(255, 255, 255, .10); }
+.s-welcome .wt-card.active { background: rgba(255, 255, 255, .11); border-color: var(--gold); }
+.s-welcome .wt-dot {
+  width: 20px; height: 20px; border-radius: 50%; display: block; flex: none;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, .35);
+}
+.s-welcome .nm { flex: 1; color: var(--cream); font-size: 13.5px; font-weight: 600; }
+.s-welcome .ck { color: var(--gold); font-weight: 700; font-size: 15px; opacity: 0; }
+.s-welcome .wt-card.active .ck { opacity: 1; }
+.s-welcome .gdiv { height: 1px; background: rgba(var(--gold-rgb), .25); margin: 14px 0; }
+.s-welcome .wt-pillrow {
+  display: flex; gap: 6px; margin-top: 10px; padding: 4px;
+  background: rgba(255, 255, 255, .07); border-radius: 999px;
+}
 .s-welcome .wt-pill {
   flex: 1; text-align: center; padding: 9px 0; border-radius: 999px;
-  border: 1px solid rgba(var(--gold-rgb), .4); background: rgba(255, 255, 255, .07);
-  color: var(--cream); font-size: 12.5px; font-weight: 700; cursor: pointer; transition: .15s;
+  color: rgba(var(--cream-rgb), .7); font-size: 12.5px; font-weight: 700; cursor: pointer; transition: .15s;
 }
-.s-welcome .wt-pill.on { background: var(--action); border-color: var(--gold); }
-.s-welcome .wt-switchrow {
-  display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 16px;
-  background: rgba(255, 255, 255, .07); border-radius: 14px; padding: 10px 13px; text-align: left;
-}
+.s-welcome .wt-pill.on { background: var(--action); color: var(--cream); }
+.s-welcome .wt-switchrow { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
 .s-welcome .wt-switchrow .t { flex: 1; }
-.s-welcome .wt-switchrow .t b { color: var(--cream); font-size: 12.5px; display: block; }
-.s-welcome .wt-switchrow .t span { color: rgba(var(--cream-rgb), .7); font-size: 10px; }
+.s-welcome .wt-switchrow .t b { color: var(--cream); font-size: 13px; display: block; }
+.s-welcome .wt-switchrow .t span { color: rgba(var(--cream-rgb), .65); font-size: 10.5px; }
 .s-welcome .wt-sw { width: 40px; height: 22px; border-radius: 999px; background: var(--action); position: relative; flex: none; }
 .s-welcome .wt-sw::after { content: ""; position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--cream); }
-.s-welcome .w-note { color: rgba(var(--cream-rgb), .66); font-size: 9.5px; margin-top: 14px; line-height: 1.5; }
+.s-welcome .w-note { color: rgba(var(--cream-rgb), .6); font-size: 10px; margin-top: 16px; line-height: 1.5; }
 .s-welcome .w-go {
-  margin-top: 14px; width: 100%; height: 46px; border-radius: 999px; background: var(--action);
+  margin-top: 14px; width: 100%; height: 50px; border-radius: 999px; background: var(--action);
   color: var(--cream); font-weight: 700; letter-spacing: 1.5px; font-size: 14px;
-  display: grid; place-items: center; box-shadow: 0 7px 18px rgba(0, 0, 0, .35);
+  display: grid; place-items: center; box-shadow: 0 9px 22px rgba(0, 0, 0, .45);
 }

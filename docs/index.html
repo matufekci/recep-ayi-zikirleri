@@ -43,7 +43,6 @@
     </div>
     <div class="theme-switch" aria-label="Tema seçimi">
       <button data-theme="0" class="active"><i style="background:#2e9e55"></i>Zümrüt</button>
-      <button data-theme="1"><i style="background:#d9698a"></i>Gül</button>
       <button data-theme="2"><i style="background:#c4838e"></i>Gül Kurusu</button>
     </div>
     <div class="badges">
@@ -65,9 +64,9 @@
   <!-- 1 · AÇILIŞ -->
   <figure class="phone-card">
     <div class="phone"><div class="screen s-splash">
-      <img class="photo" src="assets/mosque_night_portrait.jpg" data-gul="assets/mosque_night_portrait_gul.jpg" data-gk="assets/mosque_night_portrait_gk.jpg" alt="">
+      <img class="photo" src="assets/mosque_night_portrait.jpg" data-gk="assets/mosque_night_portrait_gk.jpg" alt="">
       <div class="veil"></div>
-      <img class="frame" src="assets/gold_frame.webp" data-gul="assets/gold_frame_gul.webp" data-gk="assets/gold_frame_gk.webp" alt="">
+      <img class="frame" src="assets/gold_frame.webp" data-gk="assets/gold_frame_gk.webp" alt="">
       <div class="statusbar"><span>21:47</span>
         <span class="sb-right"><span class="sb-bars"><i></i><i></i><i></i><i></i></span><span class="sb-wifi"></span><span class="sb-batt"></span></span>
       </div>
@@ -90,39 +89,39 @@
   <!-- 2 · KARŞILAMA (tema seçimi) -->
   <figure class="phone-card" id="welcome-card">
     <div class="phone"><div class="screen s-welcome">
-      <img class="photo" src="assets/mosque_night_portrait.jpg" data-gul="assets/mosque_night_portrait_gul.jpg" data-gk="assets/mosque_night_portrait_gk.jpg" alt="">
-      <div class="veil"></div>
-      <img class="frame" src="assets/gold_frame.webp" data-gul="assets/gold_frame_gul.webp" data-gk="assets/gold_frame_gk.webp" alt="">
+      <img class="photo dim" src="assets/mosque_night_portrait.jpg" data-gk="assets/mosque_night_portrait_gk.jpg" alt="">
+      <div class="w-scrim"></div>
+      <div class="w-vignette"></div>
+      <div class="w-line"></div>
       <div class="statusbar"><span>21:47</span>
         <span class="sb-right"><span class="sb-bars"><i></i><i></i><i></i><i></i></span><span class="sb-wifi"></span><span class="sb-batt"></span></span>
       </div>
       <div class="content">
-        <div class="w-title">Recep Ayı<br>Zikirleri</div>
         <div class="ornament"><i></i><b></b><i></i></div>
+        <div class="w-title">Recep Ayı<br>Zikirleri</div>
         <div class="w-sub">Rabbinize yaklaşmak için bir adım daha...</div>
-        <div class="w-label">TEMA SEÇİN</div>
-        <div class="wt-row">
-          <div class="wt-card active" data-theme="0">
-            <div class="wt-dots"><i style="background:#062923"></i><i style="background:#d8b56d"></i><i style="background:#f6ebd4"></i></div>
-            <div class="wt-name">Zümrüt</div>
+        <div class="glass">
+          <div class="w-label">TEMA</div>
+          <div class="wt-list">
+            <div class="wt-card active" data-theme="0">
+              <span class="wt-dot" style="background:#2e9e55"></span>
+              <span class="nm">Zümrüt</span><span class="ck">&#10003;</span>
+            </div>
+            <div class="wt-card" data-theme="2">
+              <span class="wt-dot" style="background:#c4838e"></span>
+              <span class="nm">Gül Kurusu</span><span class="ck">&#10003;</span>
+            </div>
           </div>
-          <div class="wt-card" data-theme="1">
-            <div class="wt-dots"><i style="background:#2a0d14"></i><i style="background:#d9a2ac"></i><i style="background:#f3e2e6"></i></div>
-            <div class="wt-name">Gül</div>
+          <div class="gdiv"></div>
+          <div class="w-label">AY UZUNLUĞU</div>
+          <div class="wt-pillrow">
+            <div class="wt-pill on">30 Gün</div>
+            <div class="wt-pill">29 Gün</div>
           </div>
-          <div class="wt-card" data-theme="2">
-            <div class="wt-dots"><i style="background:#25171a"></i><i style="background:#c7a29c"></i><i style="background:#eddfdb"></i></div>
-            <div class="wt-name">Gül Kurusu</div>
+          <div class="wt-switchrow">
+            <div class="t"><b>Günlük Hatırlatma</b><span>Her gün zikir hatırlatması gönderilsin</span></div>
+            <div class="wt-sw"></div>
           </div>
-        </div>
-        <div class="w-label">AY UZUNLUĞU</div>
-        <div class="wt-pillrow">
-          <div class="wt-pill on">30 Gün</div>
-          <div class="wt-pill">29 Gün</div>
-        </div>
-        <div class="wt-switchrow">
-          <div class="t"><b>Günlük Hatırlatma</b><span>Her gün zikir hatırlatması gönderilsin</span></div>
-          <div class="wt-sw"></div>
         </div>
         <div class="w-note">Bildirim izni yalnızca hatırlatmalar içindir. İzin vermeseniz de uygulamayı kullanabilirsiniz.</div>
         <div class="w-go">BAŞLAYALIM</div>
@@ -144,7 +143,7 @@
         <span class="tb-btn go-settings" title="Ayarlar"><svg><use href="#i-gear"/></svg></span>
       </div>
       <div class="content">
-        <img class="hero-photo" src="assets/mosque_courtyard_day.jpg" data-gul="assets/mosque_courtyard_day_gul.jpg" data-gk="assets/mosque_courtyard_day_gk.jpg" alt="">
+        <img class="hero-photo" src="assets/mosque_courtyard_day.jpg" data-gk="assets/mosque_courtyard_day_gk.jpg" alt="">
         <div class="hero-veil"></div>
         <div class="home-inner">
           <div class="date">5 Recep 1447</div>
@@ -158,7 +157,7 @@
           <div class="pill"><svg><use href="#i-calendar"/></svg> Gün 1 / 30</div>
           <div class="ring">
             <div class="ring-inner">
-              <img src="assets/tesbih.webp" data-gul="assets/tesbih_gul.webp" data-gk="assets/tesbih_gk.webp" alt="">
+              <img src="assets/tesbih.webp" data-gk="assets/tesbih_gk.webp" alt="">
               <b>0 / 1000</b>
             </div>
           </div>
@@ -166,7 +165,7 @@
         </div>
         <div class="home-flow">
           <div class="banner card">
-            <img src="assets/mosque_panorama.jpg" data-gul="assets/mosque_panorama_gul.jpg" data-gk="assets/mosque_panorama_gk.jpg" alt="">
+            <img src="assets/mosque_panorama.jpg" data-gk="assets/mosque_panorama_gk.jpg" alt="">
             <p>Recep ayının bereketiyle<br>Rabbine daha yakın ol…</p>
           </div>
           <div class="home-stats">
@@ -187,12 +186,12 @@
   <!-- 4 · ZİKİR BAŞLATMA -->
   <figure class="phone-card">
     <div class="phone"><div class="screen s-dialog">
-      <div class="backdrop"><img src="assets/mosque_courtyard_day.jpg" data-gul="assets/mosque_courtyard_day_gul.jpg" data-gk="assets/mosque_courtyard_day_gk.jpg" alt=""></div>
+      <div class="backdrop"><img src="assets/mosque_courtyard_day.jpg" data-gk="assets/mosque_courtyard_day_gk.jpg" alt=""></div>
       <div class="statusbar"><span>21:47</span>
         <span class="sb-right"><span class="sb-bars"><i></i><i></i><i></i><i></i></span><span class="sb-wifi"></span><span class="sb-batt"></span></span>
       </div>
       <div class="modal">
-        <img class="beads" src="assets/tesbih.webp" data-gul="assets/tesbih_gul.webp" data-gk="assets/tesbih_gk.webp" alt="">
+        <img class="beads" src="assets/tesbih.webp" data-gk="assets/tesbih_gk.webp" alt="">
         <h3>Zikri Başlattınız</h3>
         <p>Allah'ım! Bu zikirleri samimiyetle senin rızan için çekmeyi nasip eyle.</p>
         <div class="ornament"><i></i><b></b><i></i></div>
@@ -233,7 +232,7 @@
         <div class="row"><span class="num">9</span><span class="txt"><small>1000 Defa</small><b>Ya Fettah</b><i class="prog muted">Başlanmadı</i></span><span class="rowend"><span class="chip pending">Bekliyor</span></span></div>
         <div class="row"><span class="num">10</span><span class="txt"><small>1000 Defa</small><b>Ya Kabid</b><i class="prog muted">Başlanmadı</i></span><span class="rowend"><span class="chip pending">Bekliyor</span></span></div>
         <div class="quote-card">
-          <img src="assets/mosque_panorama.jpg" data-gul="assets/mosque_panorama_gul.jpg" data-gk="assets/mosque_panorama_gk.jpg" alt="">
+          <img src="assets/mosque_panorama.jpg" data-gk="assets/mosque_panorama_gk.jpg" alt="">
           <div class="q">Rabbine sadakat,<br>hayatına bereket getirir.</div>
         </div>
       </div>
@@ -279,7 +278,6 @@
           <div class="set-row"><svg class="lead"><use href="#i-gear"/></svg><span class="t">Görünüm</span></div>
           <div class="theme-chips">
             <div class="tchip on" data-theme="0"><i style="background:#0b3b32"></i>Zümrüt</div>
-            <div class="tchip" data-theme="1"><i style="background:#521827"></i>Gül</div>
             <div class="tchip" data-theme="2"><i style="background:#55363c"></i>Gül Kurusu</div>
           </div>
           <div class="divider"></div>
@@ -297,7 +295,7 @@
   <!-- 7 · BİLDİRİMLER -->
   <figure class="phone-card">
     <div class="phone"><div class="screen s-shade">
-      <img class="photo" src="assets/mosque_courtyard_day.jpg" data-gul="assets/mosque_courtyard_day_gul.jpg" data-gk="assets/mosque_courtyard_day_gk.jpg" alt="">
+      <img class="photo" src="assets/mosque_courtyard_day.jpg" data-gk="assets/mosque_courtyard_day_gk.jpg" alt="">
       <div class="statusbar"><span>21:47</span>
         <span class="sb-right"><span class="sb-bars"><i></i><i></i><i></i><i></i></span><span class="sb-wifi"></span><span class="sb-batt"></span></span>
       </div>
@@ -323,9 +321,9 @@
   <!-- 8 · TAMAMLANMA -->
   <figure class="phone-card">
     <div class="phone"><div class="screen s-finish">
-      <img class="photo" src="assets/mosque_sunset_portrait.jpg" data-gul="assets/mosque_sunset_portrait_gul.jpg" data-gk="assets/mosque_sunset_portrait_gk.jpg" alt="">
+      <img class="photo" src="assets/mosque_sunset_portrait.jpg" data-gk="assets/mosque_sunset_portrait_gk.jpg" alt="">
       <div class="veil"></div>
-      <img class="frame" src="assets/gold_frame.webp" data-gul="assets/gold_frame_gul.webp" data-gk="assets/gold_frame_gk.webp" alt="">
+      <img class="frame" src="assets/gold_frame.webp" data-gk="assets/gold_frame_gk.webp" alt="">
       <div class="frame-dim"></div>
       <div class="statusbar"><span>21:58</span>
         <span class="sb-right"><span class="sb-bars"><i></i><i></i><i></i><i></i></span><span class="sb-wifi"></span><span class="sb-batt"></span></span>
