@@ -750,41 +750,78 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable private fun ZikirListScreen(monthLength: Int, all: List<ZikirProgress>, onSelect: (Int) -> Unit) {
-    LazyColumn(Modifier.fillMaxSize().background(Cream).padding(horizontal = 16.dp), contentPadding = PaddingValues(top = 16.dp, bottom = 24.dp)) {
+    LazyColumn(
+        Modifier.fillMaxSize().background(Cream).padding(horizontal = 14.dp),
+        contentPadding = PaddingValues(top = 12.dp, bottom = 22.dp)
+    ) {
         item {
-            MosqueBanner("30 Günlük Program", "Her zikir için hedef 1000 adettir.", 165.dp)
-            Spacer(Modifier.height(12.dp))
+            Card(
+                Modifier.fillMaxWidth().padding(bottom = 10.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFCF5)),
+                shape = RoundedCornerShape(18.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Gold.copy(alpha = .65f))
+            ) {
+                Column(Modifier.fillMaxWidth().padding(15.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("$monthLength Günlük Zikir Listesi", color = Deep, fontSize = 17.sp,
+                        fontWeight = FontWeight.Bold, fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
+                    Spacer(Modifier.height(4.dp))
+                    Text("Her zikir 1000 defa okunur.", color = Ink.copy(alpha = .68f), fontSize = 11.sp)
+                }
+            }
         }
         items((1..monthLength).toList()) { day ->
             val tasks = Program.tasksForDay(day, monthLength)
-            val progressValues = tasks.map { task -> all.firstOrNull { it.programDay == task.programDay && it.zikirIndex == task.zikirIndex }?.count ?: 0 }
+            val progressValues = tasks.map { task ->
+                all.firstOrNull { it.programDay == task.programDay && it.zikirIndex == task.zikirIndex }?.count ?: 0
+            }
             val dayDone = progressValues.all { it >= 1000 }
-            Card(Modifier.fillMaxWidth().padding(vertical = 5.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFCF5)), shape = RoundedCornerShape(18.dp), border = androidx.compose.foundation.BorderStroke(1.dp, if (dayDone) Gold.copy(alpha = .75f) else Color(0xFFE7DDCA))) {
-                Column(Modifier.fillMaxWidth().padding(14.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(40.dp).clip(CircleShape).background(if (dayDone) Emerald else Color(0xFFE9DFC9)), contentAlignment = Alignment.Center) {
-                            Text(if (dayDone) "✓" else day.toString(), color = if (dayDone) Gold else Emerald, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                        }
-                        Spacer(Modifier.width(11.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text("$day. Gün", color = Deep, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                            Text(if (dayDone) "Gün tamamlandı" else if (progressValues.any { it > 0 }) "Zikir devam ediyor" else "Henüz başlanmadı", color = Ink.copy(alpha = .65f), fontSize = 11.sp)
-                        }
-                        TextButton(onClick = { onSelect(day) }) { Text("AÇ  ›", color = Emerald, fontWeight = FontWeight.Bold) }
+            val started = progressValues.any { it > 0 }
+            Card(
+                Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                colors = CardDefaults.cardColors(containerColor = if (started && !dayDone) Color(0xFFE5EBCF) else Color(0xFFFFFCF5)),
+                shape = RoundedCornerShape(15.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, if (dayDone) Gold.copy(alpha = .75f) else Color(0xFFE8DDC8))
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().clickable { onSelect(day) }.padding(horizontal = 10.dp, vertical = 11.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        Modifier.size(38.dp).clip(CircleShape)
+                            .background(if (dayDone) Color(0xFFE8D6A9) else Color(0xFFF0E3C9))
+                            .border(1.dp, Gold.copy(alpha = .65f), CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(if (dayDone) "✓" else day.toString(), color = Deep, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     }
-                    Spacer(Modifier.height(8.dp))
-                    tasks.forEachIndexed { index, task ->
-                        val value = progressValues[index]
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Text(task.name, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, modifier = Modifier.weight(1f))
-                            Text("$value / 1000", color = Emerald, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        tasks.forEachIndexed { index, task ->
+                            if (tasks.size > 1) Text("$day. Gün • ${index + 1}. zikir", color = Ink.copy(alpha = .65f), fontSize = 9.sp)
+                            Text(task.name, color = Deep, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            Text("1000 Defa", color = Ink.copy(alpha = .7f), fontSize = 10.sp)
+                            if (index < tasks.lastIndex) Spacer(Modifier.height(4.dp))
                         }
-                        Spacer(Modifier.height(4.dp))
-                        LinearProgressIndicator(progress = { (value / 1000f).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape), color = Emerald, trackColor = Color(0xFFE8DFC9))
-                        if (index < tasks.lastIndex) Spacer(Modifier.height(8.dp))
+                    }
+                    Spacer(Modifier.width(5.dp))
+                    Box(
+                        Modifier.clip(RoundedCornerShape(50.dp))
+                            .background(if (dayDone) Color(0xFFD7E9C8) else if (started) Color(0xFFD7E9C8) else Color(0xFFEDE4D4))
+                            .padding(horizontal = 9.dp, vertical = 6.dp)
+                    ) {
+                        Text(
+                            if (dayDone) "✓ Tamamlandı" else if (started) "● Bugün" else "Bekliyor",
+                            color = if (dayDone || started) Color(0xFF205B3D) else Ink.copy(alpha = .78f),
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
                     }
                 }
             }
+        }
+        item {
+            Spacer(Modifier.height(8.dp))
+            MosqueBanner("Her gün bir adım", "Rabbine sadakat, hayatına bereket getirir.", 125.dp)
         }
     }
 }
