@@ -97,3 +97,16 @@ Her anlamlı değişiklikte şartnameyi kontrol et, yalnızca feature/recep-ayi-
 - Bu commit için CI tetiklenmesi henüz gözlenmedi. Önceki commit 3306cdaadc7aa5434be3d012f47525110597cfaa için workflow #62 / run 49434879882: birim testleri success, debug APK adımı in_progress (son kontrol); artifact henüz yok.
 - Şu anki görselde ana ekran düzeni iyileştirildi ancak tam görsel eşleşme henüz tamamlanmadı. Zikir listesi, tarihçe, ayarlar, karşılama/splash, sayaç ve tamamlanma ekranları ayrı ayrı referansla eşleştirilecek. Mevcut Pexels görseli uzaktan yükleniyor; çevrimdışı ilk açılış için yerel görsel varlığına geçiş gerekli.
 - Kullanıcıya son commit için başarılı APK teslimi yapılmadı. CI, artifact ve gerçek cihaz görüntüleri doğrulanmadan tasarımın birebir tamamlandığı söylenmeyecek.
+
+
+## 2026-12-15 — Referans görsele göre çoklu ekran tasarımı
+- Kullanıcının tekrar yüklediği 8 ekranlı görsel, uygulama için kesin görsel kabul standardı olarak onaylandı.
+- Commit bf5ac64e5952adc854f6685fb5523ad9653e9bc1: ana ekran fotoğraf zemini, kemerli zümrüt-altın panel, yeşil progress ring ve buton; üst bar iki satırlı ortalı başlık; alt menü krem/yeşil.
+- Commit fbc76a4590c8dcab8e66e55ecb63071c67d46936: karşılama ekranı tam ekran fotoğraf kompozisyonuna, tamamlanma ekranı tam ekran başarı kartına çevrildi; zikir başlatma öncesi dua/onay penceresi eklendi.
+- Commit 2ce4b691c97a0223f140c3e0d14b48b9e7b3e7c3: zikir listesi numaralı krem satırlara ve tamamlandı/bugün/bekliyor durumlarına dönüştürüldü.
+- Commit 0fd533a409c51770682f0bf5883cd83123bce133: ayarlar ekranı krem-altın kartlara, bağımsız bildirim anahtarlarına, saat alanlarına, takvim ve yedekleme bölümlerine ayrıldı.
+- Commit 4e55a106330961923b3f19dcde3c457af952b6e4: sayfaya göre üst bar başlığı/geri/paylaş eylemi; zikir listesinde alt navigasyonu gizleme.
+- Commit f0e3fd580192d1dddbecf16b0758bfeb57f9da4f: ana zikir panelinde kemerli üst form; tarihçe üstündeki gereksiz büyük banner kaldırıldı.
+- Commit 9f4a1864e3d4b5a9366a6a130f47fd498eae34b6: karşılama, sayaç ve tamamlanma örtülerinde alt navigasyon gizlendi; zikir listesinde seçili gün "Bugün" olarak işaretleniyor.
+- CI run #71 / 49435590036 (commit f0e3fd5...) testDebugUnitTest aşamasındayken sonraki kod commitleri nedeniyle cancel edildi. Son kaynak commit 9f4a1864... için yeni CI sonucu bekleniyor.
+- Uyarı: görsel ekran düzenleri kodlandı ancak gerçek Android cihaz/emülatör ekran görüntüsü alınmadı; birebir görsel kabulü ancak APK üzerinde ekran kontrolüyle yapılabilir. Pexels fotoğrafı halen uzak URL'den yükleniyor ve ilk çevrimdışı açılış için yerel asset dönüşümü açık iş.
