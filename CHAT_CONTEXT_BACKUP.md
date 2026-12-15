@@ -357,3 +357,16 @@ Orijinal 8 ekran görseli Arena oturumuna kullanıcı tarafından tekrar yüklen
 - **Dağıtım (.github/workflows/release.yml):** `v*` etiket push'u → imzalı release APK → `gh release create` ile GitHub Release + APK ekli.
 - **SIRLAR KULLANICI TARAFINDAN GİRİLECEK:** gh token'ı secrets yazmaya yetkili değil (403 integration). `keystore/SIFRELER.txt` içinde hazır kart:4 sırrın adı+değeri (RELEASE_KEYSTORE_B64, RELEASE_STORE_PASSWORD, RELEASE_KEY_PASSWORD, RELEASE_KEY_ALIAS). Sırlar yokken release debug imzasıyla derlenir (uyarı notice ile loglanır).
 - README'ye Download/Installation bölümü eklendi.
+
+## Tema sistemi: Zümrüt / Gül / Gül Kurusu (15 Aralık 2026)
+- Kullanıcı: birkaç renk teması + tema uyumlu ultra gerçekçi görseller + karşılama ekranında tema seçimi; palet çok açık olmasın, yeşil tasarım gül ve gül kurusu tonlarında olsun.
+- **Palet mimarisi:**15+ renk `private val` → `internal var by mutableStateOf` (aynı kullanım noktaları korundu — büyük refactor yok). `applyTheme(id, activity?)`1=Koyu gül/bordo,2=Mat toz pembe, else=Zümrüt; window status/navigation bar Deep'e boyanır (`toArgb`). `themeId` durumu + `theme_id` pref.
+- **Yeni renkler:** GoldLight, GoldSoft, CreamBtn, ArcLight/ArcMid/ArcDark eklendi; literal turları: Deep scrim'ler → `Deep.copy(alpha)`,0x2E7D4F→ChipTodayBg/ActionGreen, today satırı→ChipDoneBg, pill→CreamBtn, dateLabel→Cream, divider→Gold.copy(.4), switch'ler ActionGreen/CardCream. Nötrler (siyah gölge, amber eksik, sıcak gri switch) tema dışı bırakıldı.
+- **Görseller (12 yeni):** generate_image ile8 arka plan (gül/gk: night, courtyard, panorama, sunset — koyu zeminli, soluk olmayan renk grade) +2 pembe/mürdüm tesbih (beyaz zeminde üretilip nötr-beyaz flood + büyük bileşen pass'ı ile keylendi: kalan açık168/66 örnek); gold_frame×2 PIL HSV hue-shift ile altın→gül altını/toz pembe altın (geometri+alfa korunur, doygunluk0.60/0.58 ile palet uyumu). Boyutlar orijinalle aynı (768×1376,1584×672).
+- **themedRes(green,gul,gk)** ile13 painterResource çağrısı tema uyumlu; prying_silhouette ortak (monokrom).
+- **WelcomeScreen yeniden yazıldı:** kaydırılabilir — tema seçimi3 kart (swatch+seçili ✓), Ay Uzunluğu30/29, Günlük Hatırlatma Switch, izin notu, BAŞLAYALIM. Parametrelerle state'e bağlı (welcome içinden de tema değişir).
+- **Ayarlar:** "Görünüm" bölümü3 çipli (Zümrüt/Gül/Gül Kurusu + renk noktaları) — welcomeDone=true kullanıcılar için değişim yolu.
+- **Yedekleme:** export `themeId`, import `theme_id` + onSuccess'te applyTheme.
+- **Bildirim rengi:** NotificationScheduler `.setColor(Emerald.toArgb())` (internal palet + import).
+- onCreate: setContent ÖNCESİ applyTheme(pref, this) — ilk kare doğru temayla.
+- Doğrulama: balance373/373,1593/1593; themedRes13+1; tüm bağlantılar grep OK. CI kapısı = derleme.
