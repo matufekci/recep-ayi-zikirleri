@@ -142,3 +142,109 @@ Her anlamlı değişiklikte şartnameyi kontrol et, yalnızca feature/recep-ayi-
 - Görsel için kullanılan Coil bağımlılığı ve artık gereksiz olan INTERNET izni kaldırıldı.
 - `RecepApplication` ağ üzerinden görsel indiren Coil ImageLoaderFactory yerine standart Application sınıfına dönüştürüldü.
 - Kotlin kaynaklarında kalan harici URL bulunmadığı kontrol edildi; zikir programı, takvim, geçmiş, bildirim ve yedekleme yerel çalışıyor.
+
+
+# ARENA.AI DEVİR KAYDI — 15 ARALIK 2026
+
+Bu bölüm, yukarıdaki eski notlara göre DAHA GÜNCEL ve esas alınması gereken proje durumudur. Çelişki varsa bu devir kaydı esas alınmalıdır.
+
+## 1. GÜNCEL GITHUB DURUMU
+- Repo: https://github.com/matufekci/recep-ayi-zikirleri
+- Çalışma dalı: `feature/recep-ayi-zikirleri`
+- Devir kaydından hemen önce doğrulanan HEAD: `e3f34e38145fc2eae0610197a16be832c056cf1b`
+- `main` dalı değiştirilmemelidir. Bütün geliştirme yalnızca feature dalında yapılmalıdır.
+- Proje dili: Kotlin; UI: Jetpack Compose + Material 3.
+- Paket/applicationId: `com.recepayizikirleri.app`
+- minSdk 24, compileSdk 35, targetSdk 35, Java 17, Gradle 8.11.1.
+- Son doğrulanan kaynak dosyalar: `MainActivity.kt` (yaklaşık 70 KB, tek büyük Compose dosyası), `Program.kt`, `data/Database.kt`, `data/BackupManager.kt`, `HijriDateProvider.kt`, `notifications/NotificationScheduler.kt`.
+- Testler: `ProgramTest.kt`, `ReminderRulesTest.kt`.
+- UI kodunun önemli bölümü hâlâ `MainActivity.kt` içindedir. Görsel iyileştirme sırasında işlev mantığı korunmalı; büyük çaplı mimari refaktör yalnızca zorunluysa ve regresyon testleriyle yapılmalıdır.
+
+## 2. EN SON DERLEME / APK DURUMU
+- GitHub Actions workflow: `.github/workflows/android.yml`
+- Son doğrulanan CI run: #81, run ID `49442271236`
+- Run URL: https://github.com/matufekci/recep-ayi-zikirleri/actions/runs/49442271236
+- Head SHA: `e3f34e38145fc2eae0610197a16be832c056cf1b`
+- Sonuç: `testDebugUnitTest` SUCCESS; `assembleDebug` SUCCESS; artifact upload SUCCESS.
+- Artifact adı: `recep-ayi-zikirleri-debug-apk`
+- Artifact ID: `16834366753`
+- Artifact ZIP yaklaşık 16.98 MB; GitHub artifact digest: `sha256:daa4847d2bc5f868d8c230bcb0fc08818340c63570f01d0179fe51d54e0233f7`
+- Bu CI başarısı HEAD `e3f34e3` içindir. Sonraki her kaynak commiti yeni CI ile doğrulanmalıdır. Sadece önceki bir APK'nın başarılı olması yeni kodun da başarılı olduğu anlamına gelmez.
+- CI concurrency aynı dalda yeni push olduğunda önceki işi iptal edebilir. Birbiri ardına çok sayıda küçük commit atmak yerine ilgili değişiklikleri birleştirip mantıklı bir commit halinde gönder.
+
+## 3. SON TASARIM ÇALIŞMALARI — GERÇEK DURUM
+- Renk paleti: koyu zümrüt / derin yeşil, altın, krem / parşömen.
+- Ana ekran: 570dp fotoğraf arka planı; üst bilgi; kemerli zümrüt panel; altın sınır; bugünün zikir adı; 1000 hedefi; dairesel ilerleme göstergesi; yeşil başlat butonu; toplam zikir, tamamlanan gün ve önceki günlerden eksik zikir kartları.
+- Karşılama: tam ekran fotoğraf, zümrüt karartma, hilal simgesi, serif başlık ve başla butonu.
+- Sayaç: tam ekran koyu yeşil fotoğraf katmanı; büyük dairesel sayaç; +1/+10/+100; geri al/sıfırla; tamamla.
+- Tamamlanma: tam ekran başarı tasarımı; iki rekât şükür namazı ve dua işaret kutuları.
+- Zikir listesi: 29/30 günlük kartlar, gün durumları; üstte yerel fotoğraflı kemerli banner.
+- Tarihçe: genel ilerleme, tamamlanan/eksik sayılar, tüm geçmiş/bu ay/bu yıl filtreleri; günlük kartlar; üstte fotoğraflı kemerli banner.
+- Ayarlar: bildirim ayarları ve üç saat alanı, Hicrî gün düzeltmesi, 29/30 gün seçimi, tamamlanma işaretleri, dışa/içe yedekleme; üstte fotoğraflı kemerli banner.
+- Ortak `MosqueBanner` kemerli üst hat, altın çerçeve ve zümrüt karartma kullanır.
+- Özel launcher vector simgesi: `app/src/main/res/drawable/ic_launcher.xml`; manifest `android:icon="@drawable/ic_launcher"` kullanır.
+- Önceki günlerden eksik zikir sayısını gösteren kart ana ekrana eklenmiştir.
+
+## 4. GÖRSEL VARLIKLAR / ÇEVRİMDIŞI DURUM
+- Yerel görsel: `app/src/main/res/drawable-nodpi/mosque_courtyard.jpg`.
+- Bu tek yatay fotoğraf şu an MainActivity içinde beş Image composable tarafından kullanılmaktadır: sayaç, tamamlanma, ana ekran, karşılama ve ortak banner. Kodda 5 adet `R.drawable.mosque_courtyard` referansı vardır.
+- Pexels/harici URL çağrıları kaldırılmıştır. MainActivity'de AsyncImage yoktur; Kotlin kaynaklarında harici görsel URL'si kalmamıştır.
+- Coil Compose bağımlılığı kaldırılmıştır.
+- AndroidManifest'ten INTERNET izni kaldırılmıştır. Bildirim izinleri ve RECEIVE_BOOT_COMPLETED korunmuştur.
+- `RecepApplication.kt` standart Application sınıfıdır; ağdan fotoğraf yükleyen Coil ImageLoaderFactory artık yoktur.
+- Böylece fotoğraf kaynağı uygulama paketindedir ve ilk açılışta internet gerekmez.
+- ÖNEMLİ AÇIK: Dikey tam ekranlar için ayrı portre görsel henüz repoya eklenmedi. Tek yatay görsel dikey ekranlarda crop edildiği için kompozisyon kaybı olabilir. Portre oranlı ayrı, yüksek kaliteli yerel görsel üretip ekle; referans görseldeki atmosferle uyumlu olsun. Yatay banner için mevcut yatay görseli koru. Varlıkların dosya boyutlarını optimize et.
+- Gerçek cihaz/emülatör screenshot seti henüz alınmadı. Görselin birebir eşleştiği iddia edilemez.
+
+## 5. TASARIM ÖNCELİĞİ — KULLANICININ KABUL KRİTERİ
+Kullanıcı tasarımı açıkça birinci öncelik olarak belirledi. Önceden paylaşılan 8 ekranlı tasarım görseli yaklaşık değil, mümkün olduğunca sıkı görsel referans/kabul ölçütüdür. Kullanıcı bu referansa yakın bir uygulama istiyor.
+Görsel dil:
+- Gece mavisi / koyu zümrüt mimari fotoğraf atmosferi.
+- Krem / parşömen paneller, ince ve belirgin altın konturlar.
+- Kemerli / mihrabî panel geometrisi, kontrollü geometrik motif ve zarif süslemeler.
+- Serif başlıklar, düzgün hiyerarşi, net tipografi.
+- Büyük ve belirgin dairesel sayaç.
+- Koyu yeşil ana eylem butonları, krem alt navigasyon ve seçili yeşil durum.
+- Yoğun ama ölçülü görsel ayrıntı; ekranlar arasında tek tip bileşen dili.
+- Ekran ölçülerinde taşma yok; 360dp genişlikten büyük ekranlara uyum; dikey kaydırma ve sistem insets doğru çalışmalı.
+
+Sekiz referans ekran ayrı ayrı karşılaştırılmalıdır:
+1. Açılış / karşılama.
+2. Ana sayfa.
+3. Zikir başlatma penceresi.
+4. 29/30 günlük zikir listesi.
+5. Tarihçe.
+6. Ayarlar.
+7. Bildirimler (şu an ayarlar içinde bölüm olarak mevcut; referans bağımsız bildirim ekranıysa ayrı ekran/sekme düzeni değerlendirilmeli; mevcut ayarlar işlevi kaybolmamalı).
+8. Tamamlanma.
+
+Orijinal 8 ekran görseli Arena oturumuna kullanıcı tarafından tekrar yüklenmelidir; Arena bu sohbetin görselini otomatik olarak göremeyebilir. Referansı görmeden tahminle "birebir yaptım" deme.
+
+## 6. İŞLEVSEL GEREKSİNİMLER — TASARIM DEĞİŞİKLİKLERİNDE KORU
+- Zikir sırası ve adları Program.kt içindeki 30 kayıtla aynı kalmalı.
+- Her zikir hedefi 1000.
+- 29 günlük ayda 29. gün YA BEDİ ve YA VARİS ayrı iki kayıt/iştir; ikisi de tamamlanmadan program bitmemeli.
+- 30 günlük ayda YA BEDİ 29. gün; YA VARİS 30. gün; ikisi de tamamlanmadan tamamlanma ekranı açılmamalı.
+- +1/+10/+100, geri al, sıfırla onayı, tamamla onayı, titreşim, her sayımda otomatik kayıt; sayaç 1000'i aşmamalı.
+- Önceki günlerin eksikleri bugünün sayımından ayrı tutulmalı ve geçmişten tamamlanabilmeli.
+- Room verisi, yedek dışa/içe aktarma ve geçmiş kayıtları korunmalı.
+- Bildirimler: günlük 12:00, eksik 16:00, önceki gün eksikleri 09:00 varsayılan; her biri ayrı aç/kapat ve saat ayarı. Reboot/time/timezone değişiminde zamanlama yenilenmeli.
+- Hicrî tarih yerel Android ICU ile hesaplanır; internet takvimi, GPS veya konum servisi ekleme. Manuel ±2 günlük düzeltme korunmalı.
+- Ay uzunluğu 29/30 seçeneği ve ayar kalıcılığı korunmalı.
+- Tamamlanma sonrası şükür namazı ve dua işaretleri Room'da saklanmalı.
+- Tarihçe tüm geçmiş/bu ay/bu yıl filtreleriyle çalışmalı.
+- Uygulama internet olmadan temel işlevlerini çalıştırmalı.
+
+## 7. ARENA.AI İÇİN UYGULAMA TALİMATI
+- Önce bu dosyayı ve repodaki gerçek kaynak dosyaları oku; bu notu tek veri kaynağı sanma.
+- GitHub bağlantısıyla repo'yu aç; branch `feature/recep-ayi-zikirleri` üzerinden devam et.
+- `main` dalına kesinlikle push/merge etme.
+- Önce kullanıcıdan alınan 8 ekran görselini incele; görsel kıyasını ekran ekran yap.
+- Kullanıcının isteği doğrudan uygulama geliştirmek: yalnızca yapılacaklar listesi/prompt/örnek kod üretip bırakma; repo üzerinde gerçek dosya değişikliklerini uygula.
+- Her tasarım değişikliğinde mevcut state, Room, navigation, notifications, backup ve 29/30 günlük mantığa dokunmadan ilerle.
+- Her milestone sonrası `CHAT_CONTEXT_BACKUP.md` bu son durumla güncelle.
+- Çalışma sonunda Unit test + Debug APK üretimi çalıştır. Başarısızsa hatayı gider; başarılı değilken APK hazır deme.
+- Mümkünse Android emulator ile 8 ekranın screenshot'larını çıkar, 360x800 ve 412x915 gibi farklı viewportlarda düzeni incele; screenshotları kullanıcı referansıyla karşılaştır. Emulator erişimi yoksa açıkça belirt.
+- Ekran görüntüleriyle doğrulanmadan "tasarım birebir tamamlandı" deme.
+- Tasarım önceliğini işlev geliştirmelerinin üstünde tut; yeni işlev yalnızca tasarımın gerektirdiği veya mevcut işlevin düzeltildiği ölçüde yapılmalı.
+- İlk iş: mevcut dalı çek, git status ve HEAD'i doğrula, bu yedekle kaynak kodun uyumunu kontrol et. Ardından dikey fotoğraf varlığını ve 8 ekranlı görsel eşleşmesini tamamlamaya başla.
