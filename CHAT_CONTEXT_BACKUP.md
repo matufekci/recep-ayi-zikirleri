@@ -294,3 +294,13 @@ Orijinal 8 ekran görseli Arena oturumuna kullanıcı tarafından tekrar yüklen
 - Birim testleri (ProgramTest, ReminderRulesTest) yeşil; derleme hatası kalmadı.
 - Compile hataları artık workflow ::error annotation'larıyla API'ye düşüyor (log indirme ortamda engelli olduğundan).
 - Emülatör/cihaz olmadığından 8 ekranın screenshot'ı hâlâ alınmadı; görsel eşleşme kullanıcı tarafından APK üzerinde kontrol edilmelidir.
+
+## Ultra gerçekçi tasarım turu (15 Aralık 2026, commit c750ff1)
+- Fotogerçekçi tesbih fotoğrafı üretildi; beyaz arka planı flood-key ile şeffaflaştırıldı, 640px'e küçültülüp `drawable/tesbih.webp` (62 KB) yapıldı — halka, sayaç ve başlatma penceresinde artık gerçek fotoğraf.
+- İşlenmiş altın mihrab çerçevesi üretildi (flood-key + beyaz temizliği), `drawable-nodpi/gold_frame.webp` (326 KB) olarak eklendi; karşılama, splash ve tamamlanma ekranlarında tam ekran FillBounds ile kullanılıyor. Canvas ile çizilen eski GoldArchFrame silindi.
+- Yeni açılış yüklemesi: SplashOverlay — gece fotoğrafı + altın çerçeve + metalik altın başlık + "Yükleniyor..." spinner, 1.4 sn sonra fadeOut ile içeriğe geçer (referans ekran 1 ile birebir).
+- Metalik altın geçişli (GoldMetal Brush) hero başlıkları: karşılama, splash ve tamamlanma başlıkları artık gradyan altın.
+- Fotogerçekçi derinlik: tüm krem kartlara 2–10 dp elevation gölgeleri, mihrab paneline 10 dp gölge, alıntı foto kartına 8 dp gölge; karşılama/splash/sayaç/tamamlanma fotoğraflarına radyal vignette katmanı.
+- Dört cami fotoğrafına UnsharpMask keskinleştirme uygulandı; kalite %84'e çıkarıldı.
+- Bildirim küçük ikonu, tesbih ve diğer varlıklar çevrimdışı; hâlâ internet izni yok.
+- CI run 49455741699 (c750ff1): unit test + assembleDebug + artifact SUCCESS.
