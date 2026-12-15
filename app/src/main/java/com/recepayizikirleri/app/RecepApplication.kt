@@ -1,23 +1,9 @@
 package com.recepayizikirleri.app
 
 import android.app.Application
-import coil.ImageLoader
-import coil.ImageLoaderFactory
-import coil.disk.DiskCache
 
 /**
- * The mosque photograph is decorative only. Coil's disk cache keeps it available
- * after the first successful download; all zikr, calendar and history features
- * remain local and usable without a network connection.
+ * Uygulamanın görsel ve işlevsel kaynakları yerel paket içindedir.
+ * Uygulama başlangıcında ağ tabanlı görsel yükleyici kullanılmaz.
  */
-class RecepApplication : Application(), ImageLoaderFactory {
-    override fun newImageLoader(): ImageLoader =
-        ImageLoader.Builder(this)
-            .diskCache {
-                DiskCache.Builder()
-                    .directory(cacheDir.resolve("mosque-image-cache"))
-                    .maxSizeBytes(24L * 1024L * 1024L)
-                    .build()
-            }
-            .build()
-}
+class RecepApplication : Application()

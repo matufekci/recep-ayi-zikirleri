@@ -135,3 +135,10 @@ Her anlamlı değişiklikte şartnameyi kontrol et, yalnızca feature/recep-ayi-
 - Zikir listesi, tarihçe ve ayarlar ekranlarının üst kısmına yerel cami görseliyle kemerli, altın çerçeveli başlık alanları eklendi.
 - Ortak MosqueBanner bileşeni kemerli üst hat, zümrüt karartma katmanı, altın bölüm etiketi ve serif başlıkla tek tasarım diline alındı.
 - Zikir listesinin altındaki tekrar eden banner kaldırıldı; banner artık ekranın giriş kompozisyonunda kullanılıyor.
+
+
+## 2026-12-15 — Görsel altyapısının tamamen çevrimdışı hâle getirilmesi
+- Beş uzak cami fotoğrafı çağrısı yerel `drawable-nodpi/mosque_courtyard.jpg` kaynağına geçirildi.
+- Görsel için kullanılan Coil bağımlılığı ve artık gereksiz olan INTERNET izni kaldırıldı.
+- `RecepApplication` ağ üzerinden görsel indiren Coil ImageLoaderFactory yerine standart Application sınıfına dönüştürüldü.
+- Kotlin kaynaklarında kalan harici URL bulunmadığı kontrol edildi; zikir programı, takvim, geçmiş, bildirim ve yedekleme yerel çalışıyor.
