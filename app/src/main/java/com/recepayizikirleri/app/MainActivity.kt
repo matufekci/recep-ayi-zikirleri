@@ -1314,7 +1314,7 @@ class MainActivity : ComponentActivity() {
                                 .border(1.dp, if (sel) Gold else Gold.copy(alpha = .45f), RoundedCornerShape(50.dp))
                                 .clickable { onThemeChange(tid) }
                                 .padding(vertical = 8.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.Center
                         ) {
                             Box(Modifier.size(10.dp).clip(CircleShape).background(
