@@ -137,7 +137,11 @@ class MainActivity : ComponentActivity() {
                 val shareApp: () -> Unit = {
                     val shareIntent = Intent(Intent.ACTION_SEND).apply {
                         type = "text/plain"
-                        putExtra(Intent.EXTRA_TEXT, "Recep Ayı Zikirleri")
+                        putExtra(
+                            Intent.EXTRA_TEXT,
+                            "Recep Ayı Zikirleri — Recep ayı için çevrimdışı zikir uygulaması.\n" +
+                                "İndir: https://github.com/matufekci/recep-ayi-zikirleri/releases"
+                        )
                     }
                     startActivity(Intent.createChooser(shareIntent, "Uygulamayı paylaş"))
                 }
@@ -190,7 +194,7 @@ class MainActivity : ComponentActivity() {
                                 onExport = { exportBackup.launch("recep-ayi-zikirleri-yedek.json") },
                                 onImport = { importBackup.launch(arrayOf("application/json", "text/*", "*/*")) },
                                 dailyNotify = dailyNotify, incompleteNotify = incompleteNotify, previousNotify = previousNotify,
-                                hijriOffset = hijriOffset, onHijriOffset = { hijriOffset = it; settingsPrefs.edit().putInt("hijri_offset", it).apply() },
+                                hijriOffset = hijriOffset, onHijriOffset = { hijriOffset = it; settingsPrefs.edit().putInt("hijri_offset", it).apply(); NotificationScheduler.scheduleAll(this@MainActivity) },
                                 dailyTime = "%02d:%02d".format(settingsPrefs.getInt("time_daily_hour", 12), settingsPrefs.getInt("time_daily_minute", 0)),
                                 incompleteTime = "%02d:%02d".format(settingsPrefs.getInt("time_incomplete_hour", 16), settingsPrefs.getInt("time_incomplete_minute", 0)),
                                 previousTime = "%02d:%02d".format(settingsPrefs.getInt("time_previous_hour", 9), settingsPrefs.getInt("time_previous_minute", 0)),
@@ -1196,7 +1200,7 @@ class MainActivity : ComponentActivity() {
             containerColor = Color(0xFFF7EFD9),
             title = { Text("Hakkında", color = Deep, fontWeight = FontWeight.Bold, fontFamily = Serif) },
             text = {
-                Text("Recep Ayı Zikirleri\nSürüm 1.0.0\n\nRecep ayında 30 günlük zikir programınızı takip etmenizi sağlayan, tamamen çevrimdışı çalışan uygulama.",
+                Text("Recep Ayı Zikirleri\nSürüm ${BuildConfig.VERSION_NAME}\n\nRecep ayında 30 günlük zikir programınızı takip etmenizi sağlayan, tamamen çevrimdışı çalışan uygulama.",
                     color = Ink, lineHeight = 21.sp)
             },
             confirmButton = { TextButton(onClick = { showAbout = false }) { Text("TAMAM", color = Emerald, fontWeight = FontWeight.Bold) } }

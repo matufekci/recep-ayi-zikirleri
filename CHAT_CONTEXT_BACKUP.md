@@ -343,3 +343,17 @@ Orijinal 8 ekran görseli Arena oturumuna kullanıcı tarafından tekrar yüklen
 - %90 merkez kırpma (altın çerçeve daire maskesinde okunsun) → `drawable-xxxhdpi/ic_launcher_foreground.webp`432×432 q92 (35KB) — adaptive icon foreground.
 - API24-25 fallback: `mipmap/ic_launcher.png`192px (vektör xml silindi); `drawable/ic_launcher_foreground.xml` (vektör) tip çakışmaması için silindi.
 - Daire maske önizlemesi doğrulandı: `/tmp/shot/icon_circle_preview.png` (+ workspace `icon_preview.png`, commit dışı).
+
+## Üretim-hazırlık turu: dağıtım altyapısı (15 Aralık 2026)
+- Kullanıcı: "tam işlevsel + kullanıcıya dağıtılabilir" eksiklikleri gider, testleri kendisi yapacak.
+- **Bulunan ve giderilen eksikler:**
+  1. Hicrî ±2 değişince bildirimler yeniden kurulmuyordu → `onHijriOffset` içine `scheduleAll` eklendi.
+  2. Paylaşım metninde indirme linki yoktu → releases URL eklendi.
+  3. Hakkında'daki sürüm hardcoded'dı → `BuildConfig.VERSION_NAME` (`buildFeatures.buildConfig=true`).
+  4. Release imzası/derlemesi/dagitimi yoktu → aşağıda.
+  5. `.gitignore` yoktu → oluşturuldu (build, *.p12/*.jks, keystore/, icon_preview.png).
+- **İmzalama:** Python cryptography ile self-signed PKCS12 üretildi (`keystore/release.p12` — GITIGNORE, commit değil). Gradle: `RELEASE_STORE_FILE/PASSWORD/KEY_ALIAS/KEY_PASSWORD` env varsa release imzalanır, yoksa debug imzasına düşer (build asla kırılmaz). `isMinifyEnabled=false` (R8 riski yok, cihaz testi kullanıcıda).
+- **CI (android.yml):** keystore decode (sırra koşullu) + `assembleRelease` + `recep-ayi-zikirleri-release-apk` artifact'ı eklendi.
+- **Dağıtım (.github/workflows/release.yml):** `v*` etiket push'u → imzalı release APK → `gh release create` ile GitHub Release + APK ekli.
+- **SIRLAR KULLANICI TARAFINDAN GİRİLECEK:** gh token'ı secrets yazmaya yetkili değil (403 integration). `keystore/SIFRELER.txt` içinde hazır kart:4 sırrın adı+değeri (RELEASE_KEYSTORE_B64, RELEASE_STORE_PASSWORD, RELEASE_KEY_PASSWORD, RELEASE_KEY_ALIAS). Sırlar yokken release debug imzasıyla derlenir (uyarı notice ile loglanır).
+- README'ye Download/Installation bölümü eklendi.
