@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Recep Ayı Zikirleri · Tasarım Önizlemesi</title>
-<meta name="description" content="Recep Ayı Zikirleri Android uygulamasının sekiz ekranlık tasarım önizlemesi — çevrimdışı, Kotlin + Jetpack Compose.">
+<meta name="description" content="Recep Ayı Zikirleri Android uygulamasının yedi ekranlık tasarım önizlemesi — çevrimdışı, Kotlin + Jetpack Compose.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%23062923'/><path d='M14.5 5.5A6.5 6.5 0 1 0 18 12 5 5 0 0 1 14.5 5.5Z' fill='%23e9c87c'/></svg>">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -38,7 +38,7 @@
       <span class="brand-icon"><svg width="26" height="26" fill="#e9c87c"><use href="#i-crescent"/></svg></span>
       <div>
         <h1>Recep Ayı Zikirleri</h1>
-        <p>Çevrimdışı Android uygulaması · Sekiz ekran tasarım önizlemesi</p>
+        <p>Çevrimdışı Android uygulaması · Yedi ekran tasarım önizlemesi</p>
       </div>
     </div>
     <div class="badges">
@@ -50,7 +50,7 @@
 </header>
 
 <section class="hero">
-  <h2>Sekiz ekran, <em>referans tasarıma birebir</em></h2>
+  <h2>Yedi ekran, <em>referans tasarıma birebir</em></h2>
   <p>Aşağıdaki önizleme, uygulamanın gerçek ekranlarını HTML olarak yeniden canlandırır — aynı renkler, aynı tipografi, aynı varlıklar. Telefona tıklayarak büyütün.</p>
   <p class="hint">▲ Ekran görüntüsü için sayfayı kaydırın: sekiz telefon tek karede.</p>
 </section>
@@ -88,9 +88,9 @@
         <span class="sb-right"><span class="sb-bars"><i></i><i></i><i></i><i></i></span><span class="sb-wifi"></span><span class="sb-batt"></span></span>
       </div>
       <div class="topbar">
-        <span class="tb-btn"><svg><use href="#i-menu"/></svg></span>
+        <span class="tb-btn go-list" title="Zikir listesi"><svg><use href="#i-menu"/></svg></span>
         <div class="tb-title"><div class="t1">Recep Ayı</div><div class="t2">Zikirleri</div></div>
-        <span class="tb-btn"><svg><use href="#i-gear"/></svg></span>
+        <span class="tb-btn go-settings" title="Ayarlar"><svg><use href="#i-gear"/></svg></span>
       </div>
       <div class="content">
         <img class="hero-photo" src="assets/mosque_courtyard_day.jpg" alt="">
@@ -113,17 +113,22 @@
           </div>
           <button class="btn-primary"><svg><use href="#i-play"/></svg> Zikre Başla</button>
         </div>
-        <div class="banner card">
-          <img src="assets/mosque_panorama.jpg" alt="">
-          <p>Recep ayının bereketiyle<br>Rabbine daha yakın ol…</p>
+        <div class="home-flow">
+          <div class="banner card">
+            <img src="assets/mosque_panorama.jpg" alt="">
+            <p>Recep ayının bereketiyle<br>Rabbine daha yakın ol…</p>
+          </div>
+          <div class="home-stats">
+            <div class="hstat card"><small>TOPLAM ZİKİR</small><b>0</b></div>
+            <div class="hstat card"><small>TAMAMLANAN GÜN</small><b>0 / 30</b></div>
+          </div>
+          <div class="eksik card go-list" title="Zikir listesine git">
+            <svg class="lead"><use href="#i-clock"/></svg>
+            <span class="tx"><small>ÖNCEKİ GÜNLERDEN EKSİK ZİKİR</small><b>0 zikir kaydı tamamlanmayı bekliyor</b></span>
+            <svg class="chev"><use href="#i-chev-right"/></svg>
+          </div>
         </div>
       </div>
-      <nav class="nav">
-        <span class="nav-item active"><svg><use href="#i-home"/></svg>Ana Sayfa</span>
-        <span class="nav-item"><svg><use href="#i-clock"/></svg>Tarihçe</span>
-        <span class="nav-item"><svg><use href="#i-list"/></svg>Zikir Listesi</span>
-        <span class="nav-item"><svg><use href="#i-gear"/></svg>Ayarlar</span>
-      </nav>
     </div></div>
     <figcaption>2 · Ana Sayfa</figcaption>
   </figure>
@@ -146,8 +151,8 @@
     <figcaption>3 · Zikir Başlatma Onayı</figcaption>
   </figure>
 
-  <!-- 4 · ZİKİR LİSTESİ -->
-  <figure class="phone-card">
+  <!-- 4 · ZİKİR LİSTESİ (Tarihçe ile birleştirilmiş) -->
+  <figure class="phone-card" id="list-card">
     <div class="phone"><div class="screen s-list">
       <div class="statusbar"><span>21:47</span>
         <span class="sb-right"><span class="sb-bars"><i></i><i></i><i></i><i></i></span><span class="sb-wifi"></span><span class="sb-batt"></span></span>
@@ -159,38 +164,6 @@
       </div>
       <div class="content nonav">
         <div class="list-title">30 Günlük Zikir Listesi</div>
-        <div class="row done"><span class="num">1</span><span class="txt"><small>1000 Defa</small><b>Ya Rahman</b></span><span class="chip done">✓ Tamamlandı</span></div>
-        <div class="row done"><span class="num">2</span><span class="txt"><small>1000 Defa</small><b>Ya Rahim</b></span><span class="chip done">✓ Tamamlandı</span></div>
-        <div class="row done"><span class="num">3</span><span class="txt"><small>1000 Defa</small><b>Ya Selam</b></span><span class="chip done">✓ Tamamlandı</span></div>
-        <div class="row done"><span class="num">4</span><span class="txt"><small>1000 Defa</small><b>Ya Mümin</b></span><span class="chip done">✓ Tamamlandı</span></div>
-        <div class="row today"><span class="num">5</span><span class="txt"><small>1000 Defa</small><b>Ya Cebbar</b></span><span class="chip today">▶ Bugün</span></div>
-        <div class="row"><span class="num">6</span><span class="txt"><small>1000 Defa</small><b>Ya Mütekebbir</b></span><span class="chip pending">Bekliyor</span></div>
-        <div class="row"><span class="num">7</span><span class="txt"><small>1000 Defa</small><b>Ya Bari</b></span><span class="chip pending">Bekliyor</span></div>
-        <div class="row"><span class="num">8</span><span class="txt"><small>1000 Defa</small><b>Ya Kahhar</b></span><span class="chip pending">Bekliyor</span></div>
-        <div class="row"><span class="num">9</span><span class="txt"><small>1000 Defa</small><b>Ya Fettah</b></span><span class="chip pending">Bekliyor</span></div>
-        <div class="row"><span class="num">10</span><span class="txt"><small>1000 Defa</small><b>Ya Kabid</b></span><span class="chip pending">Bekliyor</span></div>
-        <div class="footer-photo">
-          <img src="assets/mosque_panorama.jpg" alt="">
-          <div class="fade"></div>
-        </div>
-      </div>
-    </div></div>
-    <figcaption>4 · 30 Günlük Zikir Listesi</figcaption>
-  </figure>
-
-  <!-- 5 · TARİHÇE -->
-  <figure class="phone-card">
-    <div class="phone"><div class="screen s-history">
-      <div class="statusbar"><span>21:49</span>
-        <span class="sb-right"><span class="sb-bars"><i></i><i></i><i></i><i></i></span><span class="sb-wifi"></span><span class="sb-batt"></span></span>
-      </div>
-      <div class="topbar">
-        <span class="tb-btn"><svg><use href="#i-back"/></svg></span>
-        <div class="tb-title single">Tarihçe</div>
-        <span class="tb-btn"><svg><use href="#i-calendar"/></svg></span>
-      </div>
-      <div class="content">
-        <div class="filters"><span class="on">Tüm Geçmiş</span><span>Bu Ay</span><span>Bu Yıl</span></div>
         <div class="stats-strip card">
           <div class="st"><small>GÜN</small><b>4 / 30</b></div>
           <div class="sep"></div>
@@ -198,43 +171,27 @@
           <div class="sep"></div>
           <div class="st warn"><small>EKSİK</small><b>26</b></div>
         </div>
-        <div class="h-row done">
-          <span class="mark">✓</span>
-          <span class="body"><span class="d">4. Gün</span><span class="z">Ya Mümin <i>1000 Defa</i></span></span>
-          <span class="date">14.12.2026</span>
-        </div>
-        <div class="h-row done">
-          <span class="mark">✓</span>
-          <span class="body"><span class="d">3. Gün</span><span class="z">Ya Selam <i>1000 Defa</i></span></span>
-          <span class="date">13.12.2026</span>
-        </div>
-        <div class="h-row done">
-          <span class="mark">✓</span>
-          <span class="body"><span class="d">2. Gün</span><span class="z">Ya Rahim <i>1000 Defa</i></span></span>
-          <span class="date">12.12.2026</span>
-        </div>
-        <div class="h-row done">
-          <span class="mark">✓</span>
-          <span class="body"><span class="d">1. Gün</span><span class="z">Ya Rahman <i>1000 Defa</i></span></span>
-          <span class="date">11.12.2026</span>
-        </div>
+        <div class="row done"><span class="num">✓</span><span class="txt"><small>1000 Defa</small><b>Ya Rahman</b></span><span class="rowend"><span class="chip done">✓ Tamamlandı</span><span class="rdate">11.12.2026</span></span></div>
+        <div class="row done"><span class="num">✓</span><span class="txt"><small>1000 Defa</small><b>Ya Rahim</b></span><span class="rowend"><span class="chip done">✓ Tamamlandı</span><span class="rdate">12.12.2026</span></span></div>
+        <div class="row done"><span class="num">✓</span><span class="txt"><small>1000 Defa</small><b>Ya Selam</b></span><span class="rowend"><span class="chip done">✓ Tamamlandı</span><span class="rdate">13.12.2026</span></span></div>
+        <div class="row done"><span class="num">✓</span><span class="txt"><small>1000 Defa</small><b>Ya Mümin</b></span><span class="rowend"><span class="chip done">✓ Tamamlandı</span><span class="rdate">14.12.2026</span></span></div>
+        <div class="row today"><span class="num">5</span><span class="txt"><small>1000 Defa</small><b>Ya Cebbar</b><i class="prog">Çekilen 240 • Kalan 760</i></span><span class="rowend"><span class="chip today">▶ Bugün</span></span></div>
+        <div class="row"><span class="num">6</span><span class="txt"><small>1000 Defa</small><b>Ya Mütekebbir</b><i class="prog">Çekilen 120 • Kalan 880</i></span><span class="rowend"><span class="chip pending">Devam ediyor</span></span></div>
+        <div class="row"><span class="num">7</span><span class="txt"><small>1000 Defa</small><b>Ya Bari</b><i class="prog muted">Başlanmadı</i></span><span class="rowend"><span class="chip pending">Bekliyor</span></span></div>
+        <div class="row"><span class="num">8</span><span class="txt"><small>1000 Defa</small><b>Ya Kahhar</b><i class="prog muted">Başlanmadı</i></span><span class="rowend"><span class="chip pending">Bekliyor</span></span></div>
+        <div class="row"><span class="num">9</span><span class="txt"><small>1000 Defa</small><b>Ya Fettah</b><i class="prog muted">Başlanmadı</i></span><span class="rowend"><span class="chip pending">Bekliyor</span></span></div>
+        <div class="row"><span class="num">10</span><span class="txt"><small>1000 Defa</small><b>Ya Kabid</b><i class="prog muted">Başlanmadı</i></span><span class="rowend"><span class="chip pending">Bekliyor</span></span></div>
         <div class="quote-card">
           <img src="assets/mosque_panorama.jpg" alt="">
           <div class="q">Rabbine sadakat,<br>hayatına bereket getirir.</div>
         </div>
       </div>
-      <nav class="nav">
-        <span class="nav-item"><svg><use href="#i-home"/></svg>Ana Sayfa</span>
-        <span class="nav-item active"><svg><use href="#i-clock"/></svg>Tarihçe</span>
-        <span class="nav-item"><svg><use href="#i-list"/></svg>Zikir Listesi</span>
-        <span class="nav-item"><svg><use href="#i-gear"/></svg>Ayarlar</span>
-      </nav>
     </div></div>
-    <figcaption>5 · Tarihçe</figcaption>
+    <figcaption>4 · 30 Günlük Zikir Listesi</figcaption>
   </figure>
 
-  <!-- 6 · AYARLAR -->
-  <figure class="phone-card">
+  <!-- 5 · AYARLAR -->
+  <figure class="phone-card" id="settings-card">
     <div class="phone"><div class="screen s-settings">
       <div class="statusbar"><span>21:50</span>
         <span class="sb-right"><span class="sb-bars"><i></i><i></i><i></i><i></i></span><span class="sb-wifi"></span><span class="sb-batt"></span></span>
@@ -275,17 +232,11 @@
           <div class="set-row"><svg class="lead"><use href="#i-share"/></svg><span class="t">Uygulamayı Paylaş</span><svg class="chev"><use href="#i-chev-right"/></svg></div>
         </div>
       </div>
-      <nav class="nav">
-        <span class="nav-item"><svg><use href="#i-home"/></svg>Ana Sayfa</span>
-        <span class="nav-item"><svg><use href="#i-clock"/></svg>Tarihçe</span>
-        <span class="nav-item"><svg><use href="#i-list"/></svg>Zikir Listesi</span>
-        <span class="nav-item active"><svg><use href="#i-gear"/></svg>Ayarlar</span>
-      </nav>
     </div></div>
-    <figcaption>6 · Ayarlar</figcaption>
+    <figcaption>5 · Ayarlar</figcaption>
   </figure>
 
-  <!-- 7 · BİLDİRİMLER -->
+  <!-- 6 · BİLDİRİMLER -->
   <figure class="phone-card">
     <div class="phone"><div class="screen s-shade">
       <img class="photo" src="assets/mosque_courtyard_day.jpg" alt="">
@@ -308,10 +259,10 @@
         <div class="shade-foot">Bildirim ayarları</div>
       </div>
     </div></div>
-    <figcaption>7 · Bildirimler</figcaption>
+    <figcaption>6 · Bildirimler</figcaption>
   </figure>
 
-  <!-- 8 · TAMAMLANMA -->
+  <!-- 7 · TAMAMLANMA -->
   <figure class="phone-card">
     <div class="phone"><div class="screen s-finish">
       <img class="photo" src="assets/mosque_sunset_portrait.jpg" alt="">
@@ -343,7 +294,7 @@
         </div>
       </div>
     </div></div>
-    <figcaption>8 · Tamamlanma</figcaption>
+    <figcaption>7 · Tamamlanma</figcaption>
   </figure>
 
 </section>

@@ -9,6 +9,7 @@ import android.content.pm.PackageManager
 import com.recepayizikirleri.app.notifications.NotificationScheduler
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -31,12 +32,9 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ChevronRight
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.Menu
-import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material.icons.outlined.Schedule
@@ -76,7 +74,6 @@ import com.recepayizikirleri.app.data.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
-import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import kotlin.math.cos
@@ -131,7 +128,6 @@ class MainActivity : ComponentActivity() {
                 var dua by remember { mutableStateOf(false) }
                 var showFinish by remember { mutableStateOf(false) }
                 var finishAcked by remember { mutableStateOf(settingsPrefs.getBoolean("finish_acked", false)) }
-                var historyFilter by remember { mutableIntStateOf(0) }
                 var splashVisible by remember { mutableStateOf(true) }
                 var welcomeDone by remember { mutableStateOf(getSharedPreferences("recep_settings", MODE_PRIVATE).getBoolean("welcome_done", false)) }
                 var dailyNotify by remember { mutableStateOf(settingsPrefs.getBoolean("notify_daily", true)) }
@@ -174,46 +170,22 @@ class MainActivity : ComponentActivity() {
                     else all.firstOrNull { it.programDay == 30 && it.zikirIndex == 30 }?.count ?: 0
                 val finished = Program.isFinished(monthLength, bedi, varis)
                 val finishVisible = (showFinish || finished) && !finishAcked
-                Scaffold(containerColor = Cream, contentWindowInsets = WindowInsets(0, 0, 0, 0), bottomBar = {
-                    if (tab != 2 && welcomeDone && active == null && pendingStart == null && !finishVisible) NavigationBar(
-                        containerColor = Cream,
-                        contentColor = Emerald,
-                        tonalElevation = 0.dp,
-                        modifier = Modifier.border(width = 1.dp, color = Gold.copy(alpha = .45f))
-                    ) {
-                        val navIcons = listOf(Icons.Outlined.Home, Icons.Outlined.History, Icons.Outlined.MenuBook, Icons.Outlined.Settings)
-                        listOf("Ana Sayfa", "Tarihçe", "Zikir Listesi", "Ayarlar").forEachIndexed { i, label ->
-                            NavigationBarItem(
-                                selected = tab == i,
-                                onClick = { tab = i },
-                                icon = { Icon(imageVector = navIcons[i], contentDescription = label) },
-                                label = { Text(label, fontSize = 9.sp, fontWeight = if (tab == i) FontWeight.Bold else FontWeight.Normal) },
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = Color(0xFF176447),
-                                    selectedTextColor = Color(0xFF176447),
-                                    indicatorColor = Color.Transparent,
-                                    unselectedIconColor = Ink.copy(alpha = .55f),
-                                    unselectedTextColor = Ink.copy(alpha = .55f)
-                                )
-                            )
-                        }
-                    }
-                }) { padding ->
+                // Sistem geri tuşu: menülerde (liste/ayarlar) ana sayfaya döner, ana sayfadan çıkar
+                BackHandler(enabled = welcomeDone && tab != 0) { tab = 0 }
+                Scaffold(containerColor = Cream, contentWindowInsets = WindowInsets(0, 0, 0, 0)) { padding ->
                     Column(Modifier.fillMaxSize().padding(padding).background(Cream)) {
                         TopBar(
                             tab = tab,
-                            onMenu = { tab = 2 },
+                            onMenu = { tab = 1 },
                             onBack = { tab = 0 },
-                            onSettings = { tab = 3 },
-                            onShare = shareApp,
-                            onCalendar = { historyFilter = 1 }
+                            onSettings = { tab = 2 },
+                            onShare = shareApp
                         )
                         when (tab) {
                             0 -> HomeScreen(selectedDay, monthLength, tasks, all, hijriLabel, onDay = { selectedDay = it }, onStart = { task ->
                                 pendingStart = task
-                            })
-                            1 -> HistoryScreen(monthLength, all, historyFilter, onFilter = { historyFilter = it })
-                            2 -> ZikirListScreen(selectedDay, monthLength, all, onSelect = { selectedDay = it; tab = 0 })
+                            }, onOpenList = { tab = 1 })
+                            1 -> ZikirListScreen(selectedDay, monthLength, all, onSelect = { selectedDay = it; tab = 0 })
                             else -> SettingsScreen(monthLength, { monthLength = it; selectedDay = selectedDay.coerceIn(1, it); getSharedPreferences("recep_settings", MODE_PRIVATE).edit().putInt("month_length", it).apply(); NotificationScheduler.scheduleAll(this@MainActivity) }, prayer, { prayer = it; saveCompletion(it, dua) }, dua, { dua = it; saveCompletion(prayer, it) },
                                 onExport = { exportBackup.launch("recep-ayi-zikirleri-yedek.json") },
                                 onImport = { importBackup.launch(arrayOf("application/json", "text/*", "*/*")) },
@@ -494,8 +466,7 @@ class MainActivity : ComponentActivity() {
     onMenu: () -> Unit,
     onBack: () -> Unit,
     onSettings: () -> Unit,
-    onShare: () -> Unit,
-    onCalendar: () -> Unit
+    onShare: () -> Unit
 ) {
     Row(
         Modifier.fillMaxWidth().statusBarsPadding().height(64.dp)
@@ -520,7 +491,7 @@ class MainActivity : ComponentActivity() {
                     fontFamily = Serif, lineHeight = 18.sp)
             } else {
                 Text(
-                    when (tab) { 1 -> "Tarihçe"; 2 -> "Recep Ayı Zikirleri"; else -> "Ayarlar" },
+                    when (tab) { 1 -> "Recep Ayı Zikirleri"; else -> "Ayarlar" },
                     color = Cream, fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
                     fontFamily = Serif, textAlign = TextAlign.Center
                 )
@@ -530,10 +501,7 @@ class MainActivity : ComponentActivity() {
             0 -> IconButton(onClick = onSettings) {
                 Icon(Icons.Outlined.Settings, contentDescription = "Ayarlar", tint = Cream, modifier = Modifier.size(24.dp))
             }
-            1 -> IconButton(onClick = onCalendar) {
-                Icon(Icons.Outlined.CalendarMonth, contentDescription = "Bu ay", tint = Cream, modifier = Modifier.size(22.dp))
-            }
-            2 -> IconButton(onClick = onShare) {
+            1 -> IconButton(onClick = onShare) {
                 Icon(Icons.Outlined.Share, contentDescription = "Paylaş", tint = Cream, modifier = Modifier.size(22.dp))
             }
             else -> Spacer(Modifier.size(48.dp))
@@ -766,7 +734,7 @@ class MainActivity : ComponentActivity() {
 
 // ───────────────────────── ANA SAYFA ─────────────────────────
 @Composable private fun HomeScreen(day: Int, monthLength: Int, tasks: List<Program.Task>, all: List<ZikirProgress>, dateLabel: String,
-                      onDay: (Int) -> Unit, onStart: (Program.Task) -> Unit) {
+                      onDay: (Int) -> Unit, onStart: (Program.Task) -> Unit, onOpenList: () -> Unit) {
     val total = all.sumOf { it.count }
     val missedTasks = (1 until day).sumOf { previousDay ->
         Program.tasksForDay(previousDay, monthLength).count { task ->
@@ -881,7 +849,7 @@ class MainActivity : ComponentActivity() {
             }
             Spacer(Modifier.height(8.dp))
             Card(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp).clickable { onOpenList() },
                 colors = CardDefaults.cardColors(containerColor = CardCream),
                 shape = RoundedCornerShape(16.dp),
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
@@ -894,6 +862,7 @@ class MainActivity : ComponentActivity() {
                         Text("ÖNCEKİ GÜNLERDEN EKSİK ZİKİR", color = Ink.copy(alpha = .65f), fontSize = 9.sp, fontWeight = FontWeight.Bold)
                         Text("$missedTasks zikir kaydı tamamlanmayı bekliyor", color = Emerald, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                     }
+                    Icon(Icons.Outlined.ChevronRight, contentDescription = "Zikir listesine git", tint = Ink.copy(alpha = .5f), modifier = Modifier.size(20.dp))
                 }
             }
         }
@@ -917,112 +886,9 @@ class MainActivity : ComponentActivity() {
 
 // ───────────────────────── ZİKİR LİSTESİ ─────────────────────────
 @Composable private fun ZikirListScreen(currentDay: Int, monthLength: Int, all: List<ZikirProgress>, onSelect: (Int) -> Unit) {
-    LazyColumn(
-        Modifier.fillMaxSize().background(Cream).padding(horizontal = 12.dp),
-        contentPadding = PaddingValues(top = 16.dp, bottom = 0.dp)
-    ) {
-        item {
-            Text("$monthLength Günlük Zikir Listesi", color = Deep, fontSize = 17.sp,
-                fontWeight = FontWeight.Bold, fontFamily = Serif, modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp),
-                textAlign = TextAlign.Center)
-        }
-        items((1..monthLength).toList()) { day ->
-            val tasks = Program.tasksForDay(day, monthLength)
-            val progressValues = tasks.map { task ->
-                all.firstOrNull { it.programDay == task.programDay && it.zikirIndex == task.zikirIndex }?.count ?: 0
-            }
-            val dayDone = progressValues.all { it >= 1000 }
-            val started = progressValues.any { it > 0 }
-            val isToday = day == currentDay
-            Card(
-                Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = when {
-                        isToday && !dayDone -> Color(0xFFEAF3E3)
-                        else -> CardCream
-                    }
-                ),
-                shape = RoundedCornerShape(14.dp),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp,
-                    if (dayDone) Gold.copy(alpha = .75f) else Color(0xFFEAE0CC))
-            ) {
-                Row(
-                    Modifier.fillMaxWidth().clickable { onSelect(day) }.padding(horizontal = 10.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        Modifier.size(36.dp).clip(CircleShape)
-                            .background(if (dayDone) Color(0xFFE8D6A9) else Color(0xFFF3E9D6))
-                            .border(1.dp, Gold.copy(alpha = .7f), CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(day.toString(), color = Deep, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                    }
-                    Spacer(Modifier.width(11.dp))
-                    Column(Modifier.weight(1f)) {
-                        tasks.forEachIndexed { index, task ->
-                            if (index > 0) Spacer(Modifier.height(5.dp))
-                            Text("1000 Defa", color = Ink.copy(alpha = .6f), fontSize = 10.sp)
-                            Text(task.name, color = Deep, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                        }
-                    }
-                    Spacer(Modifier.width(6.dp))
-                    StatusChip(
-                        done = dayDone,
-                        today = isToday,
-                        started = started
-                    )
-                }
-            }
-        }
-        item {
-            Spacer(Modifier.height(12.dp))
-            Box(Modifier.fillMaxWidth().height(150.dp)) {
-                Image(
-                    painter = painterResource(id = R.drawable.mosque_panorama),
-                    contentDescription = "Cami silüeti",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
-                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Cream, Color(0x33062923)))))
-            }
-        }
-    }
-}
-
-@Composable private fun StatusChip(done: Boolean, today: Boolean, started: Boolean) {
-    val (bg, fg, label) = when {
-        done -> Triple(ChipDoneBg, ChipDoneText, "✓ Tamamlandı")
-        today -> Triple(ChipTodayBg, Color.White, "▶ Bugün")
-        started -> Triple(ChipPendingBg, Ink.copy(alpha = .8f), "Devam ediyor")
-        else -> Triple(ChipPendingBg, ChipPendingText, "Bekliyor")
-    }
-    Box(
-        Modifier.clip(RoundedCornerShape(50.dp)).background(bg)
-            .padding(horizontal = 10.dp, vertical = 6.dp)
-    ) {
-        Text(label, color = fg, fontSize = 9.5.sp, fontWeight = FontWeight.SemiBold)
-    }
-}
-
-// ───────────────────────── TARİHÇE ─────────────────────────
-@Composable private fun HistoryScreen(monthLength: Int, all: List<ZikirProgress>, filter: Int, onFilter: (Int) -> Unit) {
-    val now = Calendar.getInstance()
-    val currentMonth = now.get(Calendar.MONTH)
-    val currentYear = now.get(Calendar.YEAR)
+    // Tarihçe ile birleştirilmiş tek liste: program satırları + özet istatistik +
+    // tamamlanma tarihleri + çekilen/kalan bilgisi + alıntı kartı.
     val dateFormat = remember { SimpleDateFormat("dd.MM.yyyy", Locale("tr", "TR")) }
-
-    fun matchesPeriod(progress: ZikirProgress): Boolean {
-        val timestamp = progress.completedAt ?: return false
-        val date = Calendar.getInstance().apply { timeInMillis = timestamp }
-        return when (filter) {
-            1 -> date.get(Calendar.YEAR) == currentYear && date.get(Calendar.MONTH) == currentMonth
-            2 -> date.get(Calendar.YEAR) == currentYear
-            else -> true
-        }
-    }
-
     val total = all.sumOf { it.count }
     val completedDays = (1..monthLength).count { day ->
         Program.tasksForDay(day, monthLength).all { task ->
@@ -1034,34 +900,14 @@ class MainActivity : ComponentActivity() {
             (all.firstOrNull { it.programDay == task.programDay && it.zikirIndex == task.zikirIndex }?.count ?: 0) < 1000
         }
     }
-    val visibleDays = (1..monthLength).filter { day ->
-        if (filter == 0) true
-        else Program.tasksForDay(day, monthLength).any { task ->
-            all.firstOrNull { it.programDay == task.programDay && it.zikirIndex == task.zikirIndex }?.let { matchesPeriod(it) } == true
-        }
-    }
-
     LazyColumn(
-        Modifier.fillMaxSize().background(Cream).padding(horizontal = 14.dp),
-        contentPadding = PaddingValues(top = 14.dp, bottom = 20.dp)
+        Modifier.fillMaxSize().background(Cream).padding(horizontal = 12.dp),
+        contentPadding = PaddingValues(top = 16.dp, bottom = 20.dp)
     ) {
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("Tüm Geçmiş", "Bu Ay", "Bu Yıl").forEachIndexed { index, label ->
-                    val selected = filter == index
-                    Box(
-                        Modifier.clip(RoundedCornerShape(50.dp))
-                            .background(if (selected) Emerald else CardCream)
-                            .border(1.dp, if (selected) Emerald else Gold.copy(alpha = .65f), RoundedCornerShape(50.dp))
-                            .clickable { onFilter(index) }
-                            .padding(horizontal = 15.dp, vertical = 8.dp)
-                    ) {
-                        Text(label, fontSize = 11.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                            color = if (selected) Cream else Ink)
-                    }
-                }
-            }
-            Spacer(Modifier.height(12.dp))
+            Text("$monthLength Günlük Zikir Listesi", color = Deep, fontSize = 17.sp,
+                fontWeight = FontWeight.Bold, fontFamily = Serif, modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+                textAlign = TextAlign.Center)
             Card(
                 Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = CardCream),
@@ -1086,67 +932,67 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(10.dp))
         }
-        if (visibleDays.isEmpty()) {
-            item {
-                Card(Modifier.fillMaxWidth().padding(vertical = 10.dp), colors = CardDefaults.cardColors(containerColor = CardCream)) {
-                    Text(if (filter == 1) "Bu ay için tamamlanma kaydı bulunmuyor." else "Bu yıl için tamamlanma kaydı bulunmuyor.",
-                        modifier = Modifier.fillMaxWidth().padding(20.dp), color = Ink.copy(alpha = .7f), textAlign = TextAlign.Center)
-                }
-            }
-        }
-        items(visibleDays) { day ->
+        items((1..monthLength).toList()) { day ->
             val tasks = Program.tasksForDay(day, monthLength)
             val progressRows = tasks.map { task ->
                 task to all.firstOrNull { it.programDay == task.programDay && it.zikirIndex == task.zikirIndex }
             }
-            val done = progressRows.all { (it.second?.count ?: 0) >= 1000 }
+            val dayDone = progressRows.all { (it.second?.count ?: 0) >= 1000 }
             val started = progressRows.any { (it.second?.count ?: 0) > 0 }
+            val isToday = day == currentDay
+            val lastCompleted = progressRows.mapNotNull { it.second?.completedAt }.maxOrNull()
             Card(
-                Modifier.fillMaxWidth().padding(vertical = 5.dp),
-                colors = CardDefaults.cardColors(containerColor = CardCream),
-                shape = RoundedCornerShape(16.dp),
+                Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = if (isToday && !dayDone) Color(0xFFEAF3E3) else CardCream
+                ),
+                shape = RoundedCornerShape(14.dp),
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, if (done) Gold.copy(alpha = .7f) else Color(0xFFEAE0CC))
+                border = androidx.compose.foundation.BorderStroke(1.dp,
+                    if (dayDone) Gold.copy(alpha = .75f) else Color(0xFFEAE0CC))
             ) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.Top) {
+                Row(
+                    Modifier.fillMaxWidth().clickable { onSelect(day) }.padding(horizontal = 10.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Box(
-                        Modifier.size(38.dp).clip(CircleShape)
-                            .background(if (done) Color(0xFF2E7D4F) else if (started) Color(0xFFE8D6A9) else Color(0xFFF3E9D6))
-                            .border(1.dp, if (done) Color(0xFF2E7D4F) else Gold.copy(alpha = .6f), CircleShape),
+                        Modifier.size(36.dp).clip(CircleShape)
+                            .background(if (dayDone) Color(0xFF2E7D4F) else Color(0xFFF3E9D6))
+                            .border(1.dp, if (dayDone) Color(0xFF2E7D4F) else Gold.copy(alpha = .7f), CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
-                        if (done) Text("✓", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                        if (dayDone) Text("\u2713", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                         else Text(day.toString(), color = Deep, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                     }
                     Spacer(Modifier.width(11.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("$day. Gün", color = Deep, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                        Spacer(Modifier.height(3.dp))
-                        progressRows.forEach { (task, progress) ->
+                        progressRows.forEachIndexed { index, (task, progress) ->
+                            if (index > 0) Spacer(Modifier.height(5.dp))
+                            Text("1000 Defa", color = Ink.copy(alpha = .6f), fontSize = 10.sp)
+                            Text(task.name, color = Deep, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                             val n = progress?.count ?: 0
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(task.name, color = Color(0xFF2E7D4F), fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
-                                Spacer(Modifier.width(6.dp))
-                                Text("1000 Defa", color = Ink.copy(alpha = .6f), fontSize = 10.sp)
+                            if (!dayDone && n > 0) {
+                                Text("Çekilen $n \u2022 Kalan ${1000 - n}", color = Ink.copy(alpha = .6f), fontSize = 10.sp)
                             }
-                            if (n < 1000) {
-                                Text("Çekilen $n • Kalan ${1000 - n}", color = Ink.copy(alpha = .6f), fontSize = 10.sp)
-                            }
-                            Spacer(Modifier.height(4.dp))
                         }
-                        if (!done && !started) {
+                        if (!dayDone && !started) {
                             Text("Başlanmadı", color = Ink.copy(alpha = .55f), fontSize = 10.sp)
                         }
                     }
                     Spacer(Modifier.width(6.dp))
-                    val lastCompleted = progressRows.mapNotNull { it.second?.completedAt }.maxOrNull()
-                    Text(
-                        lastCompleted?.let { dateFormat.format(Date(it)) } ?: "—",
-                        color = Ink.copy(alpha = .65f), fontSize = 10.sp,
-                        modifier = Modifier.padding(top = 2.dp)
-                    )
+                    Column(horizontalAlignment = Alignment.End) {
+                        StatusChip(
+                            done = dayDone,
+                            today = isToday,
+                            started = started
+                        )
+                        if (dayDone && lastCompleted != null) {
+                            Spacer(Modifier.height(4.dp))
+                            Text(dateFormat.format(Date(lastCompleted)), color = Ink.copy(alpha = .65f), fontSize = 9.5.sp)
+                        }
+                    }
                 }
             }
         }
@@ -1176,6 +1022,21 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+}
+
+@Composable private fun StatusChip(done: Boolean, today: Boolean, started: Boolean) {
+    val (bg, fg, label) = when {
+        done -> Triple(ChipDoneBg, ChipDoneText, "✓ Tamamlandı")
+        today -> Triple(ChipTodayBg, Color.White, "▶ Bugün")
+        started -> Triple(ChipPendingBg, Ink.copy(alpha = .8f), "Devam ediyor")
+        else -> Triple(ChipPendingBg, ChipPendingText, "Bekliyor")
+    }
+    Box(
+        Modifier.clip(RoundedCornerShape(50.dp)).background(bg)
+            .padding(horizontal = 10.dp, vertical = 6.dp)
+    ) {
+        Text(label, color = fg, fontSize = 9.5.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
