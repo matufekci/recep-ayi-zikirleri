@@ -286,3 +286,11 @@ Orijinal 8 ekran görseli Arena oturumuna kullanıcı tarafından tekrar yüklen
 ## Test/CI durumu
 - Yerel ortamda JDK/Android SDK/emülatör yok (indirme erişimi kısıtlı) — yerel derleme, birim test veya ekran görüntüsü alınamaz; gerçek cihaz/emülatör görüntüsü alınmamıştır.
 - `.github/workflows/android.yml` push dallarına `arena/**` eklendi; CI (testDebugUnitTest + assembleDebug + artifact) bu dal için çalıştırılacak ve sonuç bu dosyaya işlenecek.
+
+## CI doğrulaması (15 Aralık 2026)
+- `animateFloatAsState` import paketi `androidx.compose.animation.core` olarak düzeltilip yeniden gönderildi.
+- Run #49450372188 (commit 8111461): `Run unit tests` SUCCESS, `Build debug APK` SUCCESS, `Run actions/upload-artifact` SUCCESS.
+- Artifact: `recep-ayi-zikirleri-debug-apk`, artifact ID `16836219704`, boyut ~17.8 MB, süresi dolmadı.
+- Birim testleri (ProgramTest, ReminderRulesTest) yeşil; derleme hatası kalmadı.
+- Compile hataları artık workflow ::error annotation'larıyla API'ye düşüyor (log indirme ortamda engelli olduğundan).
+- Emülatör/cihaz olmadığından 8 ekranın screenshot'ı hâlâ alınmadı; görsel eşleşme kullanıcı tarafından APK üzerinde kontrol edilmelidir.
