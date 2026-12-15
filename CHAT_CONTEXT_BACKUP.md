@@ -110,3 +110,10 @@ Her anlamlı değişiklikte şartnameyi kontrol et, yalnızca feature/recep-ayi-
 - Commit 9f4a1864e3d4b5a9366a6a130f47fd498eae34b6: karşılama, sayaç ve tamamlanma örtülerinde alt navigasyon gizlendi; zikir listesinde seçili gün "Bugün" olarak işaretleniyor.
 - CI run #71 / 49435590036 (commit f0e3fd5...) testDebugUnitTest aşamasındayken sonraki kod commitleri nedeniyle cancel edildi. Son kaynak commit 9f4a1864... için yeni CI sonucu bekleniyor.
 - Uyarı: görsel ekran düzenleri kodlandı ancak gerçek Android cihaz/emülatör ekran görüntüsü alınmadı; birebir görsel kabulü ancak APK üzerinde ekran kontrolüyle yapılabilir. Pexels fotoğrafı halen uzak URL'den yükleniyor ve ilk çevrimdışı açılış için yerel asset dönüşümü açık iş.
+
+
+## 2026-12-15 — Ana ekran eksik zikir göstergesi
+- `HomeScreen` içinde seçili günden önceki program günleri taranarak 1000'e ulaşmamış zikir kayıtları hesaplanır.
+- Ana ekrana krem zeminli, altın kenarlıklı “Önceki günlerden eksik zikir” bilgi kartı eklendi.
+- Kart, önceki günlerden tamamlanmayı bekleyen zikir kayıtlarının sayısını gösterir; sayaç değerlerini veya geçmiş kayıtları değiştirmez.
+- Değişiklik `feature/recep-ayi-zikirleri` dalında `aeeeda811c2cbd3ac7acc7cbf198be132ea4385b` commit'iyle kaydedildi. APK/CI doğrulaması bekleniyor.
