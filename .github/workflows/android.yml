@@ -28,9 +28,21 @@ jobs:
       - name: Install Android SDK packages
         run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
       - name: Run unit tests
-        run: gradle testDebugUnitTest --stacktrace --info
+        run: |
+          set -o pipefail
+          gradle testDebugUnitTest --stacktrace 2>&1 | tee gradle-test.log || {
+            grep -E "^e: |error: " gradle-test.log | head -7 | while IFS= read -r line; do echo "::error::${line}"; done
+            grep -E "What went wrong|Execution failed for task" -A 3 gradle-test.log | head -6 | while IFS= read -r line; do echo "::error::${line}"; done
+            exit 1
+          }
       - name: Build debug APK
-        run: gradle assembleDebug
+        run: |
+          set -o pipefail
+          gradle assembleDebug 2>&1 | tee gradle-build.log || {
+            grep -E "^e: |error: " gradle-build.log | head -7 | while IFS= read -r line; do echo "::error::${line}"; done
+            grep -E "What went wrong|Execution failed for task" -A 3 gradle-build.log | head -6 | while IFS= read -r line; do echo "::error::${line}"; done
+            exit 1
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: recep-ayi-zikirleri-debug-apk

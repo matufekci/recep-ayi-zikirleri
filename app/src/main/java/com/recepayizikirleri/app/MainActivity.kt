@@ -163,7 +163,7 @@ class MainActivity : ComponentActivity() {
                     else all.firstOrNull { it.programDay == 30 && it.zikirIndex == 30 }?.count ?: 0
                 val finished = Program.isFinished(monthLength, bedi, varis)
                 val finishVisible = (showFinish || finished) && !finishAcked
-                Scaffold(containerColor = Cream, contentWindowInsets = WindowInsets(0.dp), bottomBar = {
+                Scaffold(containerColor = Cream, contentWindowInsets = WindowInsets(0, 0, 0, 0), bottomBar = {
                     if (tab != 2 && welcomeDone && active == null && pendingStart == null && !finishVisible) NavigationBar(
                         containerColor = Cream,
                         contentColor = Emerald,
