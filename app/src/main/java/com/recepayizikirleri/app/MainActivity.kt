@@ -13,6 +13,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -49,16 +50,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.border
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -72,6 +72,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.lifecycleScope
 import com.recepayizikirleri.app.data.*
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -95,6 +96,10 @@ private val ChipTodayBg = Color(0xFF2E7D4F)
 private val ChipPendingBg = Color(0xFFEDE7DA)
 private val ChipPendingText = Color(0xFF8B8574)
 private val Serif = FontFamily.Serif
+// Metalik altın geçişi — hero başlıklarda fotogerçekçi altın efekti
+private val GoldMetal = Brush.linearGradient(
+    listOf(Color(0xFFF9EDC0), Color(0xFFE9C87C), Color(0xFFCBA44E), Color(0xFFF2DCA6), Color(0xFFD8B56D))
+)
 
 class MainActivity : ComponentActivity() {
     private val dao by lazy { ZikirDatabase.get(this).dao() }
@@ -126,6 +131,7 @@ class MainActivity : ComponentActivity() {
                 var showFinish by remember { mutableStateOf(false) }
                 var finishAcked by remember { mutableStateOf(settingsPrefs.getBoolean("finish_acked", false)) }
                 var historyFilter by remember { mutableIntStateOf(0) }
+                var splashVisible by remember { mutableStateOf(true) }
                 var welcomeDone by remember { mutableStateOf(getSharedPreferences("recep_settings", MODE_PRIVATE).getBoolean("welcome_done", false)) }
                 var dailyNotify by remember { mutableStateOf(settingsPrefs.getBoolean("notify_daily", true)) }
                 var incompleteNotify by remember { mutableStateOf(settingsPrefs.getBoolean("notify_incomplete", true)) }
@@ -155,6 +161,10 @@ class MainActivity : ComponentActivity() {
                     val c = dao.getCompletion() ?: CompletionRecord()
                     prayer = c.prayerDone
                     dua = c.duaDone
+                }
+                LaunchedEffect(Unit) {
+                    delay(1400)
+                    splashVisible = false
                 }
                 val tasks = Program.tasksForDay(selectedDay.coerceIn(1, monthLength), monthLength)
                 val hijriLabel = remember(hijriOffset) { HijriDateProvider.today(hijriOffset).display }
@@ -254,6 +264,7 @@ class MainActivity : ComponentActivity() {
                                     modifier = Modifier.fillMaxSize()
                                 )
                                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x33000000), Color(0xD9062923), Deep))))
+                                Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color.Transparent, Color(0x66062923)))))
                             Column(
                                 Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 18.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -274,7 +285,8 @@ class MainActivity : ComponentActivity() {
                                     CircularProgressIndicator(progress = { currentProgress }, modifier = Modifier.fillMaxSize(), color = Gold, trackColor = Cream.copy(alpha = .13f), strokeWidth = 13.dp)
                                     Box(Modifier.size(230.dp).clip(CircleShape).background(Color(0xFF0D3B32)).border(1.dp, Gold.copy(alpha = .55f), CircleShape), contentAlignment = Alignment.Center) {
                                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                            Image(painter = painterResource(id = R.drawable.tesbih), contentDescription = null, modifier = Modifier.size(46.dp))
+                                            Image(painter = painterResource(id = R.drawable.tesbih), contentDescription = null,
+                                                modifier = Modifier.size(width = 96.dp, height = 48.dp))
                                             Spacer(Modifier.height(4.dp))
                                             Text(count.toString(), color = Cream, fontSize = 54.sp, fontWeight = FontWeight.Light)
                                             Text("/ 1000", color = Gold, fontSize = 17.sp, fontWeight = FontWeight.Medium)
@@ -386,7 +398,13 @@ class MainActivity : ComponentActivity() {
                                 modifier = Modifier.fillMaxSize()
                             )
                             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x55062923), Color(0x99062923), Color(0xE6062923)))))
-                            GoldArchFrame(Modifier.fillMaxSize())
+                            Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color.Transparent, Color(0x66062923)))))
+                            Image(
+                                painter = painterResource(id = R.drawable.gold_frame),
+                                contentDescription = null,
+                                contentScale = ContentScale.FillBounds,
+                                modifier = Modifier.fillMaxSize()
+                            )
                             Column(
                                 Modifier.fillMaxSize().padding(horizontal = 26.dp, vertical = 30.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -396,8 +414,8 @@ class MainActivity : ComponentActivity() {
                                     Spacer(Modifier.height(6.dp))
                                     ScallopMedallion(104.dp)
                                     Spacer(Modifier.height(18.dp))
-                                    Text("$monthLength Gün Tamamlandı!", color = Color(0xFFE9C87C), fontSize = 26.sp, fontWeight = FontWeight.Bold,
-                                        fontFamily = Serif, textAlign = TextAlign.Center)
+                                    Text("$monthLength Gün Tamamlandı!", style = TextStyle(brush = GoldMetal, fontSize = 26.sp,
+                                        fontWeight = FontWeight.Bold, fontFamily = Serif, textAlign = TextAlign.Center))
                                     Spacer(Modifier.height(12.dp))
                                     Text("Recep ayı zikirlerini başarıyla tamamladınız.\nAllah kabul eylesin.",
                                         color = Cream, fontSize = 15.sp, textAlign = TextAlign.Center, lineHeight = 23.sp)
@@ -406,6 +424,7 @@ class MainActivity : ComponentActivity() {
                                     Modifier.fillMaxWidth(),
                                     colors = CardDefaults.cardColors(containerColor = Color(0xFFF3E7CD)),
                                     shape = RoundedCornerShape(22.dp),
+                                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
                                     border = androidx.compose.foundation.BorderStroke(1.5.dp, Gold)
                                 ) {
                                     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -446,6 +465,10 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                     }
+                }
+                // Açılış yüklemesi en üstte (referans ekran 1: "Yükleniyor...")
+                AnimatedVisibility(visible = splashVisible, exit = fadeOut()) {
+                    SplashOverlay()
                 }
             }
         }
@@ -523,6 +546,7 @@ class MainActivity : ComponentActivity() {
     Box(Modifier.fillMaxWidth()) {
         Column(
             Modifier.fillMaxWidth()
+                .shadow(10.dp, shape)
                 .clip(shape)
                 .background(Brush.verticalGradient(listOf(Color(0xF20C3A31), Color(0xF0062923))))
                 .border(2.dp, Gold.copy(alpha = .9f), shape)
@@ -543,42 +567,6 @@ class MainActivity : ComponentActivity() {
         Box(Modifier.width(width / 2).height(1.dp).background(Gold))
         Box(Modifier.padding(horizontal = 5.dp).size(6.dp).background(Gold, RoundedCornerShape(1.dp)).rotate(45f))
         Box(Modifier.width(width / 2).height(1.dp).background(Gold))
-    }
-}
-
-/** Tam ekran altın kemer çerçeve: ince çift bordür, köşe süsleri ve mihrab kemeri. */
-@Composable private fun GoldArchFrame(modifier: Modifier = Modifier) {
-    Canvas(modifier) {
-        val w = size.width
-        val h = size.height
-        val i1 = 9.dp.toPx()
-        drawRoundRect(Gold.copy(alpha = .9f), Offset(i1, i1), Size(w - i1 * 2, h - i1 * 2),
-            CornerRadius(16.dp.toPx()), style = Stroke(1.6.dp.toPx()))
-        val i2 = 14.dp.toPx()
-        drawRoundRect(Gold.copy(alpha = .4f), Offset(i2, i2), Size(w - i2 * 2, h - i2 * 2),
-            CornerRadius(11.dp.toPx()), style = Stroke(0.8.dp.toPx()))
-        // Köşe süsleri (içe bakan çeyrek daireler)
-        val r = 13.dp.toPx()
-        drawArc(Gold.copy(alpha = .75f), 0f, 90f, false, Offset(i2 - r, i2 - r), Size(r * 2, r * 2), style = Stroke(1.dp.toPx()))
-        drawArc(Gold.copy(alpha = .75f), 90f, 90f, false, Offset(w - i2 - r, i2 - r), Size(r * 2, r * 2), style = Stroke(1.dp.toPx()))
-        drawArc(Gold.copy(alpha = .75f), 180f, 90f, false, Offset(w - i2 - r, h - i2 - r), Size(r * 2, r * 2), style = Stroke(1.dp.toPx()))
-        drawArc(Gold.copy(alpha = .75f), 270f, 90f, false, Offset(i2 - r, h - i2 - r), Size(r * 2, r * 2), style = Stroke(1.dp.toPx()))
-        // Mihrab kemeri
-        val legX = i2 + 10.dp.toPx()
-        val legBottom = h * 0.64f
-        val legTop = h * 0.33f
-        val apexY = h * 0.115f
-        val path = Path().apply {
-            moveTo(legX, legBottom)
-            lineTo(legX, legTop)
-            cubicTo(legX, apexY, w * 0.5f - w * 0.17f, apexY, w * 0.5f, apexY + 9.dp.toPx())
-            cubicTo(w * 0.5f + w * 0.17f, apexY, w - legX, apexY, w - legX, legTop)
-            lineTo(w - legX, legBottom)
-        }
-        drawPath(path, Gold.copy(alpha = .95f), style = Stroke(1.6.dp.toPx(), cap = StrokeCap.Round))
-        // Kemer tepe süsü
-        val apex = Offset(w * 0.5f, apexY + 9.dp.toPx())
-        drawCircle(Gold, 3.5.dp.toPx(), apex)
     }
 }
 
@@ -605,7 +593,8 @@ class MainActivity : ComponentActivity() {
             contentAlignment = Alignment.Center
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Image(painter = painterResource(id = R.drawable.tesbih), contentDescription = null, modifier = Modifier.size(44.dp))
+                Image(painter = painterResource(id = R.drawable.tesbih), contentDescription = null,
+                    modifier = Modifier.size(width = 82.dp, height = 41.dp))
                 Spacer(Modifier.height(2.dp))
                 Text("$count / 1000", color = Deep, fontSize = 19.sp, fontWeight = FontWeight.Bold)
             }
@@ -635,6 +624,53 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+/** Açılışta kısa süre görünen, referanstaki "Yükleniyor..." karşılama yüklemesi. */
+@Composable private fun SplashOverlay() {
+    Box(Modifier.fillMaxSize().background(Deep)) {
+        Image(
+            painter = painterResource(id = R.drawable.mosque_night_portrait),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+        Box(Modifier.fillMaxSize().background(
+            Brush.verticalGradient(listOf(Color(0xB3062923), Color(0x44062923), Color(0xF2062923)))
+        ))
+        Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color.Transparent, Color(0x59062923)))))
+        Image(
+            painter = painterResource(id = R.drawable.gold_frame),
+            contentDescription = null,
+            contentScale = ContentScale.FillBounds,
+            modifier = Modifier.fillMaxSize()
+        )
+        Column(
+            Modifier.fillMaxSize().padding(horizontal = 30.dp, vertical = 40.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(top = 56.dp)) {
+                Text("Recep Ayı", style = TextStyle(brush = GoldMetal, fontSize = 36.sp, fontWeight = FontWeight.Bold,
+                    fontFamily = Serif, textAlign = TextAlign.Center, lineHeight = 42.sp))
+                Text("Zikirleri", style = TextStyle(brush = GoldMetal, fontSize = 36.sp, fontWeight = FontWeight.Bold,
+                    fontFamily = Serif, textAlign = TextAlign.Center, lineHeight = 42.sp))
+                Spacer(Modifier.height(16.dp))
+                OrnamentDivider(150.dp)
+                Spacer(Modifier.height(16.dp))
+                Text("Rabbinize yaklaşmak için\nbir adım daha...", color = Cream, fontSize = 15.sp,
+                    textAlign = TextAlign.Center, lineHeight = 23.sp)
+            }
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(bottom = 24.dp)) {
+                CircularProgressIndicator(
+                    color = Cream, strokeWidth = 3.dp, trackColor = Cream.copy(alpha = .25f),
+                    modifier = Modifier.size(34.dp)
+                )
+                Spacer(Modifier.height(12.dp))
+                Text("Yükleniyor...", color = Cream.copy(alpha = .88f), fontSize = 13.sp, letterSpacing = 1.sp)
+            }
+        }
+    }
+}
+
 // ───────────────────────── AÇILIŞ / KARŞILAMA ─────────────────────────
 @Composable private fun WelcomeScreen(onContinue: () -> Unit) {
     Box(Modifier.fillMaxSize().background(Deep)) {
@@ -647,17 +683,23 @@ class MainActivity : ComponentActivity() {
         Box(Modifier.fillMaxSize().background(
             Brush.verticalGradient(listOf(Color(0xB3062923), Color(0x44062923), Color(0xF2062923)))
         ))
-        GoldArchFrame(Modifier.fillMaxSize())
+        Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color.Transparent, Color(0x59062923)))))
+        Image(
+            painter = painterResource(id = R.drawable.gold_frame),
+            contentDescription = null,
+            contentScale = ContentScale.FillBounds,
+            modifier = Modifier.fillMaxSize()
+        )
         Column(
             Modifier.fillMaxSize().padding(horizontal = 30.dp, vertical = 36.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(top = 46.dp)) {
-                Text("Recep Ayı", color = Color(0xFFE9C87C), fontSize = 36.sp, fontWeight = FontWeight.Bold,
-                    fontFamily = Serif, textAlign = TextAlign.Center, lineHeight = 42.sp)
-                Text("Zikirleri", color = Color(0xFFE9C87C), fontSize = 36.sp, fontWeight = FontWeight.Bold,
-                    fontFamily = Serif, textAlign = TextAlign.Center, lineHeight = 42.sp)
+                Text("Recep Ayı", style = TextStyle(brush = GoldMetal, fontSize = 36.sp, fontWeight = FontWeight.Bold,
+                    fontFamily = Serif, textAlign = TextAlign.Center, lineHeight = 42.sp))
+                Text("Zikirleri", style = TextStyle(brush = GoldMetal, fontSize = 36.sp, fontWeight = FontWeight.Bold,
+                    fontFamily = Serif, textAlign = TextAlign.Center, lineHeight = 42.sp))
                 Spacer(Modifier.height(16.dp))
                 OrnamentDivider(150.dp)
                 Spacer(Modifier.height(16.dp))
@@ -689,13 +731,15 @@ class MainActivity : ComponentActivity() {
             Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = Color(0xFFF7EFD9)),
             shape = RoundedCornerShape(28.dp),
+            elevation = CardDefaults.cardElevation(defaultElevation = 10.dp),
             border = androidx.compose.foundation.BorderStroke(1.5.dp, Gold)
         ) {
             Column(
                 Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Image(painter = painterResource(id = R.drawable.tesbih), contentDescription = null, modifier = Modifier.size(96.dp))
+                Image(painter = painterResource(id = R.drawable.tesbih), contentDescription = null,
+                    modifier = Modifier.size(width = 154.dp, height = 78.dp))
                 Spacer(Modifier.height(14.dp))
                 Text("Zikri Başlattınız", color = Deep, fontSize = 21.sp, fontWeight = FontWeight.Bold, fontFamily = Serif)
                 Spacer(Modifier.height(10.dp))
@@ -806,6 +850,7 @@ class MainActivity : ComponentActivity() {
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
                 colors = CardDefaults.cardColors(containerColor = CardCream),
                 shape = RoundedCornerShape(18.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
                 border = androidx.compose.foundation.BorderStroke(1.5.dp, Gold.copy(alpha = .8f))
             ) {
                 Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -833,6 +878,7 @@ class MainActivity : ComponentActivity() {
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                 colors = CardDefaults.cardColors(containerColor = CardCream),
                 shape = RoundedCornerShape(16.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, Gold.copy(alpha = .55f))
             ) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -853,6 +899,7 @@ class MainActivity : ComponentActivity() {
         modifier,
         colors = CardDefaults.cardColors(containerColor = CardCream),
         shape = RoundedCornerShape(16.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         border = androidx.compose.foundation.BorderStroke(1.dp, Gold.copy(alpha = .55f))
     ) {
         Column(Modifier.padding(13.dp)) {
@@ -890,6 +937,7 @@ class MainActivity : ComponentActivity() {
                     }
                 ),
                 shape = RoundedCornerShape(14.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp,
                     if (dayDone) Gold.copy(alpha = .75f) else Color(0xFFEAE0CC))
             ) {
@@ -1012,6 +1060,7 @@ class MainActivity : ComponentActivity() {
                 Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = CardCream),
                 shape = RoundedCornerShape(14.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, Gold.copy(alpha = .6f))
             ) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -1052,6 +1101,7 @@ class MainActivity : ComponentActivity() {
                 Modifier.fillMaxWidth().padding(vertical = 5.dp),
                 colors = CardDefaults.cardColors(containerColor = CardCream),
                 shape = RoundedCornerShape(16.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, if (done) Gold.copy(alpha = .7f) else Color(0xFFEAE0CC))
             ) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.Top) {
@@ -1098,6 +1148,7 @@ class MainActivity : ComponentActivity() {
             Spacer(Modifier.height(14.dp))
             Box(
                 Modifier.fillMaxWidth().height(140.dp)
+                    .shadow(8.dp, RoundedCornerShape(18.dp))
                     .clip(RoundedCornerShape(18.dp))
                     .border(1.5.dp, Gold.copy(alpha = .85f), RoundedCornerShape(18.dp))
             ) {
@@ -1144,7 +1195,8 @@ class MainActivity : ComponentActivity() {
 
     Column(Modifier.fillMaxSize().background(Cream).verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 14.dp)) {
         // ── Bildirim Ayarları (referans kartı) ──
-        Card(Modifier.fillMaxWidth(), colors = cardColors, shape = RoundedCornerShape(18.dp), border = goldBorder) {
+        Card(Modifier.fillMaxWidth(), colors = cardColors, shape = RoundedCornerShape(18.dp),
+            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp), border = goldBorder) {
             Column {
                 Row(
                     Modifier.fillMaxWidth().clickable { notifyExpanded = !notifyExpanded }
@@ -1172,7 +1224,8 @@ class MainActivity : ComponentActivity() {
         }
         Spacer(Modifier.height(12.dp))
         // ── Hatırlatma Saatleri ──
-        Card(Modifier.fillMaxWidth(), colors = cardColors, shape = RoundedCornerShape(18.dp), border = goldBorder) {
+        Card(Modifier.fillMaxWidth(), colors = cardColors, shape = RoundedCornerShape(18.dp),
+            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp), border = goldBorder) {
             Column(Modifier.fillMaxWidth().padding(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Outlined.Schedule, contentDescription = null, tint = Emerald, modifier = Modifier.size(20.dp))
@@ -1198,7 +1251,8 @@ class MainActivity : ComponentActivity() {
         Text("Uygulama Ayarları", color = Ink.copy(alpha = .7f), fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 6.dp, bottom = 8.dp))
         // ── Uygulama ayarları satırları ──
-        Card(Modifier.fillMaxWidth(), colors = cardColors, shape = RoundedCornerShape(18.dp), border = goldBorder) {
+        Card(Modifier.fillMaxWidth(), colors = cardColors, shape = RoundedCornerShape(18.dp),
+            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp), border = goldBorder) {
             Column {
                 ExpandableSettingsRow(
                     icon = Icons.Outlined.CalendarMonth,
