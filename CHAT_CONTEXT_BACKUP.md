@@ -123,3 +123,9 @@ Her anlamlı değişiklikte şartnameyi kontrol et, yalnızca feature/recep-ayi-
 - Zümrüt yeşili zemin, altın kemer, hilal ve yıldız öğeleriyle yerel Android VectorDrawable başlatıcı simgesi eklendi: `app/src/main/res/drawable/ic_launcher.xml`.
 - AndroidManifest.xml içindeki application `android:icon` alanı `@drawable/ic_launcher` olarak ayarlandı.
 - Kod değişiklikleri `feature/recep-ayi-zikirleri` dalında kaydedildi; CI ve cihaz görünümü henüz doğrulanmadı.
+
+
+## 2026-12-15 — Çevrimdışı cami görseli
+- Pexels'e bağlı uzak görsel çağrıları kaldırıldı. Karşılama, ana ekran, sayaç ve tamamlanma görselleri yerel `drawable-nodpi/mosque_courtyard.jpg` kaynağından yükleniyor.
+- Böylece ilk açılışta fotoğraf indirme veya ağ bağlantısı gerekmiyor; ekranlar aynı görsel diliyle çevrimdışı da görüntüleniyor.
+- MainActivity içindeki 5 görsel çağrısı yerel kaynağa geçirildi.

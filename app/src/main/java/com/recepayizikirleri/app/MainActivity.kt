@@ -11,6 +11,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
@@ -40,7 +41,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.layout.ContentScale
-import coil.compose.AsyncImage
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.window.Dialog
@@ -253,8 +254,8 @@ class MainActivity : ComponentActivity() {
                     Dialog(onDismissRequest = { active = null }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
                         Surface(modifier = Modifier.fillMaxSize(), color = Deep) {
                             Box(Modifier.fillMaxSize().background(Deep)) {
-                                AsyncImage(
-                                    model = "https://images.pexels.com/photos/30499659/pexels-photo-30499659.jpeg?auto=compress&cs=tinysrgb&w=1200",
+                                Image(
+                                    painter = painterResource(id = R.drawable.mosque_courtyard),
                                     contentDescription = "Gece ışıklarıyla aydınlatılmış cami mimarisi",
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier.fillMaxWidth().height(560.dp)
@@ -382,12 +383,12 @@ class MainActivity : ComponentActivity() {
                 if (showFinish || finished) {
                     Dialog(onDismissRequest = { showFinish = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
                         Box(Modifier.fillMaxSize().background(Deep)) {
-                            AsyncImage(
-                                model = "https://images.pexels.com/photos/30499659/pexels-photo-30499659.jpeg?auto=compress&cs=tinysrgb&w=1200",
-                                contentDescription = "Gün batımında cami silüeti",
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier.fillMaxSize()
-                            )
+                            Image(
+                                    painter = painterResource(id = R.drawable.mosque_courtyard),
+                                    contentDescription = "Gün batımında cami silüeti",
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxSize()
+                                )
                             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x66062923), Color(0xB8062923), Color(0xF2062923)))))
                             Column(
                                 Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 28.dp),
@@ -478,12 +479,12 @@ class MainActivity : ComponentActivity() {
                 Modifier.fillMaxWidth().height(570.dp)
                     .background(Deep)
             ) {
-                AsyncImage(
-                    model = "https://images.pexels.com/photos/30499659/pexels-photo-30499659.jpeg?auto=compress&cs=tinysrgb&w=1200",
-                    contentDescription = "Cami avlusu, kubbeler ve minareler",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
+                Image(
+                                    painter = painterResource(id = R.drawable.mosque_courtyard),
+                                    contentDescription = "Cami avlusu, kubbeler ve minareler",
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxSize()
+                                )
                 Box(Modifier.fillMaxSize().background(
                     Brush.verticalGradient(listOf(Color(0x22062923), Color(0x8F062923), Color(0xF2062923)))
                 ))
@@ -640,12 +641,12 @@ class MainActivity : ComponentActivity() {
 
 @Composable private fun WelcomeScreen(onContinue: () -> Unit) {
     Box(Modifier.fillMaxSize().background(Deep)) {
-        AsyncImage(
-            model = "https://images.pexels.com/photos/30499659/pexels-photo-30499659.jpeg?auto=compress&cs=tinysrgb&w=1200",
-            contentDescription = "Gece ışıklarıyla aydınlatılmış cami avlusu ve minareler",
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize()
-        )
+        Image(
+                                    painter = painterResource(id = R.drawable.mosque_courtyard),
+                                    contentDescription = "Gece ışıklarıyla aydınlatılmış cami avlusu ve minareler",
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxSize()
+                                )
         Box(Modifier.fillMaxSize().background(
             Brush.verticalGradient(listOf(Color(0xA0062923), Color(0x33062923), Color(0xF0062923)))
         ))
@@ -696,12 +697,12 @@ class MainActivity : ComponentActivity() {
         Modifier.fillMaxWidth().height(height).shadow(8.dp, shape).clip(shape)
             .border(1.dp, Gold.copy(alpha = .78f), shape)
     ) {
-        AsyncImage(
-            model = "https://images.pexels.com/photos/30499659/pexels-photo-30499659.jpeg?auto=compress&cs=tinysrgb&w=1200",
-            contentDescription = "Gece ışıklarıyla aydınlatılmış cami mimarisi",
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize()
-        )
+        Image(
+                                    painter = painterResource(id = R.drawable.mosque_courtyard),
+                                    contentDescription = "Gece ışıklarıyla aydınlatılmış cami mimarisi",
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxSize()
+                                )
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x22000000), Color(0xE8062923)))))
         Column(Modifier.align(Alignment.BottomStart).padding(18.dp)) {
             Text(title, color = Cream, fontSize = 24.sp, fontWeight = FontWeight.Bold, fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
