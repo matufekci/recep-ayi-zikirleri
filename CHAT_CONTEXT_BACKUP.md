@@ -117,3 +117,9 @@ Her anlamlı değişiklikte şartnameyi kontrol et, yalnızca feature/recep-ayi-
 - Ana ekrana krem zeminli, altın kenarlıklı “Önceki günlerden eksik zikir” bilgi kartı eklendi.
 - Kart, önceki günlerden tamamlanmayı bekleyen zikir kayıtlarının sayısını gösterir; sayaç değerlerini veya geçmiş kayıtları değiştirmez.
 - Değişiklik `feature/recep-ayi-zikirleri` dalında `aeeeda811c2cbd3ac7acc7cbf198be132ea4385b` commit'iyle kaydedildi. APK/CI doğrulaması bekleniyor.
+
+
+## 2026-12-15 — Uygulama başlatıcı simgesi
+- Zümrüt yeşili zemin, altın kemer, hilal ve yıldız öğeleriyle yerel Android VectorDrawable başlatıcı simgesi eklendi: `app/src/main/res/drawable/ic_launcher.xml`.
+- AndroidManifest.xml içindeki application `android:icon` alanı `@drawable/ic_launcher` olarak ayarlandı.
+- Kod değişiklikleri `feature/recep-ayi-zikirleri` dalında kaydedildi; CI ve cihaz görünümü henüz doğrulanmadı.
