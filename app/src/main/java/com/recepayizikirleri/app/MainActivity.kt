@@ -670,7 +670,7 @@ class MainActivity : ComponentActivity() {
                 )
                 Spacer(Modifier.height(12.dp))
                 Text("Yükleniyor...", color = Cream.copy(alpha = .88f), fontSize = 13.sp, letterSpacing = 1.sp,
-                    shadow = Shadow(Color(0xE6000000), Offset(0f, 1f), 4f))
+                    style = TextStyle(shadow = Shadow(Color(0xE6000000), Offset(0f, 1f), 4f)))
             }
         }
     }
@@ -808,7 +808,7 @@ class MainActivity : ComponentActivity() {
                 ) {
                     Text(dateLabel, color = Color(0xFFFFF3D8), fontSize = 13.sp,
                         fontFamily = Serif, letterSpacing = .5.sp, fontWeight = FontWeight.SemiBold,
-                        shadow = Shadow(Color(0xE6000000), Offset(0f, 1f), 6f))
+                        style = TextStyle(shadow = Shadow(Color(0xE6000000), Offset(0f, 1f), 6f)))
                     Spacer(Modifier.height(10.dp))
                     ArchPanel {
                         Text("Bugünün Zikri", color = Color(0xFFE9C87C), fontSize = 13.sp,
