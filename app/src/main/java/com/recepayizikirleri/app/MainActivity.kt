@@ -1,6 +1,7 @@
 package com.recepayizikirleri.app
 
 import android.os.Bundle
+import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import android.os.Build
@@ -116,7 +117,7 @@ class MainActivity : ComponentActivity() {
                     else all.firstOrNull { it.programDay == 30 && it.zikirIndex == 30 }?.count ?: 0
                 val finished = Program.isFinished(monthLength, bedi, varis)
                 Scaffold(containerColor = Cream, bottomBar = {
-                    NavigationBar(
+                    if (tab != 2) NavigationBar(
                         containerColor = Cream,
                         contentColor = Emerald,
                         tonalElevation = 8.dp,
@@ -147,17 +148,36 @@ class MainActivity : ComponentActivity() {
                                 .padding(horizontal = 10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            IconButton(onClick = { tab = 2 }) {
-                                Text("☰", color = Cream, fontSize = 25.sp, textAlign = TextAlign.Center)
+                            IconButton(onClick = { tab = if (tab == 0) 2 else 0 }) {
+                                Text(if (tab == 0) "☰" else "‹", color = Cream, fontSize = if (tab == 0) 24.sp else 34.sp,
+                                    textAlign = TextAlign.Center)
                             }
                             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("Recep Ayı", color = Cream, fontSize = 19.sp, fontWeight = FontWeight.SemiBold,
-                                    fontFamily = androidx.compose.ui.text.font.FontFamily.Serif, lineHeight = 20.sp)
-                                Text("Zikirleri", color = Cream, fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
-                                    fontFamily = androidx.compose.ui.text.font.FontFamily.Serif, lineHeight = 19.sp)
+                                if (tab == 0) {
+                                    Text("Recep Ayı", color = Cream, fontSize = 19.sp, fontWeight = FontWeight.SemiBold,
+                                        fontFamily = androidx.compose.ui.text.font.FontFamily.Serif, lineHeight = 20.sp)
+                                    Text("Zikirleri", color = Cream, fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
+                                        fontFamily = androidx.compose.ui.text.font.FontFamily.Serif, lineHeight = 19.sp)
+                                } else {
+                                    Text(when (tab) { 1 -> "Tarihçe"; 2 -> "Recep Ayı Zikirleri"; else -> "Ayarlar" },
+                                        color = Cream, fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
+                                        fontFamily = androidx.compose.ui.text.font.FontFamily.Serif, textAlign = TextAlign.Center)
+                                }
                             }
-                            IconButton(onClick = { tab = 3 }) {
-                                Icon(Icons.Outlined.Settings, contentDescription = "Ayarlar", tint = Cream)
+                            if (tab == 0 || tab == 3) {
+                                IconButton(onClick = { tab = 3 }) {
+                                    Icon(Icons.Outlined.Settings, contentDescription = "Ayarlar", tint = Cream)
+                                }
+                            } else if (tab == 2) {
+                                IconButton(onClick = {
+                                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                        type = "text/plain"
+                                        putExtra(Intent.EXTRA_TEXT, "Recep Ayı Zikirleri")
+                                    }
+                                    startActivity(Intent.createChooser(shareIntent, "Uygulamayı paylaş"))
+                                }) { Text("↗", color = Cream, fontSize = 24.sp) }
+                            } else {
+                                IconButton(onClick = { tab = 3 }) { Text("▦", color = Cream, fontSize = 20.sp) }
                             }
                         }
                         Box(Modifier.fillMaxWidth().height(1.dp).background(Brush.horizontalGradient(listOf(Color.Transparent, Gold.copy(alpha = .75f), Color.Transparent))))
