@@ -117,7 +117,7 @@ class MainActivity : ComponentActivity() {
                     else all.firstOrNull { it.programDay == 30 && it.zikirIndex == 30 }?.count ?: 0
                 val finished = Program.isFinished(monthLength, bedi, varis)
                 Scaffold(containerColor = Cream, bottomBar = {
-                    if (tab != 2) NavigationBar(
+                    if (tab != 2 && welcomeDone && active == null && pendingStart == null && !showFinish && !finished) NavigationBar(
                         containerColor = Cream,
                         contentColor = Emerald,
                         tonalElevation = 8.dp,
@@ -186,7 +186,7 @@ class MainActivity : ComponentActivity() {
                                 pendingStart = task
                             })
                             1 -> HistoryScreen(monthLength, all)
-                            2 -> ZikirListScreen(monthLength, all, onSelect = { selectedDay = it; tab = 0 })
+                            2 -> ZikirListScreen(selectedDay, monthLength, all, onSelect = { selectedDay = it; tab = 0 })
                             else -> SettingsScreen(monthLength, { monthLength = it; selectedDay = selectedDay.coerceIn(1, it); getSharedPreferences("recep_settings", MODE_PRIVATE).edit().putInt("month_length", it).apply(); NotificationScheduler.scheduleAll(this@MainActivity) }, prayer, { prayer = it; saveCompletion(it, dua) }, dua, { dua = it; saveCompletion(prayer, it) },
                                 onExport = { exportBackup.launch("recep-ayi-zikirleri-yedek.json") },
                                 onImport = { importBackup.launch(arrayOf("application/json", "text/*", "*/*")) },
@@ -800,7 +800,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@Composable private fun ZikirListScreen(monthLength: Int, all: List<ZikirProgress>, onSelect: (Int) -> Unit) {
+@Composable private fun ZikirListScreen(currentDay: Int, monthLength: Int, all: List<ZikirProgress>, onSelect: (Int) -> Unit) {
     LazyColumn(
         Modifier.fillMaxSize().background(Cream).padding(horizontal = 14.dp),
         contentPadding = PaddingValues(top = 12.dp, bottom = 22.dp)
@@ -829,7 +829,7 @@ class MainActivity : ComponentActivity() {
             val started = progressValues.any { it > 0 }
             Card(
                 Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                colors = CardDefaults.cardColors(containerColor = if (started && !dayDone) Color(0xFFE5EBCF) else Color(0xFFFFFCF5)),
+                colors = CardDefaults.cardColors(containerColor = if ((started || day == currentDay) && !dayDone) Color(0xFFE5EBCF) else Color(0xFFFFFCF5)),
                 shape = RoundedCornerShape(15.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, if (dayDone) Gold.copy(alpha = .75f) else Color(0xFFE8DDC8))
             ) {
@@ -861,7 +861,7 @@ class MainActivity : ComponentActivity() {
                             .padding(horizontal = 9.dp, vertical = 6.dp)
                     ) {
                         Text(
-                            if (dayDone) "✓ Tamamlandı" else if (started) "● Bugün" else "Bekliyor",
+                            if (dayDone) "✓ Tamamlandı" else if (day == currentDay) "● Bugün" else if (started) "Devam ediyor" else "Bekliyor",
                             color = if (dayDone || started) Color(0xFF205B3D) else Ink.copy(alpha = .78f),
                             fontSize = 9.sp,
                             fontWeight = FontWeight.SemiBold
