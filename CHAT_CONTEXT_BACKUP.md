@@ -304,3 +304,13 @@ Orijinal 8 ekran görseli Arena oturumuna kullanıcı tarafından tekrar yüklen
 - Dört cami fotoğrafına UnsharpMask keskinleştirme uygulandı; kalite %84'e çıkarıldı.
 - Bildirim küçük ikonu, tesbih ve diğer varlıklar çevrimdışı; hâlâ internet izni yok.
 - CI run 49455741699 (c750ff1): unit test + assembleDebug + artifact SUCCESS.
+
+## GitHub Pages tasarım önizlemesi (15 Aralık 2026, commit 1226269 + 6e9b0b5)
+- Kullanıcı kendi github.io sitesini (matufekci.github.io/tesbihat) bağladı ve uygulamayı çevrimiçi izleyebileceği bir sayfa istedi; ayrıca ekran görüntüsü alabilmem için tarayıcı tabanlı site gerekiyordu.
+- `docs/` klasörü: `index.html` (8 telefon maketi: açılış, ana sayfa, başlatma penceresi, 30 günlük liste, tarihçe, ayarlar, bildirim gölgesi, tamamlanma — her biri gerçek uygulama düzeninin HTML yansıması), `style.css`, `app.js` (lightbox), `assets/` = uygulama drawable'larından kopya (4 cami jpg, gold_frame.webp, tesbih.webp, praying_silhouette.png); toplam ~1.3 MB, tümü yerel/çevrimdışı.
+- Sayfa dürüstçe "tasarım önizlemesi" olarak etiketlendi; başlıkta CI badge + depo/PR/CI bağlantıları, altta proje durumu bölümü var.
+- Yerel görsel doğrulama: `/tmp/shot` puppeteer kurulumu (@sparticuz/chromium; `LD_LIBRARY_PATH=/tmp/al2023/lib` şart; `.mjs` + `await chromium.executablePath()`) ile 8 ekran tek tek screenshot alınıp incelendi ve düzeltildi: tarihçe satırları blok, madalyon ortalanması, tarih gölgesi, splash "Yükleniyor" konumu, sayaç halkası üstten başlangıç (uygulamadaki drawArc(-90f) ile parite), liste alt foto geçişi, tamamlanma başlığı okunabilirliği.
+- Uygulama değişikliği (parite): MainActivity bitiş diyaloğuna çerçeve üzeri %45 koyuluk katmanı (`Color(0x73062923)`) — altın başlık altın çerçeve üzerinde okunur kalsın. CI 6e9b0b5: test + assembleDebug + artifact SUCCESS.
+- Pages etkinleştirme denemesi: GH_TOKEN ve GITHUB_TOKEN (integration) `POST /repos/.../pages` → 403 "Resource not accessible by integration"; workflow içi `configure-pages enablement: true` de aynı403 ile başarısız oldu → `pages.yml` kaldırıldı. Kullanıcı "Deploy from a branch" (arena dalı + /docs) seçeneğini onayladı; ayar kullanıcı hesabından açılacak.
+- Bu sırada site Arena canlı önizlemesinde (statik http.server :8080) yayınlanıyor.
+- Bekleyen doğrulama: kullanıcı Settings → Pages'i açtıktan sonra `https://matufekci.github.io/recep-ayi-zikirleri/` fetch ile teyit edilecek.
