@@ -504,9 +504,9 @@ class MainActivity : ComponentActivity() {
                     Spacer(Modifier.height(18.dp))
                     Box(
                         Modifier.fillMaxWidth()
-                            .clip(RoundedCornerShape(30.dp))
+                            .clip(RoundedCornerShape(topStart = 86.dp, topEnd = 86.dp, bottomStart = 26.dp, bottomEnd = 26.dp))
                             .background(Brush.verticalGradient(listOf(Color(0xF20B3B32), Color(0xF0062923))))
-                            .border(2.dp, Gold.copy(alpha = .9f), RoundedCornerShape(30.dp))
+                            .border(2.dp, Gold.copy(alpha = .9f), RoundedCornerShape(topStart = 86.dp, topEnd = 86.dp, bottomStart = 26.dp, bottomEnd = 26.dp))
                             .padding(horizontal = 16.dp, vertical = 17.dp),
                         contentAlignment = Alignment.Center
                     ) {
@@ -727,8 +727,7 @@ class MainActivity : ComponentActivity() {
 
     LazyColumn(Modifier.fillMaxSize().background(Cream).padding(horizontal = 16.dp), contentPadding = PaddingValues(top = 16.dp, bottom = 24.dp)) {
         item {
-            MosqueBanner("Zikir Yolculuğunuz", "Günlük ilerlemeniz ve tamamlanma kayıtlarınız", 180.dp)
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(4.dp))
             Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Brush.verticalGradient(listOf(Color(0xFF164D40), Deep))).border(1.dp, Gold.copy(alpha = .65f), RoundedCornerShape(22.dp)).padding(16.dp)) {
                 Column {
                     Text("GENEL İLERLEME", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
