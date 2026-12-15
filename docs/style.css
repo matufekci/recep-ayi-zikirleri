@@ -33,6 +33,7 @@
   --cream-rgb: 246, 235, 212;
   --deep-rgb: 6, 41, 35;
   --metal: linear-gradient(120deg, #f9edc0, #e9c87c 35%, #cba44e 60%, #f2dca6 85%);
+}
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -629,6 +630,18 @@ body.t-gk {
 .theme-switch button i { width: 10px; height: 10px; border-radius: 50%; display: block; box-shadow: 0 0 0 1px rgba(255,255,255,.35); }
 .theme-switch button:hover { background: rgba(255, 255, 255, .14); }
 .theme-switch button.active { background: var(--action); border-color: var(--gold); color: var(--gold-light); }
+
+/* Ayarlar › Görünüm çipleri */
+.theme-chips { display: flex; gap: 8px; padding: 2px 16px 14px; }
+.s-settings .tchip {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 5px;
+  padding: 8px 0; border-radius: 999px; background: var(--card);
+  border: 1px solid var(--divider); color: var(--ink);
+  font-size: 11px; font-weight: 600; cursor: pointer; transition: .15s;
+}
+.s-settings .tchip i { width: 9px; height: 9px; border-radius: 50%; display: block; box-shadow: 0 0 0 1px rgba(0, 0, 0, .18); }
+.s-settings .tchip:hover { border-color: var(--gold); }
+.s-settings .tchip.on { background: var(--action); border-color: var(--gold); color: var(--cream); }
 
 /* ════════ 2 · KARŞILAMA ════════ */
 .s-welcome .content {

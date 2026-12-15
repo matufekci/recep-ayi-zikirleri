@@ -12,7 +12,9 @@ function applySiteTheme(t) {
     if (img.getAttribute("src") !== next) img.setAttribute("src", next);
   });
   document.querySelectorAll("[data-theme]").forEach(function (el) {
-    el.classList.toggle("active", +el.getAttribute("data-theme") === t);
+    var on = +el.getAttribute("data-theme") === t;
+    el.classList.toggle("active", on);
+    el.classList.toggle("on", on);
   });
   try { localStorage.setItem(THEME_KEY, String(t)); } catch (err) {}
 }
