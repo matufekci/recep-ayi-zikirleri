@@ -405,6 +405,8 @@ class MainActivity : ComponentActivity() {
                                 contentScale = ContentScale.FillBounds,
                                 modifier = Modifier.fillMaxSize()
                             )
+                            // Çerçeve üzerini bir tık koyulaştır ki altın başlık okunur kalsın
+                            Box(Modifier.fillMaxSize().background(Color(0x73062923)))
                             Column(
                                 Modifier.fillMaxSize().padding(horizontal = 26.dp, vertical = 30.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
