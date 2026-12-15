@@ -327,3 +327,13 @@ Orijinal 8 ekran görseli Arena oturumuna kullanıcı tarafından tekrar yüklen
 - `BackHandler(enabled = welcomeDone && tab != 0) { tab = 0 }` — menülerde sistem geri ana sayfaya döner, ana sayfadan çıkış (dialog'lar kendi back'ini yutar, bitiş ekranı kapatılmaz).
 - Tesbih beyaz patch temizliği: `/tmp/tesbih_photo_raw.png` (1408×768) → genel nötr-beyaz key (min>214,spread<32) +2 tur komşuluk defringe → kalan saf beyaz:0; krem zeminde0 beyaz piksel; kırpılıp640×323 WEBP q84 (56KB) → `drawable/tesbih.webp` + `docs/assets/tesbih.webp`.
 - Önizleme sitesi senkron:7 ekran (Tarihçe figürü silindi, başlıklar Yedi ekran), alt nav HTML/CSS kaldırıldı, liste birleştirilmiş hâl (istatistik+tarihler+Çekilen/Kalan+alıntı), ana sayfaya TOPLAM/TAMAMLANAN istatistikleri + eksik kartı eklendi; eksik kartı/menü/dişli lightbox ile liste/ayarları açar; `.content` kaydırılabilir (scrollbar gizli) — eksik kartı ve alıntı kartı böylece görülebilir.
+
+## Küçük cilalar turu (15 Aralık 2026)
+- Tarama sonuçları: bildirimler sağlam (POST_NOTIFICATIONS isteği var, setAndAllowWhileIdle, boot yeniden kurulum), TODO/FIXME yok, sayaçta titreşim zaten vardı (`haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)` +1/+10/+100'de).
+- **Yatay mod kilidi**: MainActivity'ye `android:screenOrientation="portrait"` — sayaç ekranı dönünce düzen/ UI durumu korunur.
+- **Adaptive ikon**: eski `@drawable/ic_launcher` (108dp mihrab+hilal vektörü) → `@mipmap/ic_launcher`:
+  - `mipmap-anydpi-v26/ic_launcher.xml` (adaptive: bg `#073B32` + foreground)
+  - `drawable/ic_launcher_foreground.xml` — aynı sanat, group scale0.72 (güvenli daire içi)
+  - `mipmap/ic_launcher.xml` — API24-25 için tam vektör fallback
+  - `values/colors.xml` → `ic_launcher_background`
+- XML doğrulama ✓; derleme kapısı CI.
