@@ -80,6 +80,7 @@ class MainActivity : ComponentActivity() {
                 var selectedDay by remember { mutableIntStateOf(if (initialHijri.month == 7) initialHijri.day.coerceIn(1, 30) else 1) }
                 var all by remember { mutableStateOf(emptyList<ZikirProgress>()) }
                 var active by remember { mutableStateOf<Program.Task?>(null) }
+                var pendingStart by remember { mutableStateOf<Program.Task?>(null) }
                 var count by remember { mutableIntStateOf(0) }
                 var undo by remember { mutableStateOf(listOf<Int>()) }
                 var prayer by remember { mutableStateOf(false) }
@@ -162,9 +163,7 @@ class MainActivity : ComponentActivity() {
                         Box(Modifier.fillMaxWidth().height(1.dp).background(Brush.horizontalGradient(listOf(Color.Transparent, Gold.copy(alpha = .75f), Color.Transparent))))
                         when (tab) {
                             0 -> HomeScreen(selectedDay, monthLength, tasks, all, hijriLabel, onDay = { selectedDay = it }, onStart = { task ->
-                                active = task
-                                count = all.firstOrNull { p -> p.programDay == task.programDay && p.zikirIndex == task.zikirIndex }?.count ?: 0
-                                undo = emptyList()
+                                pendingStart = task
                             })
                             1 -> HistoryScreen(monthLength, all)
                             2 -> ZikirListScreen(monthLength, all, onSelect = { selectedDay = it; tab = 0 })
@@ -193,6 +192,38 @@ class MainActivity : ComponentActivity() {
                                 onPreviousNotify = { previousNotify = it; settingsPrefs.edit().putBoolean("notify_previous", it).apply(); NotificationScheduler.scheduleAll(this@MainActivity) })
                         }
                     }
+                }
+                pendingStart?.let { task ->
+                    AlertDialog(
+                        onDismissRequest = { pendingStart = null },
+                        containerColor = Color(0xFFFFF5E2),
+                        shape = RoundedCornerShape(26.dp),
+                        title = {
+                            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text("☘", color = Emerald, fontSize = 42.sp)
+                                Spacer(Modifier.height(5.dp))
+                                Text("Zikri Başlattınız", color = Deep, fontSize = 21.sp,
+                                    fontWeight = FontWeight.Bold, fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
+                            }
+                        },
+                        text = {
+                            Text("Allah'ım! Bu zikirleri samimiyetle senin rızan için çekmeyi nasip eyle.",
+                                color = Ink, fontSize = 14.sp, textAlign = TextAlign.Center)
+                        },
+                        confirmButton = {
+                            Button(
+                                onClick = {
+                                    active = task
+                                    count = all.firstOrNull { p -> p.programDay == task.programDay && p.zikirIndex == task.zikirIndex }?.count ?: 0
+                                    undo = emptyList()
+                                    pendingStart = null
+                                },
+                                modifier = Modifier.fillMaxWidth().height(48.dp),
+                                shape = RoundedCornerShape(50.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = Emerald)
+                            ) { Text("TAMAM", color = Cream, fontWeight = FontWeight.Bold) }
+                        }
+                    )
                 }
                 active?.let { task ->
                     var confirmComplete by remember(task) { mutableStateOf(false) }
