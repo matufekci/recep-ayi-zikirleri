@@ -54,6 +54,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -417,7 +418,8 @@ class MainActivity : ComponentActivity() {
                                     ScallopMedallion(104.dp)
                                     Spacer(Modifier.height(18.dp))
                                     Text("$monthLength Gün Tamamlandı!", style = TextStyle(brush = GoldMetal, fontSize = 26.sp,
-                                        fontWeight = FontWeight.Bold, fontFamily = Serif, textAlign = TextAlign.Center))
+                                        fontWeight = FontWeight.Bold, fontFamily = Serif, textAlign = TextAlign.Center,
+                                        shadow = Shadow(Color(0xE6000000), Offset(0f, 2f), 8f)))
                                     Spacer(Modifier.height(12.dp))
                                     Text("Recep ayı zikirlerini başarıyla tamamladınız.\nAllah kabul eylesin.",
                                         color = Cream, fontSize = 15.sp, textAlign = TextAlign.Center, lineHeight = 23.sp)
@@ -661,13 +663,14 @@ class MainActivity : ComponentActivity() {
                 Text("Rabbinize yaklaşmak için\nbir adım daha...", color = Cream, fontSize = 15.sp,
                     textAlign = TextAlign.Center, lineHeight = 23.sp)
             }
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(bottom = 24.dp)) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(bottom = 72.dp)) {
                 CircularProgressIndicator(
                     color = Cream, strokeWidth = 3.dp, trackColor = Cream.copy(alpha = .25f),
                     modifier = Modifier.size(34.dp)
                 )
                 Spacer(Modifier.height(12.dp))
-                Text("Yükleniyor...", color = Cream.copy(alpha = .88f), fontSize = 13.sp, letterSpacing = 1.sp)
+                Text("Yükleniyor...", color = Cream.copy(alpha = .88f), fontSize = 13.sp, letterSpacing = 1.sp,
+                    shadow = Shadow(Color(0xE6000000), Offset(0f, 1f), 4f))
             }
         }
     }
@@ -803,8 +806,9 @@ class MainActivity : ComponentActivity() {
                     Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text(dateLabel, color = Color(0xFFE9C87C), fontSize = 13.sp,
-                        fontFamily = Serif, letterSpacing = .5.sp)
+                    Text(dateLabel, color = Color(0xFFFFF3D8), fontSize = 13.sp,
+                        fontFamily = Serif, letterSpacing = .5.sp, fontWeight = FontWeight.SemiBold,
+                        shadow = Shadow(Color(0xE6000000), Offset(0f, 1f), 6f))
                     Spacer(Modifier.height(10.dp))
                     ArchPanel {
                         Text("Bugünün Zikri", color = Color(0xFFE9C87C), fontSize = 13.sp,
