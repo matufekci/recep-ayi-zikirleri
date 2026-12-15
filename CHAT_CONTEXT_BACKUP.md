@@ -248,3 +248,41 @@ Orijinal 8 ekran görseli Arena oturumuna kullanıcı tarafından tekrar yüklen
 - Ekran görüntüleriyle doğrulanmadan "tasarım birebir tamamlandı" deme.
 - Tasarım önceliğini işlev geliştirmelerinin üstünde tut; yeni işlev yalnızca tasarımın gerektirdiği veya mevcut işlevin düzeltildiği ölçüde yapılmalı.
 - İlk iş: mevcut dalı çek, git status ve HEAD'i doğrula, bu yedekle kaynak kodun uyumunu kontrol et. Ardından dikey fotoğraf varlığını ve 8 ekranlı görsel eşleşmesini tamamlamaya başla.
+
+
+# ARENA.AI — 15 ARALIK 2026 — SEKİZ EKRANLI TASARIM UYGULAMASI
+
+## Bu oturumda ne yapıldı
+- Depo `arena/b5fb3fc8-recep-ayi-zikirleri` dalına `origin/feature/recep-ayi-zikirleri` (41a0803) merge edilerek devralındı; bütün değişiklikler bu dalda. `main` dalına dokunulmadı.
+- Kullanıcının 8 ekranlı referans görseli (Yeni Metin Belgesi.txt + image-1.png) tasarım kabul kriteri olarak uygulandı.
+
+## Yeni görsel varlıklar (tamamen çevrimdışı)
+- `drawable-nodpi/mosque_night_portrait.jpg` (768×1376) — karşılama + sayaç ekranı gece cami.
+- `drawable-nodpi/mosque_sunset_portrait.jpg` (768×1376) — tamamlanma ekranı gün batımı.
+- `drawable-nodpi/mosque_courtyard_day.jpg` (768×1376) — ana sayfa gündüz avlu.
+- `drawable-nodpi/mosque_panorama.jpg` (1584×672) — yatay banner/footer (liste, tarihçe, ana sayfa kartı).
+- `drawable/tesbih.png` (RGBA) — yeşil tesbih, PIL ile üretildi; sayaç, halka ve başlatma penceresi.
+- `drawable/praying_silhouette.png` (RGBA) — şükür namazı silüeti, PIL ile üretildi.
+- `drawable/ic_notification.xml` — bildirim küçük ikonu (hâl + yıldız, alpha maskesi).
+- Eski 360×240 `mosque_courtyard.jpg` kaldırıldı (kullanım kalmadı). Harici URL/Coil/INTERNET yok.
+
+## Ekranlar (MainActivity.kt yeniden tasarlandı, işlev mantığı korundu)
+1. Karşılama: tam ekran gece fotoğrafı + GoldArchFrame (çift altın bordür, köşe süsleri, mihrab kemeri), altın serif başlık, süsleme çizgisi, izin metni + BAŞLAYALIM.
+2. Ana sayfa: gündüz avlu fotoğrafı, tarih satırı, kemerli mihrab "Bugünün Zikri" paneli, Gün X/Y hapı, özel Canvas yeşil ilerleme halkası (krem pist + zümrüt geçiş + tesbih + N/1000), koyu yeşil "Zikre Başla", krem bağlama kartı, toplam/tamamlanan/eksik kartları.
+3. Başlatma penceresi: krem kart, tesbih görseli, "Zikri Başlattınız", dua metni, süsleme, Tamam.
+4. Zikir listesi: başlık, numaralı krem satırlar, "1000 Defa"/isim, Tamamlandı/Bekliyor/Bugün/Devam ediyor çipleri, bugün vurgusu, altta tam genişlik foto footer, üst bar geri+paylaş.
+5. Tarihçe: üst bar geri+başlık+ takvim (Bu Ay) ikonu, hap filtreler, kompakt gün/toplam/eksik şeridi, beyaz gün kartları (✓/numara, zikir, 1000 Defa, çekilen/kalan, tarih), altta altın çerçeveli alıntı foto kartı.
+6. Ayarlar: referanstaki gibi Bildirim Ayarları kartı (başlık aç/kapat + 3 yeşil anahtar), Hatırlatma Saatleri kartı, "Uygulama Ayarları" etiketi + açılır satırlar (Takvim, Tamamlanma, Yedekleme), Hakkında ve Uygulamayı Paylaş satırları.
+7. Bildirimler: referans ekranı sistem bildirim çekmecesi olduğundan uygulama içi ayrı ekran yerine bildirimlerin kendisi referansa göre yazıldı: "Günün Zikri — Bugün 'X' zikrini çekmeyi unutmayın. 🌿", "Zikir Hatırlatması — Yarım kalan zikiriniz için 'X' zikrini tamamlayın."; yeni hilal küçük ikon + renk. Ayarlar bölümündeki üç bağımsız anahtar ve saatler korundu.
+8. Tamamlanma: gün batımı fotoğrafı + GoldArchFrame, taraklı yeşil madalyon ✓, altın başlık, krem şükür kartı (silüet + iki onay + "Ardından dua etmeyi unutmayın..."), TAMAM.
+
+## İşlev koruması ve küçük düzeltmeler
+- 30 zikir, 1000 hedef, +1/+10/+100, geri al/sıfırla/tamamla onayları, otomatik kayıt, 29/30 gün (YA BEDİ/YA VARİS) mantığı, eksik zikir ayrımı, filtreler, bildirim kuralları/saatleri, reboot/timezone, Hicrî ±2 gün, yedekleme değişmedi.
+- Ana sayfa tek halka + tek başlatma butonu artık tamamlanmamış ilk zikri hedefler (29. gün çift zikirde panel her ikisini de "n / 1000" gösterir).
+- Bitiş ekranı hatası giderildi: eski kodda program bitince TAMAM'a basılsa da ekran kapanmıyordu; artık `finish_acked` tercihiyle bir kez gösterilir ve kapanır (yedek geri yüklemede de korunur).
+- Üst çubuk `statusBarsPadding` + Scaffold `contentWindowInsets = 0` ile durum çubuğu paylaması tam olarak bir kez uygulanır; styles.xml'e `windowOptOutEdgeToEdgeEnforcement` eklendi (Android 15 edge-to-edge güvenliği).
+- Alt gezinme: krem zemin, altın üst çizgi, seçili koyu yeşil (gösterge şeffaf), 4 sekme korundu (Zikir Listesi sekmesi referanstaki "Dua" yerine işlev gereği korundu; liste üst çubuk geri+paylaş ile açılır).
+
+## Test/CI durumu
+- Yerel ortamda JDK/Android SDK/emülatör yok (indirme erişimi kısıtlı) — yerel derleme, birim test veya ekran görüntüsü alınamaz; gerçek cihaz/emülatör görüntüsü alınmamıştır.
+- `.github/workflows/android.yml` push dallarına `arena/**` eklendi; CI (testDebugUnitTest + assembleDebug + artifact) bu dal için çalıştırılacak ve sonuç bu dosyaya işlenecek.

@@ -11,6 +11,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateFloatAsState
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -22,20 +25,41 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material.icons.outlined.MenuBook
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Save
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.ui.unit.Dp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.border
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -53,12 +77,24 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import kotlin.math.cos
+import kotlin.math.sin
 
+// ── Tasarım paleti: derin zümrüt, gece mavisi, altın, krem/parşömen ──
 private val Emerald = Color(0xFF0B3B32)
 private val Deep = Color(0xFF062923)
 private val Gold = Color(0xFFD8B56D)
 private val Cream = Color(0xFFF6EBD4)
 private val Ink = Color(0xFF27352E)
+private val CardCream = Color(0xFFFFFCF5)
+private val ActionGreen = Color(0xFF176447)
+private val RingGreen = Color(0xFF2E9E55)
+private val ChipDoneBg = Color(0xFFE3F0DA)
+private val ChipDoneText = Color(0xFF2E7D4F)
+private val ChipTodayBg = Color(0xFF2E7D4F)
+private val ChipPendingBg = Color(0xFFEDE7DA)
+private val ChipPendingText = Color(0xFF8B8574)
+private val Serif = FontFamily.Serif
 
 class MainActivity : ComponentActivity() {
     private val dao by lazy { ZikirDatabase.get(this).dao() }
@@ -71,7 +107,7 @@ class MainActivity : ComponentActivity() {
                 val settingsPrefs = getSharedPreferences("recep_settings", MODE_PRIVATE)
                 // Android ICU'nun yerel Hicrî hesabı Türkiye'de kullanılan takvimden bu tarihte
                 // bir gün geride kalabildiği için ilk kurulum varsayılanı +1 gündür.
-                // Kullanıcının daha önce seçtiği düzeltme değeri aynen korunur.
+                // Kullanıcının önceki seçtiği düzeltme değeri aynen korunur.
                 var hijriOffset by remember {
                     mutableIntStateOf(
                         if (settingsPrefs.contains("hijri_offset")) settingsPrefs.getInt("hijri_offset", 1) else 1
@@ -88,11 +124,20 @@ class MainActivity : ComponentActivity() {
                 var prayer by remember { mutableStateOf(false) }
                 var dua by remember { mutableStateOf(false) }
                 var showFinish by remember { mutableStateOf(false) }
+                var finishAcked by remember { mutableStateOf(settingsPrefs.getBoolean("finish_acked", false)) }
+                var historyFilter by remember { mutableIntStateOf(0) }
                 var welcomeDone by remember { mutableStateOf(getSharedPreferences("recep_settings", MODE_PRIVATE).getBoolean("welcome_done", false)) }
                 var dailyNotify by remember { mutableStateOf(settingsPrefs.getBoolean("notify_daily", true)) }
                 var incompleteNotify by remember { mutableStateOf(settingsPrefs.getBoolean("notify_incomplete", true)) }
                 var previousNotify by remember { mutableStateOf(settingsPrefs.getBoolean("notify_previous", true)) }
                 var pendingRestore by remember { mutableStateOf<Uri?>(null) }
+                val shareApp: () -> Unit = {
+                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_TEXT, "Recep Ayı Zikirleri")
+                    }
+                    startActivity(Intent.createChooser(shareIntent, "Uygulamayı paylaş"))
+                }
                 val exportBackup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
                     if (uri != null) lifecycleScope.launch {
                         runCatching { BackupManager.export(this@MainActivity, uri, dao) }
@@ -117,11 +162,12 @@ class MainActivity : ComponentActivity() {
                 val varis = if (monthLength == 29) all.firstOrNull { it.programDay == 29 && it.zikirIndex == 30 }?.count ?: 0
                     else all.firstOrNull { it.programDay == 30 && it.zikirIndex == 30 }?.count ?: 0
                 val finished = Program.isFinished(monthLength, bedi, varis)
-                Scaffold(containerColor = Cream, bottomBar = {
-                    if (tab != 2 && welcomeDone && active == null && pendingStart == null && !showFinish && !finished) NavigationBar(
+                val finishVisible = (showFinish || finished) && !finishAcked
+                Scaffold(containerColor = Cream, contentWindowInsets = WindowInsets(0.dp), bottomBar = {
+                    if (tab != 2 && welcomeDone && active == null && pendingStart == null && !finishVisible) NavigationBar(
                         containerColor = Cream,
                         contentColor = Emerald,
-                        tonalElevation = 8.dp,
+                        tonalElevation = 0.dp,
                         modifier = Modifier.border(width = 1.dp, color = Gold.copy(alpha = .45f))
                     ) {
                         val navIcons = listOf(Icons.Outlined.Home, Icons.Outlined.History, Icons.Outlined.MenuBook, Icons.Outlined.Settings)
@@ -132,61 +178,30 @@ class MainActivity : ComponentActivity() {
                                 icon = { Icon(imageVector = navIcons[i], contentDescription = label) },
                                 label = { Text(label, fontSize = 9.sp, fontWeight = if (tab == i) FontWeight.Bold else FontWeight.Normal) },
                                 colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = Emerald,
-                                    selectedTextColor = Emerald,
-                                    indicatorColor = Color(0xFFDCE9D4),
-                                    unselectedIconColor = Ink.copy(alpha = .58f),
-                                    unselectedTextColor = Ink.copy(alpha = .58f)
+                                    selectedIconColor = Color(0xFF176447),
+                                    selectedTextColor = Color(0xFF176447),
+                                    indicatorColor = Color.Transparent,
+                                    unselectedIconColor = Ink.copy(alpha = .55f),
+                                    unselectedTextColor = Ink.copy(alpha = .55f)
                                 )
                             )
                         }
                     }
                 }) { padding ->
                     Column(Modifier.fillMaxSize().padding(padding).background(Cream)) {
-                        Row(
-                            Modifier.fillMaxWidth().height(64.dp)
-                                .background(Brush.horizontalGradient(listOf(Deep, Color(0xFF124338), Deep)))
-                                .padding(horizontal = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            IconButton(onClick = { tab = if (tab == 0) 2 else 0 }) {
-                                Text(if (tab == 0) "☰" else "‹", color = Cream, fontSize = if (tab == 0) 24.sp else 34.sp,
-                                    textAlign = TextAlign.Center)
-                            }
-                            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                                if (tab == 0) {
-                                    Text("Recep Ayı", color = Cream, fontSize = 19.sp, fontWeight = FontWeight.SemiBold,
-                                        fontFamily = androidx.compose.ui.text.font.FontFamily.Serif, lineHeight = 20.sp)
-                                    Text("Zikirleri", color = Cream, fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
-                                        fontFamily = androidx.compose.ui.text.font.FontFamily.Serif, lineHeight = 19.sp)
-                                } else {
-                                    Text(when (tab) { 1 -> "Tarihçe"; 2 -> "Recep Ayı Zikirleri"; else -> "Ayarlar" },
-                                        color = Cream, fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
-                                        fontFamily = androidx.compose.ui.text.font.FontFamily.Serif, textAlign = TextAlign.Center)
-                                }
-                            }
-                            if (tab == 0 || tab == 3) {
-                                IconButton(onClick = { tab = 3 }) {
-                                    Icon(Icons.Outlined.Settings, contentDescription = "Ayarlar", tint = Cream)
-                                }
-                            } else if (tab == 2) {
-                                IconButton(onClick = {
-                                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                                        type = "text/plain"
-                                        putExtra(Intent.EXTRA_TEXT, "Recep Ayı Zikirleri")
-                                    }
-                                    startActivity(Intent.createChooser(shareIntent, "Uygulamayı paylaş"))
-                                }) { Text("↗", color = Cream, fontSize = 24.sp) }
-                            } else {
-                                IconButton(onClick = { tab = 3 }) { Text("▦", color = Cream, fontSize = 20.sp) }
-                            }
-                        }
-                        Box(Modifier.fillMaxWidth().height(1.dp).background(Brush.horizontalGradient(listOf(Color.Transparent, Gold.copy(alpha = .75f), Color.Transparent))))
+                        TopBar(
+                            tab = tab,
+                            onMenu = { tab = 2 },
+                            onBack = { tab = 0 },
+                            onSettings = { tab = 3 },
+                            onShare = shareApp,
+                            onCalendar = { historyFilter = 1 }
+                        )
                         when (tab) {
                             0 -> HomeScreen(selectedDay, monthLength, tasks, all, hijriLabel, onDay = { selectedDay = it }, onStart = { task ->
                                 pendingStart = task
                             })
-                            1 -> HistoryScreen(monthLength, all)
+                            1 -> HistoryScreen(monthLength, all, historyFilter, onFilter = { historyFilter = it })
                             2 -> ZikirListScreen(selectedDay, monthLength, all, onSelect = { selectedDay = it; tab = 0 })
                             else -> SettingsScreen(monthLength, { monthLength = it; selectedDay = selectedDay.coerceIn(1, it); getSharedPreferences("recep_settings", MODE_PRIVATE).edit().putInt("month_length", it).apply(); NotificationScheduler.scheduleAll(this@MainActivity) }, prayer, { prayer = it; saveCompletion(it, dua) }, dua, { dua = it; saveCompletion(prayer, it) },
                                 onExport = { exportBackup.launch("recep-ayi-zikirleri-yedek.json") },
@@ -210,42 +225,20 @@ class MainActivity : ComponentActivity() {
                                 },
                                 onDailyNotify = { dailyNotify = it; settingsPrefs.edit().putBoolean("notify_daily", it).apply(); NotificationScheduler.scheduleAll(this@MainActivity) },
                                 onIncompleteNotify = { incompleteNotify = it; settingsPrefs.edit().putBoolean("notify_incomplete", it).apply(); NotificationScheduler.scheduleAll(this@MainActivity) },
-                                onPreviousNotify = { previousNotify = it; settingsPrefs.edit().putBoolean("notify_previous", it).apply(); NotificationScheduler.scheduleAll(this@MainActivity) })
+                                onPreviousNotify = { previousNotify = it; settingsPrefs.edit().putBoolean("notify_previous", it).apply(); NotificationScheduler.scheduleAll(this@MainActivity) },
+                                onShare = shareApp)
                         }
                     }
                 }
-                pendingStart?.let { task ->
-                    AlertDialog(
-                        onDismissRequest = { pendingStart = null },
-                        containerColor = Color(0xFFFFF5E2),
-                        shape = RoundedCornerShape(26.dp),
-                        title = {
-                            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("☘", color = Emerald, fontSize = 42.sp)
-                                Spacer(Modifier.height(5.dp))
-                                Text("Zikri Başlattınız", color = Deep, fontSize = 21.sp,
-                                    fontWeight = FontWeight.Bold, fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
-                            }
-                        },
-                        text = {
-                            Text("Allah'ım! Bu zikirleri samimiyetle senin rızan için çekmeyi nasip eyle.",
-                                color = Ink, fontSize = 14.sp, textAlign = TextAlign.Center)
-                        },
-                        confirmButton = {
-                            Button(
-                                onClick = {
-                                    active = task
-                                    count = all.firstOrNull { p -> p.programDay == task.programDay && p.zikirIndex == task.zikirIndex }?.count ?: 0
-                                    undo = emptyList()
-                                    pendingStart = null
-                                },
-                                modifier = Modifier.fillMaxWidth().height(48.dp),
-                                shape = RoundedCornerShape(50.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = Emerald)
-                            ) { Text("TAMAM", color = Cream, fontWeight = FontWeight.Bold) }
-                        }
-                    )
-                }
+                pendingStart?.let { task -> StartDikrDialog(
+                    onDismiss = { pendingStart = null },
+                    onConfirm = {
+                        active = task
+                        count = all.firstOrNull { p -> p.programDay == task.programDay && p.zikirIndex == task.zikirIndex }?.count ?: 0
+                        undo = emptyList()
+                        pendingStart = null
+                    }
+                ) }
                 active?.let { task ->
                     var confirmComplete by remember(task) { mutableStateOf(false) }
                     var confirmReset by remember(task) { mutableStateOf(false) }
@@ -255,10 +248,10 @@ class MainActivity : ComponentActivity() {
                         Surface(modifier = Modifier.fillMaxSize(), color = Deep) {
                             Box(Modifier.fillMaxSize().background(Deep)) {
                                 Image(
-                                    painter = painterResource(id = R.drawable.mosque_courtyard),
+                                    painter = painterResource(id = R.drawable.mosque_night_portrait),
                                     contentDescription = "Gece ışıklarıyla aydınlatılmış cami mimarisi",
                                     contentScale = ContentScale.Crop,
-                                    modifier = Modifier.fillMaxWidth().height(560.dp)
+                                    modifier = Modifier.fillMaxSize()
                                 )
                                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x33000000), Color(0xD9062923), Deep))))
                             Column(
@@ -272,18 +265,20 @@ class MainActivity : ComponentActivity() {
                                         Spacer(Modifier.weight(1f))
                                         Text("RECEP AYI ZİKİRLERİ", color = Cream.copy(alpha = .75f), fontSize = 10.sp, letterSpacing = 1.5.sp)
                                     }
-                                    Spacer(Modifier.height(18.dp))
+                                    Spacer(Modifier.height(14.dp))
                                     Text("${task.programDay}. GÜN", color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                                    Text(task.name, color = Cream, fontSize = 27.sp, fontWeight = FontWeight.Bold, fontFamily = androidx.compose.ui.text.font.FontFamily.Serif, textAlign = TextAlign.Center)
+                                    Text(task.name, color = Cream, fontSize = 27.sp, fontWeight = FontWeight.Bold, fontFamily = Serif, textAlign = TextAlign.Center)
                                     Text("1000 ZİKİR HEDEFİ", color = Cream.copy(alpha = .65f), fontSize = 11.sp, letterSpacing = 1.5.sp)
                                 }
-                                Box(Modifier.size(270.dp), contentAlignment = Alignment.Center) {
+                                Box(Modifier.size(262.dp), contentAlignment = Alignment.Center) {
                                     CircularProgressIndicator(progress = { currentProgress }, modifier = Modifier.fillMaxSize(), color = Gold, trackColor = Cream.copy(alpha = .13f), strokeWidth = 13.dp)
-                                    Box(Modifier.size(236.dp).clip(CircleShape).background(Color(0xFF0D3B32)).border(1.dp, Gold.copy(alpha = .55f), CircleShape), contentAlignment = Alignment.Center) {
+                                    Box(Modifier.size(230.dp).clip(CircleShape).background(Color(0xFF0D3B32)).border(1.dp, Gold.copy(alpha = .55f), CircleShape), contentAlignment = Alignment.Center) {
                                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                            Text(count.toString(), color = Cream, fontSize = 62.sp, fontWeight = FontWeight.Light)
-                                            Text("/ 1000", color = Gold, fontSize = 18.sp, fontWeight = FontWeight.Medium)
-                                            Spacer(Modifier.height(5.dp))
+                                            Image(painter = painterResource(id = R.drawable.tesbih), contentDescription = null, modifier = Modifier.size(46.dp))
+                                            Spacer(Modifier.height(4.dp))
+                                            Text(count.toString(), color = Cream, fontSize = 54.sp, fontWeight = FontWeight.Light)
+                                            Text("/ 1000", color = Gold, fontSize = 17.sp, fontWeight = FontWeight.Medium)
+                                            Spacer(Modifier.height(4.dp))
                                             Text("KALAN ${(1000-count).coerceAtLeast(0)}", color = Cream.copy(alpha = .7f), fontSize = 10.sp, letterSpacing = 1.5.sp)
                                         }
                                     }
@@ -356,6 +351,7 @@ class MainActivity : ComponentActivity() {
                                             dailyNotify = restoredPrefs.getBoolean("notify_daily", true)
                                             incompleteNotify = restoredPrefs.getBoolean("notify_incomplete", true)
                                             previousNotify = restoredPrefs.getBoolean("notify_previous", true)
+                                            finishAcked = restoredPrefs.getBoolean("finish_acked", false)
                                             lifecycleScope.launch {
                                                 val restoredCompletion = dao.getCompletion() ?: CompletionRecord()
                                                 prayer = restoredCompletion.prayerDone
@@ -380,62 +376,71 @@ class MainActivity : ComponentActivity() {
                         }
                     })
                 }
-                if (showFinish || finished) {
-                    Dialog(onDismissRequest = { showFinish = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+                if (finishVisible) {
+                    Dialog(onDismissRequest = { }, properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)) {
                         Box(Modifier.fillMaxSize().background(Deep)) {
                             Image(
-                                    painter = painterResource(id = R.drawable.mosque_courtyard),
-                                    contentDescription = "Gün batımında cami silüeti",
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.fillMaxSize()
-                                )
-                            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x66062923), Color(0xB8062923), Color(0xF2062923)))))
+                                painter = painterResource(id = R.drawable.mosque_sunset_portrait),
+                                contentDescription = "Gün batımında cami silüeti",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x55062923), Color(0x99062923), Color(0xE6062923)))))
+                            GoldArchFrame(Modifier.fillMaxSize())
                             Column(
-                                Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 28.dp),
+                                Modifier.fillMaxSize().padding(horizontal = 26.dp, vertical = 30.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Spacer(Modifier.height(10.dp))
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Box(Modifier.size(112.dp).clip(RoundedCornerShape(30.dp))
-                                        .background(Color(0xEE07382E)).border(2.dp, Gold, RoundedCornerShape(30.dp)),
-                                        contentAlignment = Alignment.Center) {
-                                        Text("✓", color = Gold, fontSize = 66.sp, fontWeight = FontWeight.Light)
-                                    }
-                                    Spacer(Modifier.height(20.dp))
-                                    Text("$monthLength Gün Tamamlandı!", color = Gold, fontSize = 27.sp, fontWeight = FontWeight.Bold,
-                                        fontFamily = androidx.compose.ui.text.font.FontFamily.Serif, textAlign = TextAlign.Center)
-                                    Spacer(Modifier.height(14.dp))
+                                    Spacer(Modifier.height(6.dp))
+                                    ScallopMedallion(104.dp)
+                                    Spacer(Modifier.height(18.dp))
+                                    Text("$monthLength Gün Tamamlandı!", color = Color(0xFFE9C87C), fontSize = 26.sp, fontWeight = FontWeight.Bold,
+                                        fontFamily = Serif, textAlign = TextAlign.Center)
+                                    Spacer(Modifier.height(12.dp))
                                     Text("Recep ayı zikirlerini başarıyla tamamladınız.\nAllah kabul eylesin.",
-                                        color = Cream, fontSize = 16.sp, textAlign = TextAlign.Center, lineHeight = 24.sp)
+                                        color = Cream, fontSize = 15.sp, textAlign = TextAlign.Center, lineHeight = 23.sp)
                                 }
                                 Card(
                                     Modifier.fillMaxWidth(),
-                                    colors = CardDefaults.cardColors(containerColor = Color(0xFFF3E2C1)),
+                                    colors = CardDefaults.cardColors(containerColor = Color(0xFFF3E7CD)),
                                     shape = RoundedCornerShape(22.dp),
-                                    border = androidx.compose.foundation.BorderStroke(1.dp, Gold)
+                                    border = androidx.compose.foundation.BorderStroke(1.5.dp, Gold)
                                 ) {
-                                    Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text("Şükür Namazı (2 Rekât)", color = Deep, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Checkbox(prayer, { prayer = it; saveCompletion(it, dua) })
+                                            Image(painter = painterResource(id = R.drawable.praying_silhouette), contentDescription = null, modifier = Modifier.size(52.dp))
+                                            Spacer(Modifier.width(12.dp))
+                                            Text("Şükür Namazı\n(2 Rekât)", color = Deep, fontSize = 17.sp, fontWeight = FontWeight.Bold, lineHeight = 22.sp)
+                                        }
+                                        Spacer(Modifier.height(10.dp))
+                                        HorizontalDivider(color = Gold.copy(alpha = .6f))
+                                        Spacer(Modifier.height(6.dp))
+                                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                                            Checkbox(prayer, { prayer = it; saveCompletion(it, dua) }, colors = CheckboxDefaults.colors(checkedColor = Color(0xFF176447)))
                                             Text("Şükür namazını kıldım", color = Ink, fontSize = 13.sp)
                                         }
-                                        Divider(color = Gold.copy(alpha = .6f))
-                                        Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Checkbox(dua, { dua = it; saveCompletion(prayer, it) })
+                                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                                            Checkbox(dua, { dua = it; saveCompletion(prayer, it) }, colors = CheckboxDefaults.colors(checkedColor = Color(0xFF176447)))
                                             Text("Dua ettim", color = Ink, fontSize = 13.sp)
                                         }
+                                        Spacer(Modifier.height(4.dp))
+                                        Text("Ardından dua etmeyi unutmayın...", color = Ink.copy(alpha = .75f), fontSize = 12.sp, textAlign = TextAlign.Center)
                                     }
                                 }
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text("Rabbine sadakat, hayatına bereket getirir.", color = Cream.copy(alpha = .82f), fontSize = 11.sp)
-                                    Spacer(Modifier.height(14.dp))
+                                    Text("Rabbine sadakat, hayatına bereket getirir.", color = Cream.copy(alpha = .85f), fontSize = 11.sp)
+                                    Spacer(Modifier.height(12.dp))
                                     Button(
-                                        onClick = { showFinish = false },
+                                        onClick = {
+                                            showFinish = false
+                                            finishAcked = true
+                                            settingsPrefs.edit().putBoolean("finish_acked", true).apply()
+                                        },
                                         modifier = Modifier.fillMaxWidth().height(54.dp).shadow(6.dp, RoundedCornerShape(50.dp)),
                                         shape = RoundedCornerShape(50.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF176447), contentColor = Cream)
+                                        colors = ButtonDefaults.buttonColors(containerColor = ActionGreen, contentColor = Cream)
                                     ) { Text("TAMAM", fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp) }
                                 }
                             }
@@ -456,6 +461,261 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+// ───────────────────────── ÜST ÇUBUK ─────────────────────────
+@Composable private fun TopBar(
+    tab: Int,
+    onMenu: () -> Unit,
+    onBack: () -> Unit,
+    onSettings: () -> Unit,
+    onShare: () -> Unit,
+    onCalendar: () -> Unit
+) {
+    Row(
+        Modifier.fillMaxWidth().statusBarsPadding().height(64.dp)
+            .background(Brush.horizontalGradient(listOf(Deep, Color(0xFF124338), Deep)))
+            .padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (tab == 0) {
+            IconButton(onClick = onMenu) {
+                Icon(Icons.Outlined.Menu, contentDescription = "Zikir listesi", tint = Cream, modifier = Modifier.size(26.dp))
+            }
+        } else {
+            IconButton(onClick = onBack) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Geri", tint = Cream, modifier = Modifier.size(24.dp))
+            }
+        }
+        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+            if (tab == 0) {
+                Text("Recep Ayı", color = Cream, fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
+                    fontFamily = Serif, lineHeight = 19.sp)
+                Text("Zikirleri", color = Cream, fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
+                    fontFamily = Serif, lineHeight = 18.sp)
+            } else {
+                Text(
+                    when (tab) { 1 -> "Tarihçe"; 2 -> "Recep Ayı Zikirleri"; else -> "Ayarlar" },
+                    color = Cream, fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
+                    fontFamily = Serif, textAlign = TextAlign.Center
+                )
+            }
+        }
+        when (tab) {
+            0 -> IconButton(onClick = onSettings) {
+                Icon(Icons.Outlined.Settings, contentDescription = "Ayarlar", tint = Cream, modifier = Modifier.size(24.dp))
+            }
+            1 -> IconButton(onClick = onCalendar) {
+                Icon(Icons.Outlined.CalendarMonth, contentDescription = "Bu ay", tint = Cream, modifier = Modifier.size(22.dp))
+            }
+            2 -> IconButton(onClick = onShare) {
+                Icon(Icons.Outlined.Share, contentDescription = "Paylaş", tint = Cream, modifier = Modifier.size(22.dp))
+            }
+            else -> Spacer(Modifier.size(48.dp))
+        }
+    }
+    Box(Modifier.fillMaxWidth().height(1.dp).background(Brush.horizontalGradient(listOf(Color.Transparent, Gold.copy(alpha = .8f), Color.Transparent))))
+}
+
+// ───────────────────────── ORTAK GÖRSEL PARÇALAR ─────────────────────────
+
+/** Kemerli, altın çerçeveli mihrab paneli — referanstaki bugünün zikri kartı. */
+@Composable private fun ArchPanel(content: @Composable ColumnScope.() -> Unit) {
+    val shape = RoundedCornerShape(topStart = 84.dp, topEnd = 84.dp, bottomStart = 24.dp, bottomEnd = 24.dp)
+    Box(Modifier.fillMaxWidth()) {
+        Column(
+            Modifier.fillMaxWidth()
+                .clip(shape)
+                .background(Brush.verticalGradient(listOf(Color(0xF20C3A31), Color(0xF0062923))))
+                .border(2.dp, Gold.copy(alpha = .9f), shape)
+                .padding(horizontal = 16.dp, vertical = 18.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            content = content
+        )
+        Box(
+            Modifier.align(Alignment.TopCenter).offset(y = (-6).dp)
+                .size(11.dp).background(Gold, RoundedCornerShape(2.dp)).rotate(45f)
+        )
+    }
+}
+
+/** Altın çizgi–baklava–çizgi süsleme. */
+@Composable private fun OrnamentDivider(width: Dp = 120.dp) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.width(width / 2).height(1.dp).background(Gold))
+        Box(Modifier.padding(horizontal = 5.dp).size(6.dp).background(Gold, RoundedCornerShape(1.dp)).rotate(45f))
+        Box(Modifier.width(width / 2).height(1.dp).background(Gold))
+    }
+}
+
+/** Tam ekran altın kemer çerçeve: ince çift bordür, köşe süsleri ve mihrab kemeri. */
+@Composable private fun GoldArchFrame(modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val w = size.width
+        val h = size.height
+        val i1 = 9.dp.toPx()
+        drawRoundRect(Gold.copy(alpha = .9f), Offset(i1, i1), Size(w - i1 * 2, h - i1 * 2),
+            CornerRadius(16.dp.toPx()), style = Stroke(1.6.dp.toPx()))
+        val i2 = 14.dp.toPx()
+        drawRoundRect(Gold.copy(alpha = .4f), Offset(i2, i2), Size(w - i2 * 2, h - i2 * 2),
+            CornerRadius(11.dp.toPx()), style = Stroke(0.8.dp.toPx()))
+        // Köşe süsleri (içe bakan çeyrek daireler)
+        val r = 13.dp.toPx()
+        drawArc(Gold.copy(alpha = .75f), 0f, 90f, false, Offset(i2 - r, i2 - r), Size(r * 2, r * 2), style = Stroke(1.dp.toPx()))
+        drawArc(Gold.copy(alpha = .75f), 90f, 90f, false, Offset(w - i2 - r, i2 - r), Size(r * 2, r * 2), style = Stroke(1.dp.toPx()))
+        drawArc(Gold.copy(alpha = .75f), 180f, 90f, false, Offset(w - i2 - r, h - i2 - r), Size(r * 2, r * 2), style = Stroke(1.dp.toPx()))
+        drawArc(Gold.copy(alpha = .75f), 270f, 90f, false, Offset(i2 - r, h - i2 - r), Size(r * 2, r * 2), style = Stroke(1.dp.toPx()))
+        // Mihrab kemeri
+        val legX = i2 + 10.dp.toPx()
+        val legBottom = h * 0.64f
+        val legTop = h * 0.33f
+        val apexY = h * 0.115f
+        val path = Path().apply {
+            moveTo(legX, legBottom)
+            lineTo(legX, legTop)
+            cubicTo(legX, apexY, w * 0.5f - w * 0.17f, apexY, w * 0.5f, apexY + 9.dp.toPx())
+            cubicTo(w * 0.5f + w * 0.17f, apexY, w - legX, apexY, w - legX, legTop)
+            lineTo(w - legX, legBottom)
+        }
+        drawPath(path, Gold.copy(alpha = .95f), style = Stroke(1.6.dp.toPx(), cap = StrokeCap.Round))
+        // Kemer tepe süsü
+        val apex = Offset(w * 0.5f, apexY + 9.dp.toPx())
+        drawCircle(Gold, 3.5.dp.toPx(), apex)
+    }
+}
+
+/** Yeşil ilerleme halkası: krem pist, zümrüt geçişli yay, altın çerçeveli krem iç daire. */
+@Composable private fun DhikrRing(progress: Float, count: Int, size: Dp = 196.dp) {
+    Box(Modifier.size(size), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val stroke = 11.dp.toPx()
+            val pad = stroke / 2 + 1.dp.toPx()
+            val arcSize = Size(size.toPx() - pad * 2, size.toPx() - pad * 2)
+            drawArc(Color(0xCCF6EFDF), 0f, 360f, false, Offset(pad, pad), arcSize,
+                style = Stroke(stroke, cap = StrokeCap.Round))
+            if (progress > 0f) {
+                drawArc(
+                    Brush.sweepGradient(listOf(Color(0xFF8ED97A), Color(0xFF3FAE5C), Color(0xFF1E7A44), Color(0xFF8ED97A))),
+                    -90f, 360f * progress.coerceIn(0f, 1f), false, Offset(pad, pad), arcSize,
+                    style = Stroke(stroke, cap = StrokeCap.Round)
+                )
+            }
+        }
+        Box(
+            Modifier.size(size * 0.80f).clip(CircleShape)
+                .background(Color(0xFFF8EEDB)).border(2.dp, Gold, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Image(painter = painterResource(id = R.drawable.tesbih), contentDescription = null, modifier = Modifier.size(44.dp))
+                Spacer(Modifier.height(2.dp))
+                Text("$count / 1000", color = Deep, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+}
+
+/** Bitiş ekranındaki taraklı altın madalyon. */
+@Composable private fun ScallopMedallion(size: Dp = 104.dp) {
+    Box(Modifier.size(size), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val w = size.toPx()
+            val c = w / 2f
+            val ringR = w * 0.38f
+            val scallopR = w * 0.11f
+            val n = 12
+            for (i in 0 until n) {
+                val a = 2.0 * Math.PI * i / n
+                drawCircle(Gold, scallopR, Offset((c + ringR * cos(a)).toFloat(), (c + ringR * sin(a)).toFloat()))
+            }
+            drawCircle(Gold, ringR)
+            drawCircle(Color(0xFF176447), ringR * 0.93f)
+            drawArc(Gold.copy(alpha = .85f), 0f, 360f, false, Offset(c - ringR * 0.74f, c - ringR * 0.74f),
+                Size(ringR * 1.48f, ringR * 1.48f), style = Stroke(1.6.dp.toPx()))
+        }
+        Text("✓", color = Color(0xFFE9C87C), fontSize = 46.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+// ───────────────────────── AÇILIŞ / KARŞILAMA ─────────────────────────
+@Composable private fun WelcomeScreen(onContinue: () -> Unit) {
+    Box(Modifier.fillMaxSize().background(Deep)) {
+        Image(
+            painter = painterResource(id = R.drawable.mosque_night_portrait),
+            contentDescription = "Gece ışıklarıyla aydınlatılmış cami avlusu ve minareler",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+        Box(Modifier.fillMaxSize().background(
+            Brush.verticalGradient(listOf(Color(0xB3062923), Color(0x44062923), Color(0xF2062923)))
+        ))
+        GoldArchFrame(Modifier.fillMaxSize())
+        Column(
+            Modifier.fillMaxSize().padding(horizontal = 30.dp, vertical = 36.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(top = 46.dp)) {
+                Text("Recep Ayı", color = Color(0xFFE9C87C), fontSize = 36.sp, fontWeight = FontWeight.Bold,
+                    fontFamily = Serif, textAlign = TextAlign.Center, lineHeight = 42.sp)
+                Text("Zikirleri", color = Color(0xFFE9C87C), fontSize = 36.sp, fontWeight = FontWeight.Bold,
+                    fontFamily = Serif, textAlign = TextAlign.Center, lineHeight = 42.sp)
+                Spacer(Modifier.height(16.dp))
+                OrnamentDivider(150.dp)
+                Spacer(Modifier.height(16.dp))
+                Text("Rabbinize yaklaşmak için\nbir adım daha...", color = Cream, fontSize = 15.sp,
+                    textAlign = TextAlign.Center, lineHeight = 23.sp)
+            }
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("Recep ayının zikir yolculuğunu takip edin; ilerlemenizi ve eksiklerinizi güvenle kaydedin.",
+                    color = Cream.copy(alpha = .86f), fontSize = 12.sp, textAlign = TextAlign.Center, lineHeight = 18.sp)
+                Spacer(Modifier.height(12.dp))
+                Text("Bildirim izni yalnızca hatırlatmalar içindir. İzin vermeseniz de uygulamayı kullanabilirsiniz.",
+                    color = Cream.copy(alpha = .7f), fontSize = 10.sp, textAlign = TextAlign.Center, lineHeight = 15.sp)
+                Spacer(Modifier.height(20.dp))
+                Button(
+                    onClick = onContinue,
+                    modifier = Modifier.fillMaxWidth().height(54.dp).shadow(7.dp, RoundedCornerShape(50.dp)),
+                    shape = RoundedCornerShape(50.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = ActionGreen, contentColor = Cream)
+                ) { Text("BAŞLAYALIM", fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp) }
+            }
+        }
+    }
+}
+
+// ───────────────────────── ZİKİR BAŞLATMA ONAYI ─────────────────────────
+@Composable private fun StartDikrDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    Dialog(onDismissRequest = onDismiss) {
+        Card(
+            Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFFF7EFD9)),
+            shape = RoundedCornerShape(28.dp),
+            border = androidx.compose.foundation.BorderStroke(1.5.dp, Gold)
+        ) {
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Image(painter = painterResource(id = R.drawable.tesbih), contentDescription = null, modifier = Modifier.size(96.dp))
+                Spacer(Modifier.height(14.dp))
+                Text("Zikri Başlattınız", color = Deep, fontSize = 21.sp, fontWeight = FontWeight.Bold, fontFamily = Serif)
+                Spacer(Modifier.height(10.dp))
+                Text("Allah'ım! Bu zikirleri samimiyetle senin rızan için çekmeyi nasip eyle.",
+                    color = Ink, fontSize = 14.sp, textAlign = TextAlign.Center, lineHeight = 21.sp)
+                Spacer(Modifier.height(14.dp))
+                OrnamentDivider(130.dp)
+                Spacer(Modifier.height(18.dp))
+                Button(
+                    onClick = onConfirm,
+                    modifier = Modifier.fillMaxWidth().height(50.dp),
+                    shape = RoundedCornerShape(50.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = ActionGreen, contentColor = Cream)
+                ) { Text("Tamam", fontWeight = FontWeight.Bold, fontSize = 16.sp) }
+            }
+        }
+    }
+}
+
+// ───────────────────────── ANA SAYFA ─────────────────────────
 @Composable private fun HomeScreen(day: Int, monthLength: Int, tasks: List<Program.Task>, all: List<ZikirProgress>, dateLabel: String,
                       onDay: (Int) -> Unit, onStart: (Program.Task) -> Unit) {
     val total = all.sumOf { it.count }
@@ -469,6 +729,11 @@ class MainActivity : ComponentActivity() {
             (all.firstOrNull { it.programDay == task.programDay && it.zikirIndex == task.zikirIndex }?.count ?: 0) >= 1000
         }
     }
+    val primary = tasks.firstOrNull { t ->
+        (all.firstOrNull { it.programDay == t.programDay && it.zikirIndex == t.zikirIndex }?.count ?: 0) < 1000
+    } ?: tasks.last()
+    val primaryCount = all.firstOrNull { it.programDay == primary.programDay && it.zikirIndex == primary.zikirIndex }?.count ?: 0
+
     LazyColumn(
         Modifier.fillMaxSize().background(Cream),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -476,246 +741,219 @@ class MainActivity : ComponentActivity() {
     ) {
         item {
             Box(
-                Modifier.fillMaxWidth().height(570.dp)
+                Modifier.fillMaxWidth().height(560.dp)
                     .background(Deep)
             ) {
                 Image(
-                                    painter = painterResource(id = R.drawable.mosque_courtyard),
-                                    contentDescription = "Cami avlusu, kubbeler ve minareler",
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.fillMaxSize()
-                                )
+                    painter = painterResource(id = R.drawable.mosque_courtyard_day),
+                    contentDescription = "Cami avlusu, kubbeler ve minareler",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
                 Box(Modifier.fillMaxSize().background(
-                    Brush.verticalGradient(listOf(Color(0x22062923), Color(0x8F062923), Color(0xF2062923)))
+                    Brush.verticalGradient(listOf(Color(0x33062923), Color(0x99062923), Color(0xF2062923)))
                 ))
                 Column(
-                    Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 16.dp),
+                    Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Spacer(Modifier.height(5.dp))
-                    Text("✦  MÜBAREK RECEP AYI  ✦", color = Gold, fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp)
-                    Spacer(Modifier.height(9.dp))
-                    Text(dateLabel, color = Cream, fontSize = 14.sp,
-                        fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
-                    Spacer(Modifier.height(12.dp))
-                    Box(
-                        Modifier.clip(RoundedCornerShape(50.dp))
-                            .background(Color(0xFFF1DFB9))
-                            .border(1.dp, Gold, RoundedCornerShape(50.dp))
-                            .padding(horizontal = 22.dp, vertical = 8.dp)
-                    ) {
-                        Text("▦   Gün $day / $monthLength", color = Deep, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                    }
-                    Spacer(Modifier.height(18.dp))
-                    Box(
-                        Modifier.fillMaxWidth()
-                            .clip(RoundedCornerShape(topStart = 86.dp, topEnd = 86.dp, bottomStart = 26.dp, bottomEnd = 26.dp))
-                            .background(Brush.verticalGradient(listOf(Color(0xF20B3B32), Color(0xF0062923))))
-                            .border(2.dp, Gold.copy(alpha = .9f), RoundedCornerShape(topStart = 86.dp, topEnd = 86.dp, bottomStart = 26.dp, bottomEnd = 26.dp))
-                            .padding(horizontal = 16.dp, vertical = 17.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("BUGÜNÜN ZİKRİ", color = Gold, fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp)
-                            Spacer(Modifier.height(6.dp))
-                            tasks.forEachIndexed { index, task ->
-                                val n = all.firstOrNull { it.programDay == task.programDay && it.zikirIndex == task.zikirIndex }?.count ?: 0
-                                if (index > 0) Spacer(Modifier.height(10.dp))
-                                Text(task.name, color = Cream, fontSize = if (tasks.size > 1) 21.sp else 26.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
-                                    textAlign = TextAlign.Center)
-                                Text("1000 Defa", color = Cream.copy(alpha = .92f), fontSize = 16.sp)
-                                Spacer(Modifier.height(10.dp))
-                                Box(Modifier.size(if (tasks.size > 1) 142.dp else 174.dp), contentAlignment = Alignment.Center) {
-                                    CircularProgressIndicator(
-                                        progress = { (n / 1000f).coerceIn(0f, 1f) },
-                                        modifier = Modifier.fillMaxSize(),
-                                        color = Color(0xFF36B96E),
-                                        trackColor = Cream.copy(alpha = .26f),
-                                        strokeWidth = 10.dp
-                                    )
-                                    Box(
-                                        Modifier.size(if (tasks.size > 1) 122.dp else 150.dp)
-                                            .clip(CircleShape)
-                                            .background(Color(0xFFF8EEDB))
-                                            .border(2.dp, Gold, CircleShape),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                            Text("☘", color = Emerald, fontSize = 26.sp)
-                                            Text("$n / 1000", color = Deep, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                                        }
-                                    }
-                                }
-                                Spacer(Modifier.height(13.dp))
-                                Button(
-                                    onClick = { onStart(task) },
-                                    modifier = Modifier.fillMaxWidth(.94f).height(52.dp)
-                                        .shadow(5.dp, RoundedCornerShape(50.dp)),
-                                    shape = RoundedCornerShape(50.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF176447), contentColor = Cream)
-                                ) {
-                                    Text("▶   Zikre Başla", fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                                }
-                            }
+                    Text(dateLabel, color = Color(0xFFE9C87C), fontSize = 13.sp,
+                        fontFamily = Serif, letterSpacing = .5.sp)
+                    Spacer(Modifier.height(10.dp))
+                    ArchPanel {
+                        Text("Bugünün Zikri", color = Color(0xFFE9C87C), fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold, letterSpacing = .8.sp)
+                        Spacer(Modifier.height(6.dp))
+                        tasks.forEachIndexed { index, task ->
+                            val n = all.firstOrNull { it.programDay == task.programDay && it.zikirIndex == task.zikirIndex }?.count ?: 0
+                            if (index > 0) Spacer(Modifier.height(8.dp))
+                            Text(task.name, color = Cream, fontSize = if (tasks.size > 1) 21.sp else 27.sp,
+                                fontWeight = FontWeight.Bold, fontFamily = Serif, textAlign = TextAlign.Center)
+                            Text(if (tasks.size > 1) "$n / 1000" else "1000 Defa",
+                                color = Cream.copy(alpha = .92f), fontSize = if (tasks.size > 1) 14.sp else 16.sp)
                         }
                     }
                     Spacer(Modifier.height(12.dp))
-                    Text("Rabbinize yaklaşmak için bir adım daha…", color = Cream.copy(alpha = .9f),
-                        fontSize = 12.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
+                    Row(
+                        Modifier.clip(RoundedCornerShape(50.dp))
+                            .background(Color(0xFFF3E7CE))
+                            .border(1.dp, Gold, RoundedCornerShape(50.dp))
+                            .padding(horizontal = 16.dp, vertical = 7.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Outlined.CalendarMonth, contentDescription = null, tint = Deep, modifier = Modifier.size(15.dp))
+                        Spacer(Modifier.width(7.dp))
+                        Text("Gün $day / $monthLength", color = Deep, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Spacer(Modifier.height(14.dp))
+                    DhikrRing(progress = primaryCount / 1000f, count = primaryCount, size = 196.dp)
+                    Spacer(Modifier.height(14.dp))
+                    Button(
+                        onClick = { onStart(primary) },
+                        modifier = Modifier.fillMaxWidth(.94f).height(52.dp)
+                            .shadow(6.dp, RoundedCornerShape(50.dp)),
+                        shape = RoundedCornerShape(50.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = ActionGreen, contentColor = Cream)
+                    ) {
+                        Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("Zikre Başla", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+            // Referanstaki krem bağlama kartı
+            Card(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                colors = CardDefaults.cardColors(containerColor = CardCream),
+                shape = RoundedCornerShape(18.dp),
+                border = androidx.compose.foundation.BorderStroke(1.5.dp, Gold.copy(alpha = .8f))
+            ) {
+                Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Image(
+                        painter = painterResource(id = R.drawable.mosque_panorama),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.size(width = 74.dp, height = 56.dp).clip(RoundedCornerShape(10.dp))
+                            .border(1.dp, Gold.copy(alpha = .6f), RoundedCornerShape(10.dp))
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Text("Recep ayının bereketiyle\nRabbine daha yakın ol…",
+                        color = Deep, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, lineHeight = 19.sp)
                 }
             }
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Card(
-                    Modifier.weight(1f),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFCF5)),
-                    shape = RoundedCornerShape(16.dp),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, Gold.copy(alpha = .55f))
-                ) {
-                    Column(Modifier.padding(13.dp)) {
-                        Text("TOPLAM ZİKİR", color = Ink.copy(alpha = .65f), fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                        Text(total.toString(), color = Emerald, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
-                Card(
-                    Modifier.weight(1f),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFCF5)),
-                    shape = RoundedCornerShape(16.dp),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, Gold.copy(alpha = .55f))
-                ) {
-                    Column(Modifier.padding(13.dp)) {
-                        Text("TAMAMLANAN GÜN", color = Ink.copy(alpha = .65f), fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                        Text("$completedDays / $monthLength", color = Emerald, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
+                StatCard("TOPLAM ZİKİR", total.toString(), Modifier.weight(1f))
+                StatCard("TAMAMLANAN GÜN", "$completedDays / $monthLength", Modifier.weight(1f))
             }
+            Spacer(Modifier.height(8.dp))
             Card(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFCF5)),
+                colors = CardDefaults.cardColors(containerColor = CardCream),
                 shape = RoundedCornerShape(16.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, Gold.copy(alpha = .55f))
             ) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("◷", color = Emerald, fontSize = 25.sp)
+                    Icon(Icons.Outlined.Schedule, contentDescription = null, tint = Emerald, modifier = Modifier.size(24.dp))
                     Spacer(Modifier.width(11.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("ÖNCEKİ GÜNLERDEN EKSİK ZİKİR", color = Ink.copy(alpha = .7f), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                        Text("ÖNCEKİ GÜNLERDEN EKSİK ZİKİR", color = Ink.copy(alpha = .65f), fontSize = 9.sp, fontWeight = FontWeight.Bold)
                         Text("$missedTasks zikir kaydı tamamlanmayı bekliyor", color = Emerald, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
-            Spacer(Modifier.height(10.dp))
+        }
+    }
+}
+
+@Composable private fun StatCard(label: String, value: String, modifier: Modifier = Modifier) {
+    Card(
+        modifier,
+        colors = CardDefaults.cardColors(containerColor = CardCream),
+        shape = RoundedCornerShape(16.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Gold.copy(alpha = .55f))
+    ) {
+        Column(Modifier.padding(13.dp)) {
+            Text(label, color = Ink.copy(alpha = .65f), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+            Text(value, color = Emerald, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+// ───────────────────────── ZİKİR LİSTESİ ─────────────────────────
+@Composable private fun ZikirListScreen(currentDay: Int, monthLength: Int, all: List<ZikirProgress>, onSelect: (Int) -> Unit) {
+    LazyColumn(
+        Modifier.fillMaxSize().background(Cream).padding(horizontal = 12.dp),
+        contentPadding = PaddingValues(top = 16.dp, bottom = 0.dp)
+    ) {
+        item {
+            Text("$monthLength Günlük Zikir Listesi", color = Deep, fontSize = 17.sp,
+                fontWeight = FontWeight.Bold, fontFamily = Serif, modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp),
+                textAlign = TextAlign.Center)
+        }
+        items((1..monthLength).toList()) { day ->
+            val tasks = Program.tasksForDay(day, monthLength)
+            val progressValues = tasks.map { task ->
+                all.firstOrNull { it.programDay == task.programDay && it.zikirIndex == task.zikirIndex }?.count ?: 0
+            }
+            val dayDone = progressValues.all { it >= 1000 }
+            val started = progressValues.any { it > 0 }
+            val isToday = day == currentDay
             Card(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFEAD9B8)),
-                shape = RoundedCornerShape(18.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Gold)
-            ) {
-                Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("☾", color = Emerald, fontSize = 30.sp)
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text("Recep ayının bereketiyle", color = Deep, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        Text("Rabbine daha yakın ol…", color = Ink, fontSize = 12.sp)
+                Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = when {
+                        isToday && !dayDone -> Color(0xFFEAF3E3)
+                        else -> CardCream
                     }
-                    Text("✧", color = Gold, fontSize = 26.sp)
+                ),
+                shape = RoundedCornerShape(14.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp,
+                    if (dayDone) Gold.copy(alpha = .75f) else Color(0xFFEAE0CC))
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().clickable { onSelect(day) }.padding(horizontal = 10.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        Modifier.size(36.dp).clip(CircleShape)
+                            .background(if (dayDone) Color(0xFFE8D6A9) else Color(0xFFF3E9D6))
+                            .border(1.dp, Gold.copy(alpha = .7f), CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(day.toString(), color = Deep, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Spacer(Modifier.width(11.dp))
+                    Column(Modifier.weight(1f)) {
+                        tasks.forEachIndexed { index, task ->
+                            if (index > 0) Spacer(Modifier.height(5.dp))
+                            Text("1000 Defa", color = Ink.copy(alpha = .6f), fontSize = 10.sp)
+                            Text(task.name, color = Deep, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                    Spacer(Modifier.width(6.dp))
+                    StatusChip(
+                        done = dayDone,
+                        today = isToday,
+                        started = started
+                    )
                 }
             }
-            Spacer(Modifier.height(14.dp))
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Zikir günleri", color = Deep, fontSize = 17.sp, fontWeight = FontWeight.Bold,
-                    fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
-                Spacer(Modifier.weight(1f))
-                Text("Gün seçmek için Zikir Listesi'ni açın", color = Emerald.copy(alpha = .75f), fontSize = 10.sp)
-            }
-            Spacer(Modifier.height(8.dp))
         }
-    }
-}
-
-@Composable private fun WelcomeScreen(onContinue: () -> Unit) {
-    Box(Modifier.fillMaxSize().background(Deep)) {
-        Image(
-                                    painter = painterResource(id = R.drawable.mosque_courtyard),
-                                    contentDescription = "Gece ışıklarıyla aydınlatılmış cami avlusu ve minareler",
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.fillMaxSize()
-                                )
-        Box(Modifier.fillMaxSize().background(
-            Brush.verticalGradient(listOf(Color(0xA0062923), Color(0x33062923), Color(0xF0062923)))
-        ))
-        Column(
-            Modifier.fillMaxSize().padding(horizontal = 28.dp, vertical = 34.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween
-        ) {
+        item {
             Spacer(Modifier.height(12.dp))
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(
-                    Modifier.size(76.dp).clip(CircleShape)
-                        .background(Color(0xCC062923))
-                        .border(1.5.dp, Gold, CircleShape),
-                    contentAlignment = Alignment.Center
-                ) { Text("☾", color = Gold, fontSize = 45.sp) }
-                Spacer(Modifier.height(22.dp))
-                Text("RECEP AYI", color = Gold, fontSize = 16.sp, fontWeight = FontWeight.Bold, letterSpacing = 4.sp)
-                Text("Zikirleri", color = Cream, fontSize = 38.sp, fontWeight = FontWeight.Bold,
-                    fontFamily = androidx.compose.ui.text.font.FontFamily.Serif, textAlign = TextAlign.Center)
-                Spacer(Modifier.height(20.dp))
-                Box(Modifier.width(130.dp).height(1.dp).background(Gold))
-                Spacer(Modifier.height(18.dp))
-                Text("Rabbinize yaklaşmak için\nbir adım daha…", color = Cream, fontSize = 15.sp,
-                    textAlign = TextAlign.Center, lineHeight = 23.sp)
-            }
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Recep ayının zikir yolculuğunu takip edin; ilerlemenizi ve eksiklerinizi güvenle kaydedin.",
-                    color = Cream.copy(alpha = .86f), fontSize = 12.sp, textAlign = TextAlign.Center, lineHeight = 18.sp)
-                Spacer(Modifier.height(14.dp))
-                Text("Bildirim izni yalnızca hatırlatmalar içindir. İzin vermeseniz de uygulamayı kullanabilirsiniz.",
-                    color = Cream.copy(alpha = .7f), fontSize = 10.sp, textAlign = TextAlign.Center)
-                Spacer(Modifier.height(22.dp))
-                Button(
-                    onClick = onContinue,
-                    modifier = Modifier.fillMaxWidth().height(54.dp).shadow(7.dp, RoundedCornerShape(50.dp)),
-                    shape = RoundedCornerShape(50.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF176447), contentColor = Cream)
-                ) { Text("BAŞLAYALIM", fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp) }
+            Box(Modifier.fillMaxWidth().height(150.dp)) {
+                Image(
+                    painter = painterResource(id = R.drawable.mosque_panorama),
+                    contentDescription = "Cami silüeti",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Cream, Color(0x33062923)))))
             }
         }
     }
 }
 
-@Composable private fun MosqueBanner(title: String, subtitle: String, height: Dp = 170.dp) {
-    val shape = RoundedCornerShape(topStart = 66.dp, topEnd = 66.dp, bottomStart = 22.dp, bottomEnd = 22.dp)
+@Composable private fun StatusChip(done: Boolean, today: Boolean, started: Boolean) {
+    val (bg, fg, label) = when {
+        done -> Triple(ChipDoneBg, ChipDoneText, "✓ Tamamlandı")
+        today -> Triple(ChipTodayBg, Color.White, "▶ Bugün")
+        started -> Triple(ChipPendingBg, Ink.copy(alpha = .8f), "Devam ediyor")
+        else -> Triple(ChipPendingBg, ChipPendingText, "Bekliyor")
+    }
     Box(
-        Modifier.fillMaxWidth().height(height).shadow(8.dp, shape).clip(shape)
-            .border(1.5.dp, Gold.copy(alpha = .9f), shape)
+        Modifier.clip(RoundedCornerShape(50.dp)).background(bg)
+            .padding(horizontal = 10.dp, vertical = 6.dp)
     ) {
-        Image(
-            painter = painterResource(id = R.drawable.mosque_courtyard),
-            contentDescription = "Gece ışıklarıyla aydınlatılmış cami mimarisi",
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize()
-        )
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x18000000), Color(0x4D062923), Color(0xF2062923)))))
-        Column(Modifier.align(Alignment.BottomStart).padding(horizontal = 18.dp, vertical = 15.dp)) {
-            Text("✦  RECEP AYI  ✦", color = Gold, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-            Spacer(Modifier.height(4.dp))
-            Text(title, color = Cream, fontSize = 22.sp, fontWeight = FontWeight.Bold, fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
-            Box(Modifier.padding(top = 7.dp, bottom = 6.dp).width(48.dp).height(1.dp).background(Gold))
-            Text(subtitle, color = Cream.copy(alpha = .9f), fontSize = 11.sp)
-        }
+        Text(label, color = fg, fontSize = 9.5.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
-@Composable private fun HistoryScreen(monthLength: Int, all: List<ZikirProgress>) {
-    var filter by remember { mutableIntStateOf(0) }
+// ───────────────────────── TARİHÇE ─────────────────────────
+@Composable private fun HistoryScreen(monthLength: Int, all: List<ZikirProgress>, filter: Int, onFilter: (Int) -> Unit) {
     val now = Calendar.getInstance()
     val currentMonth = now.get(Calendar.MONTH)
     val currentYear = now.get(Calendar.YEAR)
@@ -749,41 +987,55 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    LazyColumn(Modifier.fillMaxSize().background(Cream).padding(horizontal = 16.dp), contentPadding = PaddingValues(top = 16.dp, bottom = 24.dp)) {
+    LazyColumn(
+        Modifier.fillMaxSize().background(Cream).padding(horizontal = 14.dp),
+        contentPadding = PaddingValues(top = 14.dp, bottom = 20.dp)
+    ) {
         item {
-            MosqueBanner("Zikir Yolculuğunuz", "Günlük ilerlemenizi ve tamamlanma durumunuzu takip edin.", 142.dp)
-            Spacer(Modifier.height(14.dp))
-        }
-        item {
-            Spacer(Modifier.height(4.dp))
-            Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Brush.verticalGradient(listOf(Color(0xFF164D40), Deep))).border(1.dp, Gold.copy(alpha = .65f), RoundedCornerShape(22.dp)).padding(16.dp)) {
-                Column {
-                    Text("GENEL İLERLEME", color = Gold, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
-                    Text("$completedDays / $monthLength gün tamamlandı", color = Cream, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.height(9.dp))
-                    LinearProgressIndicator(progress = { completedDays / monthLength.toFloat() }, modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape), color = Gold, trackColor = Cream.copy(alpha = .2f))
-                    Spacer(Modifier.height(13.dp))
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Column { Text("TOPLAM ZİKİR", color = Cream.copy(alpha = .65f), fontSize = 9.sp); Text(total.toString(), color = Cream, fontSize = 20.sp, fontWeight = FontWeight.Bold) }
-                        Column { Text("EKSİK ZİKİR", color = Cream.copy(alpha = .65f), fontSize = 9.sp); Text(pendingTasks.toString(), color = Gold, fontSize = 20.sp, fontWeight = FontWeight.Bold) }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("Tüm Geçmiş", "Bu Ay", "Bu Yıl").forEachIndexed { index, label ->
+                    val selected = filter == index
+                    Box(
+                        Modifier.clip(RoundedCornerShape(50.dp))
+                            .background(if (selected) Emerald else CardCream)
+                            .border(1.dp, if (selected) Emerald else Gold.copy(alpha = .65f), RoundedCornerShape(50.dp))
+                            .clickable { onFilter(index) }
+                            .padding(horizontal = 15.dp, vertical = 8.dp)
+                    ) {
+                        Text(label, fontSize = 11.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                            color = if (selected) Cream else Ink)
                     }
                 }
             }
-            Spacer(Modifier.height(16.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("Tüm Geçmiş", "Bu Ay", "Bu Yıl").forEachIndexed { index, label ->
-                    FilterChip(selected = filter == index, onClick = { filter = index },
-                        label = { Text(label, fontSize = 11.sp) }, modifier = Modifier.weight(1f),
-                        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Emerald,
-                            selectedLabelColor = Cream, containerColor = Color(0xFFECE1CB), labelColor = Ink))
+            Spacer(Modifier.height(12.dp))
+            Card(
+                Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = CardCream),
+                shape = RoundedCornerShape(14.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Gold.copy(alpha = .6f))
+            ) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("GÜN", color = Ink.copy(alpha = .6f), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                        Text("$completedDays / $monthLength", color = Emerald, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Box(Modifier.width(1.dp).height(30.dp).background(Gold.copy(alpha = .5f)))
+                    Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                        Text("TOPLAM ZİKİR", color = Ink.copy(alpha = .6f), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                        Text(total.toString(), color = Emerald, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Box(Modifier.width(1.dp).height(30.dp).background(Gold.copy(alpha = .5f)))
+                    Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                        Text("EKSİK", color = Ink.copy(alpha = .6f), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                        Text(pendingTasks.toString(), color = Color(0xFFB07A2E), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    }
                 }
             }
             Spacer(Modifier.height(12.dp))
-            Text("Günlük geçmiş", color = Deep, fontSize = 19.sp, fontWeight = FontWeight.Bold, fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
         }
         if (visibleDays.isEmpty()) {
             item {
-                Card(Modifier.fillMaxWidth().padding(vertical = 10.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFCF5))) {
+                Card(Modifier.fillMaxWidth().padding(vertical = 10.dp), colors = CardDefaults.cardColors(containerColor = CardCream)) {
                     Text(if (filter == 1) "Bu ay için tamamlanma kaydı bulunmuyor." else "Bu yıl için tamamlanma kaydı bulunmuyor.",
                         modifier = Modifier.fillMaxWidth().padding(20.dp), color = Ink.copy(alpha = .7f), textAlign = TextAlign.Center)
                 }
@@ -795,227 +1047,308 @@ class MainActivity : ComponentActivity() {
                 task to all.firstOrNull { it.programDay == task.programDay && it.zikirIndex == task.zikirIndex }
             }
             val done = progressRows.all { (it.second?.count ?: 0) >= 1000 }
-            Card(Modifier.fillMaxWidth().padding(vertical = 5.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFCF5)),
-                shape = RoundedCornerShape(18.dp), border = androidx.compose.foundation.BorderStroke(1.dp, if (done) Gold.copy(alpha = .7f) else Color(0xFFE7DDCA))) {
-                Column(Modifier.padding(14.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(38.dp).clip(CircleShape).background(if (done) Emerald else Color(0xFFE9DFC9)), contentAlignment = Alignment.Center) {
-                            Text(if (done) "✓" else day.toString(), color = if (done) Gold else Emerald, fontWeight = FontWeight.Bold)
-                        }
-                        Spacer(Modifier.width(10.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text("$day. Gün", color = Deep, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                            Text(if (done) "Tamamlandı" else if (progressRows.any { (it.second?.count ?: 0) > 0 }) "Devam ediyor / eksik" else "Başlanmadı",
-                                color = if (done) Emerald else Ink.copy(alpha = .65f), fontSize = 11.sp)
-                        }
-                        val lastCompleted = progressRows.mapNotNull { it.second?.completedAt }.maxOrNull()
-                        Text(lastCompleted?.let { dateFormat.format(Date(it)) } ?: "—", color = Ink.copy(alpha = .7f), fontSize = 10.sp)
-                    }
-                    Spacer(Modifier.height(10.dp))
-                    progressRows.forEach { (task, progress) ->
-                        val n = progress?.count ?: 0
-                        Text(task.name, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
-                        Spacer(Modifier.height(4.dp))
-                        LinearProgressIndicator(progress = { (n / 1000f).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape), color = Emerald, trackColor = Color(0xFFE8DFC9))
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("$n / 1000", color = Emerald, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                            Text("Kalan ${(1000-n).coerceAtLeast(0)}", color = Ink.copy(alpha = .65f), fontSize = 10.sp)
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable private fun ZikirListScreen(currentDay: Int, monthLength: Int, all: List<ZikirProgress>, onSelect: (Int) -> Unit) {
-    LazyColumn(
-        Modifier.fillMaxSize().background(Cream).padding(horizontal = 14.dp),
-        contentPadding = PaddingValues(top = 12.dp, bottom = 22.dp)
-    ) {
-        item {
-            MosqueBanner("Recep Ayı Zikir Programı", "Her gün bir adım, her adımda istikrar.", 146.dp)
-            Spacer(Modifier.height(12.dp))
+            val started = progressRows.any { (it.second?.count ?: 0) > 0 }
             Card(
-                Modifier.fillMaxWidth().padding(bottom = 10.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFCF5)),
-                shape = RoundedCornerShape(18.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Gold.copy(alpha = .65f))
+                Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                colors = CardDefaults.cardColors(containerColor = CardCream),
+                shape = RoundedCornerShape(16.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, if (done) Gold.copy(alpha = .7f) else Color(0xFFEAE0CC))
             ) {
-                Column(Modifier.fillMaxWidth().padding(15.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("$monthLength Günlük Zikir Listesi", color = Deep, fontSize = 17.sp,
-                        fontWeight = FontWeight.Bold, fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
-                    Spacer(Modifier.height(4.dp))
-                    Text("Her zikir 1000 defa okunur.", color = Ink.copy(alpha = .68f), fontSize = 11.sp)
-                }
-            }
-        }
-        items((1..monthLength).toList()) { day ->
-            val tasks = Program.tasksForDay(day, monthLength)
-            val progressValues = tasks.map { task ->
-                all.firstOrNull { it.programDay == task.programDay && it.zikirIndex == task.zikirIndex }?.count ?: 0
-            }
-            val dayDone = progressValues.all { it >= 1000 }
-            val started = progressValues.any { it > 0 }
-            Card(
-                Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                colors = CardDefaults.cardColors(containerColor = if ((started || day == currentDay) && !dayDone) Color(0xFFE5EBCF) else Color(0xFFFFFCF5)),
-                shape = RoundedCornerShape(15.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, if (dayDone) Gold.copy(alpha = .75f) else Color(0xFFE8DDC8))
-            ) {
-                Row(
-                    Modifier.fillMaxWidth().clickable { onSelect(day) }.padding(horizontal = 10.dp, vertical = 11.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.Top) {
                     Box(
                         Modifier.size(38.dp).clip(CircleShape)
-                            .background(if (dayDone) Color(0xFFE8D6A9) else Color(0xFFF0E3C9))
-                            .border(1.dp, Gold.copy(alpha = .65f), CircleShape),
+                            .background(if (done) Color(0xFF2E7D4F) else if (started) Color(0xFFE8D6A9) else Color(0xFFF3E9D6))
+                            .border(1.dp, if (done) Color(0xFF2E7D4F) else Gold.copy(alpha = .6f), CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(if (dayDone) "✓" else day.toString(), color = Deep, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        if (done) Text("✓", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                        else Text(day.toString(), color = Deep, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                     }
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.width(11.dp))
                     Column(Modifier.weight(1f)) {
-                        tasks.forEachIndexed { index, task ->
-                            if (tasks.size > 1) Text("$day. Gün • ${index + 1}. zikir", color = Ink.copy(alpha = .65f), fontSize = 9.sp)
-                            Text(task.name, color = Deep, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                            Text("1000 Defa", color = Ink.copy(alpha = .7f), fontSize = 10.sp)
-                            if (index < tasks.lastIndex) Spacer(Modifier.height(4.dp))
+                        Text("$day. Gün", color = Deep, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        Spacer(Modifier.height(3.dp))
+                        progressRows.forEach { (task, progress) ->
+                            val n = progress?.count ?: 0
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(task.name, color = Color(0xFF2E7D4F), fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                                Spacer(Modifier.width(6.dp))
+                                Text("1000 Defa", color = Ink.copy(alpha = .6f), fontSize = 10.sp)
+                            }
+                            if (n < 1000) {
+                                Text("Çekilen $n • Kalan ${1000 - n}", color = Ink.copy(alpha = .6f), fontSize = 10.sp)
+                            }
+                            Spacer(Modifier.height(4.dp))
+                        }
+                        if (!done && !started) {
+                            Text("Başlanmadı", color = Ink.copy(alpha = .55f), fontSize = 10.sp)
                         }
                     }
-                    Spacer(Modifier.width(5.dp))
-                    Box(
-                        Modifier.clip(RoundedCornerShape(50.dp))
-                            .background(if (dayDone) Color(0xFFD7E9C8) else if (started) Color(0xFFD7E9C8) else Color(0xFFEDE4D4))
-                            .padding(horizontal = 9.dp, vertical = 6.dp)
-                    ) {
-                        Text(
-                            if (dayDone) "✓ Tamamlandı" else if (day == currentDay) "● Bugün" else if (started) "Devam ediyor" else "Bekliyor",
-                            color = if (dayDone || started) Color(0xFF205B3D) else Ink.copy(alpha = .78f),
-                            fontSize = 9.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
+                    Spacer(Modifier.width(6.dp))
+                    val lastCompleted = progressRows.mapNotNull { it.second?.completedAt }.maxOrNull()
+                    Text(
+                        lastCompleted?.let { dateFormat.format(Date(it)) } ?: "—",
+                        color = Ink.copy(alpha = .65f), fontSize = 10.sp,
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
+                }
+            }
+        }
+        item {
+            Spacer(Modifier.height(14.dp))
+            Box(
+                Modifier.fillMaxWidth().height(140.dp)
+                    .clip(RoundedCornerShape(18.dp))
+                    .border(1.5.dp, Gold.copy(alpha = .85f), RoundedCornerShape(18.dp))
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.mosque_panorama),
+                    contentDescription = "Cami silüeti",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xB3062923), Color(0x99062923)))))
+                Column(
+                    Modifier.fillMaxSize().padding(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text("Rabbine sadakat,\nhayatına bereket getirir.",
+                        color = Cream, fontSize = 15.sp, textAlign = TextAlign.Center,
+                        fontFamily = Serif, lineHeight = 22.sp)
                 }
             }
         }
     }
 }
 
+// ───────────────────────── AYARLAR ─────────────────────────
 @Composable private fun SettingsScreen(monthLength: Int, setMonthLength: (Int) -> Unit, prayer: Boolean, setPrayer: (Boolean) -> Unit,
                                        dua: Boolean, setDua: (Boolean) -> Unit, onExport: () -> Unit, onImport: () -> Unit,
                                        dailyNotify: Boolean, incompleteNotify: Boolean, previousNotify: Boolean,
                                        hijriOffset: Int, onHijriOffset: (Int) -> Unit,
                                        dailyTime: String, incompleteTime: String, previousTime: String,
                                        onSaveTimes: (String, String, String) -> Unit,
-                                       onDailyNotify: (Boolean) -> Unit, onIncompleteNotify: (Boolean) -> Unit, onPreviousNotify: (Boolean) -> Unit) {
+                                       onDailyNotify: (Boolean) -> Unit, onIncompleteNotify: (Boolean) -> Unit, onPreviousNotify: (Boolean) -> Unit,
+                                       onShare: () -> Unit) {
     var dailyTimeText by remember(dailyTime) { mutableStateOf(dailyTime) }
     var incompleteTimeText by remember(incompleteTime) { mutableStateOf(incompleteTime) }
     var previousTimeText by remember(previousTime) { mutableStateOf(previousTime) }
-    val cardColors = CardDefaults.cardColors(containerColor = Color(0xFFFFFCF5))
-    Column(Modifier.fillMaxSize().background(Cream).verticalScroll(rememberScrollState()).padding(14.dp)) {
-        MosqueBanner("Kişisel Ayarlar", "Hatırlatmalarınızı ve zikir tercihlerinizi düzenleyin.", 142.dp)
-        Spacer(Modifier.height(14.dp))
-        Card(Modifier.fillMaxWidth(), colors = cardColors, shape = RoundedCornerShape(18.dp),
-            border = androidx.compose.foundation.BorderStroke(1.dp, Gold.copy(alpha = .55f))) {
-            Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                Text("♟  Bildirim Ayarları", color = Deep, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(8.dp))
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Günlük Zikir Bildirimi", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                        Text("Her gün hatırlatma gönder", color = Ink.copy(alpha = .68f), fontSize = 11.sp)
-                    }
-                    Switch(dailyNotify, onDailyNotify)
+    var notifyExpanded by remember { mutableStateOf(true) }
+    var calendarExpanded by remember { mutableStateOf(false) }
+    var completionExpanded by remember { mutableStateOf(false) }
+    var backupExpanded by remember { mutableStateOf(false) }
+    var showAbout by remember { mutableStateOf(false) }
+    val cardColors = CardDefaults.cardColors(containerColor = CardCream)
+    val goldBorder = androidx.compose.foundation.BorderStroke(1.5.dp, Gold.copy(alpha = .7f))
+
+    Column(Modifier.fillMaxSize().background(Cream).verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 14.dp)) {
+        // ── Bildirim Ayarları (referans kartı) ──
+        Card(Modifier.fillMaxWidth(), colors = cardColors, shape = RoundedCornerShape(18.dp), border = goldBorder) {
+            Column {
+                Row(
+                    Modifier.fillMaxWidth().clickable { notifyExpanded = !notifyExpanded }
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Outlined.Notifications, contentDescription = null, tint = Emerald, modifier = Modifier.size(21.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Text("Bildirim Ayarları", color = Deep, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    val rot by animateFloatAsState(if (notifyExpanded) 180f else 0f, label = "notifyChevron")
+                    Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = null, tint = Ink.copy(alpha = .6f),
+                        modifier = Modifier.size(22.dp).rotate(rot))
                 }
-                Divider(color = Color(0xFFE7DCC7))
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Eksik Zikir Hatırlatması", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                        Text("Çekilmeyen günler için bildirim gönder", color = Ink.copy(alpha = .68f), fontSize = 11.sp)
+                AnimatedVisibility(visible = notifyExpanded) {
+                    Column(Modifier.fillMaxWidth()) {
+                        HorizontalDivider(color = Color(0xFFEAE0CC))
+                        NotifySwitchRow("Günlük Zikir Bildirimi", "Her gün hatırlatma gönder", dailyNotify, onDailyNotify)
+                        HorizontalDivider(color = Color(0xFFEAE0CC))
+                        NotifySwitchRow("Eksik Zikir Hatırlatması", "Çekilmeyen günler için bildirim gönder", incompleteNotify, onIncompleteNotify)
+                        HorizontalDivider(color = Color(0xFFEAE0CC))
+                        NotifySwitchRow("Yarım Kalan Zikir Bildirimi", "İkinci vakitte hatırlat", previousNotify, onPreviousNotify)
                     }
-                    Switch(incompleteNotify, onIncompleteNotify)
-                }
-                Divider(color = Color(0xFFE7DCC7))
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Yarım Kalan Zikir Bildirimi", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                        Text("İkinci vakitte hatırlat", color = Ink.copy(alpha = .68f), fontSize = 11.sp)
-                    }
-                    Switch(previousNotify, onPreviousNotify)
                 }
             }
         }
         Spacer(Modifier.height(12.dp))
-        Card(Modifier.fillMaxWidth(), colors = cardColors, shape = RoundedCornerShape(18.dp),
-            border = androidx.compose.foundation.BorderStroke(1.dp, Gold.copy(alpha = .55f))) {
+        // ── Hatırlatma Saatleri ──
+        Card(Modifier.fillMaxWidth(), colors = cardColors, shape = RoundedCornerShape(18.dp), border = goldBorder) {
             Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                Text("◷  Hatırlatma Saatleri", color = Deep, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Outlined.Schedule, contentDescription = null, tint = Emerald, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("Hatırlatma Saatleri", color = Deep, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                }
                 Text("Saatleri 24 saat biçiminde girin (SS:DD).", color = Ink.copy(alpha = .68f), fontSize = 11.sp)
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(10.dp))
                 OutlinedTextField(value = dailyTimeText, onValueChange = { dailyTimeText = it }, label = { Text("Günlük zikir") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = incompleteTimeText, onValueChange = { incompleteTimeText = it }, label = { Text("Eksik zikir") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = previousTimeText, onValueChange = { previousTimeText = it }, label = { Text("Yarım kalan zikir") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(8.dp))
+                OutlinedTextField(value = incompleteTimeText, onValueChange = { incompleteTimeText = it }, label = { Text("Eksik zikir") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(value = previousTimeText, onValueChange = { previousTimeText = it }, label = { Text("Yarım kalan zikir") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                Spacer(Modifier.height(12.dp))
                 Button(onClick = { onSaveTimes(dailyTimeText, incompleteTimeText, previousTimeText) },
                     modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(50.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Emerald)) {
+                    colors = ButtonDefaults.buttonColors(containerColor = ActionGreen)) {
                     Text("SAATLERİ KAYDET", fontWeight = FontWeight.Bold)
                 }
             }
         }
-        Spacer(Modifier.height(12.dp))
-        Card(Modifier.fillMaxWidth(), colors = cardColors, shape = RoundedCornerShape(18.dp),
-            border = androidx.compose.foundation.BorderStroke(1.dp, Gold.copy(alpha = .55f))) {
-            Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                Text("☾  Takvim Ayarları", color = Deep, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(7.dp))
-                Text("Hicrî tarih düzeltmesi", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                Text("Cihazın yerel Hicrî hesabını gerektiğinde düzeltin.", color = Ink.copy(alpha = .68f), fontSize = 11.sp)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    (-2..2).forEach { offset ->
-                        FilterChip(selected = hijriOffset == offset, onClick = { onHijriOffset(offset) },
-                            label = { Text(if (offset > 0) "+$offset" else offset.toString(), fontSize = 11.sp) })
+        Spacer(Modifier.height(16.dp))
+        Text("Uygulama Ayarları", color = Ink.copy(alpha = .7f), fontSize = 12.sp,
+            fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 6.dp, bottom = 8.dp))
+        // ── Uygulama ayarları satırları ──
+        Card(Modifier.fillMaxWidth(), colors = cardColors, shape = RoundedCornerShape(18.dp), border = goldBorder) {
+            Column {
+                ExpandableSettingsRow(
+                    icon = Icons.Outlined.CalendarMonth,
+                    title = "Takvim Ayarları",
+                    value = "Hicrî ${if (hijriOffset >= 0) "+$hijriOffset" else "$hijriOffset"} • $monthLength Gün",
+                    expanded = calendarExpanded,
+                    onToggle = { calendarExpanded = !calendarExpanded }
+                ) {
+                    Text("Hicrî tarih düzeltmesi", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                    Text("Cihazın yerel Hicrî hesabını gerektiğinde düzeltin.", color = Ink.copy(alpha = .68f), fontSize = 11.sp)
+                    Spacer(Modifier.height(8.dp))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        (-2..2).forEach { offset ->
+                            FilterChip(selected = hijriOffset == offset, onClick = { onHijriOffset(offset) },
+                                label = { Text(if (offset > 0) "+$offset" else offset.toString(), fontSize = 11.sp) },
+                                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Emerald, selectedLabelColor = Cream))
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    Text("Recep ayının uzunluğu", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                    Spacer(Modifier.height(6.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(selected = monthLength == 29, onClick = { setMonthLength(29) }, label = { Text("29 Gün") },
+                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Emerald, selectedLabelColor = Cream))
+                        FilterChip(selected = monthLength == 30, onClick = { setMonthLength(30) }, label = { Text("30 Gün") },
+                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Emerald, selectedLabelColor = Cream))
                     }
                 }
-                Spacer(Modifier.height(8.dp))
-                Text("Recep ayının uzunluğu", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = monthLength == 29, onClick = { setMonthLength(29) }, label = { Text("29 Gün") })
-                    FilterChip(selected = monthLength == 30, onClick = { setMonthLength(30) }, label = { Text("30 Gün") })
+                HorizontalDivider(color = Color(0xFFEAE0CC))
+                ExpandableSettingsRow(
+                    icon = Icons.Outlined.CheckCircle,
+                    title = "Tamamlanma Görevleri",
+                    value = "${(if (prayer) 1 else 0) + (if (dua) 1 else 0)} / 2",
+                    expanded = completionExpanded,
+                    onToggle = { completionExpanded = !completionExpanded }
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(prayer, setPrayer, colors = CheckboxDefaults.colors(checkedColor = Color(0xFF176447)))
+                        Text("İki rekât şükür namazı", color = Ink, fontSize = 13.sp)
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(dua, setDua, colors = CheckboxDefaults.colors(checkedColor = Color(0xFF176447)))
+                        Text("Dua", color = Ink, fontSize = 13.sp)
+                    }
                 }
+                HorizontalDivider(color = Color(0xFFEAE0CC))
+                ExpandableSettingsRow(
+                    icon = Icons.Outlined.Save,
+                    title = "Yedekleme",
+                    expanded = backupExpanded,
+                    onToggle = { backupExpanded = !backupExpanded }
+                ) {
+                    Text("Zikir ilerlemenizi ve tamamlanma kayıtlarınızı yedekleyin.", color = Ink.copy(alpha = .7f), fontSize = 11.sp)
+                    Spacer(Modifier.height(10.dp))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = onExport, modifier = Modifier.weight(1f),
+                            colors = ButtonDefaults.buttonColors(containerColor = ActionGreen)) { Text("Yedek Oluştur", fontSize = 11.sp) }
+                        OutlinedButton(onClick = onImport, modifier = Modifier.weight(1f),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, Gold.copy(alpha = .7f))) { Text("Geri Yükle", fontSize = 11.sp) }
+                    }
+                }
+                HorizontalDivider(color = Color(0xFFEAE0CC))
+                StaticSettingsRow(icon = Icons.Outlined.Info, title = "Hakkında", onClick = { showAbout = true }, trailingInfo = true)
+                HorizontalDivider(color = Color(0xFFEAE0CC))
+                StaticSettingsRow(icon = Icons.Outlined.Share, title = "Uygulamayı Paylaş", onClick = onShare)
             }
         }
-        Spacer(Modifier.height(12.dp))
-        Card(Modifier.fillMaxWidth(), colors = cardColors, shape = RoundedCornerShape(18.dp),
-            border = androidx.compose.foundation.BorderStroke(1.dp, Gold.copy(alpha = .55f))) {
-            Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                Text("✓  Tamamlanma Görevleri", color = Deep, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(prayer, setPrayer)
-                    Text("İki rekât şükür namazı", color = Ink, fontSize = 13.sp)
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(dua, setDua)
-                    Text("Dua", color = Ink, fontSize = 13.sp)
-                }
-            }
+        Spacer(Modifier.height(24.dp))
+    }
+
+    if (showAbout) {
+        AlertDialog(
+            onDismissRequest = { showAbout = false },
+            containerColor = Color(0xFFF7EFD9),
+            title = { Text("Hakkında", color = Deep, fontWeight = FontWeight.Bold, fontFamily = Serif) },
+            text = {
+                Text("Recep Ayı Zikirleri\nSürüm 1.0.0\n\nRecep ayında 30 günlük zikir programınızı takip etmenizi sağlayan, tamamen çevrimdışı çalışan uygulama.",
+                    color = Ink, lineHeight = 21.sp)
+            },
+            confirmButton = { TextButton(onClick = { showAbout = false }) { Text("TAMAM", color = Emerald, fontWeight = FontWeight.Bold) } }
+        )
+    }
+}
+
+@Composable private fun NotifySwitchRow(title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable { onChange(!checked) }.padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+            Text(subtitle, color = Ink.copy(alpha = .68f), fontSize = 11.sp)
         }
-        Spacer(Modifier.height(12.dp))
-        Card(Modifier.fillMaxWidth(), colors = cardColors, shape = RoundedCornerShape(18.dp),
-            border = androidx.compose.foundation.BorderStroke(1.dp, Gold.copy(alpha = .55f))) {
-            Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                Text("⇧  Yedekleme", color = Deep, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                Text("Zikir ilerlemenizi ve tamamlanma kayıtlarınızı yedekleyin.", color = Ink.copy(alpha = .7f), fontSize = 11.sp)
-                Spacer(Modifier.height(10.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = onExport, modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(containerColor = Emerald)) { Text("Yedek Oluştur", fontSize = 11.sp) }
-                    OutlinedButton(onClick = onImport, modifier = Modifier.weight(1f)) { Text("Geri Yükle", fontSize = 11.sp) }
-                }
+        Spacer(Modifier.width(10.dp))
+        Switch(
+            checked = checked,
+            onCheckedChange = onChange,
+            colors = SwitchDefaults.colors(
+                checkedTrackColor = Color(0xFF2E7D4F),
+                checkedThumbColor = Cream,
+                uncheckedTrackColor = Color(0xFFD9D3C4),
+                uncheckedThumbColor = Color(0xFFFFFCF5),
+                uncheckedBorderColor = Color(0xFFC9C2B0)
+            )
+        )
+    }
+}
+
+@Composable private fun ExpandableSettingsRow(
+    icon: ImageVector,
+    title: String,
+    value: String? = null,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Column {
+        Row(
+            Modifier.fillMaxWidth().clickable { onToggle() }.padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(icon, contentDescription = null, tint = Emerald, modifier = Modifier.size(21.dp))
+            Spacer(Modifier.width(12.dp))
+            Text(title, color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+            if (value != null) {
+                Text(value, color = Ink.copy(alpha = .6f), fontSize = 11.5.sp)
+                Spacer(Modifier.width(6.dp))
             }
+            val rot by animateFloatAsState(if (expanded) 180f else 0f, label = "rowChevron")
+            Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = null, tint = Ink.copy(alpha = .6f),
+                modifier = Modifier.size(22.dp).rotate(rot))
         }
-        Spacer(Modifier.height(20.dp))
+        AnimatedVisibility(visible = expanded) {
+            Column(Modifier.fillMaxWidth().padding(start = 49.dp, end = 16.dp, bottom = 14.dp), content = content)
+        }
+    }
+}
+
+@Composable private fun StaticSettingsRow(icon: ImageVector, title: String, onClick: () -> Unit, trailingInfo: Boolean = false) {
+    Row(
+        Modifier.fillMaxWidth().clickable { onClick() }.padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(icon, contentDescription = null, tint = Emerald, modifier = Modifier.size(21.dp))
+        Spacer(Modifier.width(12.dp))
+        Text(title, color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+        if (trailingInfo) {
+            Icon(Icons.Outlined.Info, contentDescription = null, tint = Ink.copy(alpha = .55f), modifier = Modifier.size(18.dp))
+        } else {
+            Icon(Icons.Outlined.ChevronRight, contentDescription = null, tint = Ink.copy(alpha = .55f), modifier = Modifier.size(20.dp))
+        }
     }
 }

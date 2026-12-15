@@ -13,6 +13,7 @@ import androidx.core.app.NotificationManagerCompat
 import com.recepayizikirleri.app.HijriDateProvider
 import com.recepayizikirleri.app.MainActivity
 import com.recepayizikirleri.app.Program
+import com.recepayizikirleri.app.R
 import com.recepayizikirleri.app.data.ZikirDatabase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -105,7 +106,8 @@ object NotificationScheduler {
         val pending = PendingIntent.getActivity(context, 100 + type, Intent(context, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val notification = NotificationCompat.Builder(context, channel)
-            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setColor(0xFF0B3B32.toInt())
             .setContentTitle(title).setContentText(body).setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setContentIntent(pending).setAutoCancel(true).build()
         if (Build.VERSION.SDK_INT < 33 || context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
@@ -142,14 +144,15 @@ class ZikirReminderReceiver : BroadcastReceiver() {
                     val body = when (type) {
                         ReminderRules.DAILY -> {
                             val names = Program.tasksForDay(day, monthLength).joinToString(" ve ") { it.name }
-                            "Bugünün zikri $names. 1000 adet zikrinizi çekmeyi unutmayın."
+                            "Bugün '$names' zikrini çekmeyi unutmayın. 🌿"
                         }
                         ReminderRules.INCOMPLETE -> {
                             val tasks = Program.tasksForDay(day, monthLength)
-                            tasks.mapNotNull { task ->
+                            val names = tasks.mapNotNull { task ->
                                 val n = rows.firstOrNull { it.programDay == task.programDay && it.zikirIndex == task.zikirIndex }?.count ?: 0
-                                if (n < 1000) "${task.name}: $n/1000 (kalan ${1000-n})" else null
-                            }.joinToString(" • ")
+                                if (n < 1000) task.name else null
+                            }.joinToString(" ve ")
+                            "Yarım kalan zikiriniz için '$names' zikrini tamamlayın."
                         }
                         else -> previousMissing.joinToString(" • ")
                     }

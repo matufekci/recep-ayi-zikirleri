@@ -1,7 +1,7 @@
 name: Android CI and APK
 on:
   push:
-    branches: [ main, 'feature/**' ]
+    branches: [ main, 'feature/**', 'arena/**' ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
