@@ -458,6 +458,11 @@ class MainActivity : ComponentActivity() {
 @Composable private fun HomeScreen(day: Int, monthLength: Int, tasks: List<Program.Task>, all: List<ZikirProgress>, dateLabel: String,
                       onDay: (Int) -> Unit, onStart: (Program.Task) -> Unit) {
     val total = all.sumOf { it.count }
+    val missedTasks = (1 until day).sumOf { previousDay ->
+        Program.tasksForDay(previousDay, monthLength).count { task ->
+            (all.firstOrNull { it.programDay == task.programDay && it.zikirIndex == task.zikirIndex }?.count ?: 0) < 1000
+        }
+    }
     val completedDays = (1..monthLength).count { d ->
         Program.tasksForDay(d, monthLength).all { task ->
             (all.firstOrNull { it.programDay == task.programDay && it.zikirIndex == task.zikirIndex }?.count ?: 0) >= 1000
@@ -589,6 +594,22 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
+            Card(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFCF5)),
+                shape = RoundedCornerShape(16.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Gold.copy(alpha = .55f))
+            ) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("◷", color = Emerald, fontSize = 25.sp)
+                    Spacer(Modifier.width(11.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("ÖNCEKİ GÜNLERDEN EKSİK ZİKİR", color = Ink.copy(alpha = .7f), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                        Text("$missedTasks zikir kaydı tamamlanmayı bekliyor", color = Emerald, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+            Spacer(Modifier.height(10.dp))
             Card(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                 colors = CardDefaults.cardColors(containerColor = Color(0xFFEAD9B8)),
