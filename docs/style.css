@@ -547,10 +547,15 @@ footer {
 .lightbox.open { display: flex; }
 .lightbox .phone { transform: scale(1.18); }
 
+/* ── Mobil: telefon çerçevesi ekrana sığsın (zoom orantılı küçültür) ── */
 @media (max-width: 460px) {
-  .phone { width: 100%; max-width: 384px; }
-  .gallery { grid-template-columns: 1fr; }
+  .gallery { grid-template-columns: 1fr; padding: 30px 6px 20px; gap: 26px 0; justify-items: center; }
+  .phone { width: 384px; max-width: none; zoom: .94; }
+  .lightbox { padding: 12px; }
+  .lightbox .phone { transform: none; }
 }
+@media (max-width: 400px) { .phone { zoom: .9; } }
+@media (max-width: 360px) { .phone { zoom: .84; } }
 @media print {
   .site-header, .features, .status, footer, .hero .hint { display: none; }
   body { background: #07211d; }
