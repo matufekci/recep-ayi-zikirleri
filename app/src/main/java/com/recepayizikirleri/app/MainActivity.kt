@@ -11,6 +11,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
@@ -836,52 +837,107 @@ class MainActivity : ComponentActivity() {
     var dailyTimeText by remember(dailyTime) { mutableStateOf(dailyTime) }
     var incompleteTimeText by remember(incompleteTime) { mutableStateOf(incompleteTime) }
     var previousTimeText by remember(previousTime) { mutableStateOf(previousTime) }
-    Column(Modifier.fillMaxSize().padding(18.dp).verticalScroll(rememberScrollState())) {
-        MosqueBanner("Ayarlar", "Takvim, bildirim ve yedekleme", 165.dp)
-        Spacer(Modifier.height(16.dp))
-        Text("Takvim Ayarları", color = Emerald, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-        Text("Hicrî tarih düzeltmesi", color = Ink, fontWeight = FontWeight.Medium)
-        Text("Cihazın yerel Hicrî takvim hesabını gün farkıyla düzeltin.", color = Ink.copy(alpha = .7f), fontSize = 12.sp)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-            (-2..2).forEach { offset ->
-                FilterChip(selected = hijriOffset == offset, onClick = { onHijriOffset(offset) }, label = { Text(if (offset > 0) "+$offset" else offset.toString()) })
+    val cardColors = CardDefaults.cardColors(containerColor = Color(0xFFFFFCF5))
+    Column(Modifier.fillMaxSize().background(Cream).verticalScroll(rememberScrollState()).padding(14.dp)) {
+        Card(Modifier.fillMaxWidth(), colors = cardColors, shape = RoundedCornerShape(18.dp),
+            border = androidx.compose.foundation.BorderStroke(1.dp, Gold.copy(alpha = .55f))) {
+            Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                Text("♟  Bildirim Ayarları", color = Deep, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(8.dp))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Günlük Zikir Bildirimi", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                        Text("Her gün hatırlatma gönder", color = Ink.copy(alpha = .68f), fontSize = 11.sp)
+                    }
+                    Switch(dailyNotify, onDailyNotify)
+                }
+                Divider(color = Color(0xFFE7DCC7))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Eksik Zikir Hatırlatması", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                        Text("Çekilmeyen günler için bildirim gönder", color = Ink.copy(alpha = .68f), fontSize = 11.sp)
+                    }
+                    Switch(incompleteNotify, onIncompleteNotify)
+                }
+                Divider(color = Color(0xFFE7DCC7))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Yarım Kalan Zikir Bildirimi", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                        Text("İkinci vakitte hatırlat", color = Ink.copy(alpha = .68f), fontSize = 11.sp)
+                    }
+                    Switch(previousNotify, onPreviousNotify)
+                }
             }
         }
-        Text("Recep ayının uzunluğu", color = Ink)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected = monthLength == 29, onClick = { setMonthLength(29) }, label = { Text("29 Gün") })
-            FilterChip(selected = monthLength == 30, onClick = { setMonthLength(30) }, label = { Text("30 Gün") })
+        Spacer(Modifier.height(12.dp))
+        Card(Modifier.fillMaxWidth(), colors = cardColors, shape = RoundedCornerShape(18.dp),
+            border = androidx.compose.foundation.BorderStroke(1.dp, Gold.copy(alpha = .55f))) {
+            Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                Text("◷  Hatırlatma Saatleri", color = Deep, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                Text("Saatleri 24 saat biçiminde girin (SS:DD).", color = Ink.copy(alpha = .68f), fontSize = 11.sp)
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(value = dailyTimeText, onValueChange = { dailyTimeText = it }, label = { Text("Günlük zikir") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = incompleteTimeText, onValueChange = { incompleteTimeText = it }, label = { Text("Eksik zikir") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = previousTimeText, onValueChange = { previousTimeText = it }, label = { Text("Yarım kalan zikir") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                Spacer(Modifier.height(8.dp))
+                Button(onClick = { onSaveTimes(dailyTimeText, incompleteTimeText, previousTimeText) },
+                    modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(50.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Emerald)) {
+                    Text("SAATLERİ KAYDET", fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Card(Modifier.fillMaxWidth(), colors = cardColors, shape = RoundedCornerShape(18.dp),
+            border = androidx.compose.foundation.BorderStroke(1.dp, Gold.copy(alpha = .55f))) {
+            Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                Text("☾  Takvim Ayarları", color = Deep, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(7.dp))
+                Text("Hicrî tarih düzeltmesi", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                Text("Cihazın yerel Hicrî hesabını gerektiğinde düzeltin.", color = Ink.copy(alpha = .68f), fontSize = 11.sp)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    (-2..2).forEach { offset ->
+                        FilterChip(selected = hijriOffset == offset, onClick = { onHijriOffset(offset) },
+                            label = { Text(if (offset > 0) "+$offset" else offset.toString(), fontSize = 11.sp) })
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                Text("Recep ayının uzunluğu", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(selected = monthLength == 29, onClick = { setMonthLength(29) }, label = { Text("29 Gün") })
+                    FilterChip(selected = monthLength == 30, onClick = { setMonthLength(30) }, label = { Text("30 Gün") })
+                }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Card(Modifier.fillMaxWidth(), colors = cardColors, shape = RoundedCornerShape(18.dp),
+            border = androidx.compose.foundation.BorderStroke(1.dp, Gold.copy(alpha = .55f))) {
+            Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                Text("✓  Tamamlanma Görevleri", color = Deep, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(prayer, setPrayer)
+                    Text("İki rekât şükür namazı", color = Ink, fontSize = 13.sp)
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(dua, setDua)
+                    Text("Dua", color = Ink, fontSize = 13.sp)
+                }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Card(Modifier.fillMaxWidth(), colors = cardColors, shape = RoundedCornerShape(18.dp),
+            border = androidx.compose.foundation.BorderStroke(1.dp, Gold.copy(alpha = .55f))) {
+            Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                Text("⇧  Yedekleme", color = Deep, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                Text("Zikir ilerlemenizi ve tamamlanma kayıtlarınızı yedekleyin.", color = Ink.copy(alpha = .7f), fontSize = 11.sp)
+                Spacer(Modifier.height(10.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = onExport, modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(containerColor = Emerald)) { Text("Yedek Oluştur", fontSize = 11.sp) }
+                    OutlinedButton(onClick = onImport, modifier = Modifier.weight(1f)) { Text("Geri Yükle", fontSize = 11.sp) }
+                }
+            }
         }
         Spacer(Modifier.height(20.dp))
-        Text("Tamamlanma görevleri", color = Emerald, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-        Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(prayer, setPrayer); Text("İki rekât şükür namazı") }
-        Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(dua, setDua); Text("Dua") }
-        Spacer(Modifier.height(20.dp))
-        Text("Bildirim Ayarları", color = Emerald, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("Günlük zikir • 12.00", color = Ink); Switch(dailyNotify, onDailyNotify)
-        }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("Yarım kalan zikir • 16.00", color = Ink); Switch(incompleteNotify, onIncompleteNotify)
-        }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("Önceki gün eksikleri • 09.00", color = Ink); Switch(previousNotify, onPreviousNotify)
-        }
-        Spacer(Modifier.height(12.dp))
-        Text("Hatırlatma saatleri", color = Emerald, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-        Text("Saatleri 24 saat biçiminde girin (SS:DD).", color = Ink.copy(alpha = .7f), fontSize = 12.sp)
-        OutlinedTextField(value = dailyTimeText, onValueChange = { dailyTimeText = it }, label = { Text("Günlük zikir") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(value = incompleteTimeText, onValueChange = { incompleteTimeText = it }, label = { Text("Yarım kalan zikir") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(value = previousTimeText, onValueChange = { previousTimeText = it }, label = { Text("Önceki gün eksikleri") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        Button(onClick = { onSaveTimes(dailyTimeText, incompleteTimeText, previousTimeText) }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Emerald)) { Text("SAATLERİ KAYDET") }
-        Spacer(Modifier.height(12.dp))
-        Text("Yedekleme", color = Emerald, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-        Text("Zikir ilerlemesi ve tamamlanma işaretlerini JSON dosyası olarak saklayabilir veya geri yükleyebilirsin.", color = Ink, fontSize = 13.sp)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = onExport, colors = ButtonDefaults.buttonColors(containerColor = Emerald)) { Text("Yedek Oluştur") }
-            OutlinedButton(onClick = onImport) { Text("Yedeği Geri Yükle") }
-        }
-        Spacer(Modifier.height(12.dp))
-
     }
 }
