@@ -215,7 +215,7 @@ body {
   border-radius: 22px; z-index: 6; pointer-events: none;
 }
 .s-splash .arch {
-  position: absolute; left: 50%; top: 0; transform: translateX(-50%);
+  position: absolute; left: 50%; top: calc(50% - 146px); transform: translateX(-50%);
   width: 76%; color: var(--gold); opacity: .35; z-index: 7; pointer-events: none;
 }
 .s-finish .arch {
@@ -224,14 +224,15 @@ body {
 }
 .s-splash .inner {
   position: absolute; inset: 0; z-index: 10;
-  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-  padding: 96px 30px 112px; text-align: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 0 30px; text-align: center;
 }
+.s-splash .inner > :first-child { transform: translateY(32px); }
 .s-splash h3, .s-finish h3 {
   font-family: var(--serif); font-size: 36px; line-height: 42px; font-weight: 700;
 }
 .s-splash .sub { color: var(--cream); font-size: 15px; line-height: 23px; margin-top: 16px; }
-.s-splash .loading { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.s-splash .loading { position: absolute; left: 0; right: 0; bottom: 112px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .spinner {
   width: 30px; height: 30px; border-radius: 50%;
   border: 2px solid rgba(var(--gold-rgb), .28);

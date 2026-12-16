@@ -408,3 +408,9 @@ Orijinal 8 ekran görseli Arena oturumuna kullanıcı tarafından tekrar yüklen
 - **Uygulama Canvas:** apex18dp + tepede finial boncuğu, spring84dp (yayı tamamen başlığın üstünde), taban278dp (yazının altında kapanan çizgi = eşik), archW0.76w, çift kontur (dış2dp/.34 + iç1dp/.22).
 - **Önizleme SVG:** viewBox480×500, width76%, top0; splash/finish ayrı kurallara bölündü (finish eski geometrisini korudu).
 - **Doğrulama:** spring clearance12 ✓ base gap8 ✓ title clearance16 ✓ sub+arch ortalanmış ✓ finial hairline içinde ✓ finish regresyon/kırık görsel/JS hata0 ✓.
+
+## Açılış: mihrab + yazı ekranın ortasına alındı (16 Aralık 2026)
+- Kullanıcı: "kemeri yazıya bağlamışsın, kemer çok yukarıda — ikisini beraber ekranın ortasına koy."
+- **Uygulama:** Column(SpaceBetween) → Box yapısı: yükleme `BottomCenter` (bottom112), içerik `Center` + `offset(y=32)`; Canvas geometrisi `cy = h/2`'ye bağlandı: apex cy-130, spring cy-64, base cy+130.
+- **Önizleme:** `.inner` justify-content:center + ilk çocuk `translateY(32px)`; `.loading` mutlak `bottom:112`; kemer `top: calc(50% - 146px)`.
+- **Doğrulama (2 tema):** birlik merkezi380=ekran merkezi380 ✓ spring clearance10 ✓ yazı alt boşluğu11 ✓ yükleme112 ✓ alt/orta hizalı ✓ finish regresyon/kırık/JS0 ✓.

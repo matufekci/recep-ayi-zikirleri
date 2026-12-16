@@ -698,15 +698,17 @@ class MainActivity : ComponentActivity() {
             Modifier.fillMaxSize().padding(14.dp)
                 .border(1.dp, Gold.copy(alpha = 0.5f), RoundedCornerShape(22.dp))
         )
-        // Mihrab kemeri — "Rabbinize yaklaşmak..." yazısı kemerin eşiğine oturur
+        // Mihrab kemeri + yazı — birlikte ekranın ortasında
         Canvas(Modifier.fillMaxSize()) {
-            val w = size.width
+            val w = size.width; val h = size.height
             val cx = w / 2f
+            val cy = h / 2f
             val archW = w * 0.76f
             val left = cx - archW / 2f; val right = cx + archW / 2f
-            val apexY = 18.dp.toPx()
-            val springY = 84.dp.toPx()
-            val baseY = 278.dp.toPx()
+            // mihrab + yazı birliği ekranın tam ortasında (h/2 ± 130dp)
+            val apexY = cy - 130.dp.toPx()
+            val springY = cy - 64.dp.toPx()
+            val baseY = cy + 130.dp.toPx()
             val rise = springY - apexY
             // dış kontur — taban çizgisi kemeri kapatır (yazının altı)
             val outer = Path().apply {
@@ -735,12 +737,22 @@ class MainActivity : ComponentActivity() {
             drawPath(inner, color = Gold.copy(alpha = 0.22f), style = Stroke(width = 1.dp.toPx()))
             drawCircle(color = Gold.copy(alpha = 0.6f), radius = 4.dp.toPx(), center = Offset(cx, apexY))
         }
+        // yükleme — sabit alt konumda
         Column(
-            Modifier.fillMaxSize().padding(horizontal = 30.dp, vertical = 40.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween
+            Modifier.align(Alignment.BottomCenter).padding(bottom = 112.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(top = 56.dp)) {
+            CircularProgressIndicator(
+                color = Gold, strokeWidth = 2.dp, trackColor = Cream.copy(alpha = .18f),
+                modifier = Modifier.size(30.dp)
+            )
+            Spacer(Modifier.height(14.dp))
+            Text("Yükleniyor...", color = Gold.copy(alpha = .95f), fontSize = 11.5.sp, letterSpacing = 3.sp,
+                style = TextStyle(shadow = Shadow(Color(0xE6000000), Offset(0f, 1f), 4f)))
+        }
+        // mihrab + yazı bir bütün olarak ekranın ortasında
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Column(Modifier.offset(y = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("Recep Ayı", style = TextStyle(brush = GoldMetal, fontSize = 36.sp, fontWeight = FontWeight.Bold,
                     fontFamily = Serif, textAlign = TextAlign.Center, lineHeight = 42.sp))
                 Text("Zikirleri", style = TextStyle(brush = GoldMetal, fontSize = 36.sp, fontWeight = FontWeight.Bold,
@@ -750,15 +762,6 @@ class MainActivity : ComponentActivity() {
                 Spacer(Modifier.height(16.dp))
                 Text("Rabbinize yaklaşmak için\nbir adım daha...", color = Cream, fontSize = 15.sp,
                     textAlign = TextAlign.Center, lineHeight = 23.sp)
-            }
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(bottom = 72.dp)) {
-                CircularProgressIndicator(
-                    color = Gold, strokeWidth = 2.dp, trackColor = Cream.copy(alpha = .18f),
-                    modifier = Modifier.size(30.dp)
-                )
-                Spacer(Modifier.height(14.dp))
-                Text("Yükleniyor...", color = Gold.copy(alpha = .95f), fontSize = 11.5.sp, letterSpacing = 3.sp,
-                    style = TextStyle(shadow = Shadow(Color(0xE6000000), Offset(0f, 1f), 4f)))
             }
         }
     }
