@@ -401,3 +401,10 @@ Orijinal 8 ekran görseli Arena oturumuna kullanıcı tarafından tekrar yüklen
 - **Önizleme:** frame img + frame-dim div kaldırıldı; hair + kemer SVG eklendi; `.hair/.arch` kuralları `.s-finish`'e açıldı; `.frame`/`.frame-dim` CSS kuralları silindi; vinyet güçlendirildi (.22/.68 + .62/.72/.94).
 - **Temizlik:** gold_frame.webp + _gk (app+docs =4 dosya) silindi — artık hiçbir yerde referans0 (grep+HTML+JS doğrulandı).
 - **Doğrulama (2 tema):** finish frame/dim0 ✓ hair+kemer içeride ✓ veil geçerli ✓ taşma0 ✓ site geneli kırık görsel0/JS hata0 ✓ splash/welcome regresyon yok ✓.
+
+## Açılış: yazı mihraba bağlandı (16 Aralık 2026)
+- Kullanıcı: "Rabbinize yaklaşmak için bir adım daha... yazısını mihrap ile bağla ve ortala."
+- **Ölçü tabanlı yeniden çizim:** preview ölçüsü (h3 top96/width196, sub bottom265, screen360) → kemer geometrisi içerik konumuna göre sabitlendi.
+- **Uygulama Canvas:** apex18dp + tepede finial boncuğu, spring84dp (yayı tamamen başlığın üstünde), taban278dp (yazının altında kapanan çizgi = eşik), archW0.76w, çift kontur (dış2dp/.34 + iç1dp/.22).
+- **Önizleme SVG:** viewBox480×500, width76%, top0; splash/finish ayrı kurallara bölündü (finish eski geometrisini korudu).
+- **Doğrulama:** spring clearance12 ✓ base gap8 ✓ title clearance16 ✓ sub+arch ortalanmış ✓ finial hairline içinde ✓ finish regresyon/kırık görsel/JS hata0 ✓.

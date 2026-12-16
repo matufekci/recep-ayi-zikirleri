@@ -698,25 +698,42 @@ class MainActivity : ComponentActivity() {
             Modifier.fillMaxSize().padding(14.dp)
                 .border(1.dp, Gold.copy(alpha = 0.5f), RoundedCornerShape(22.dp))
         )
-        // Mihrab kemeri — tek çizgilik zarif altın kontur
+        // Mihrab kemeri — "Rabbinize yaklaşmak..." yazısı kemerin eşiğine oturur
         Canvas(Modifier.fillMaxSize()) {
-            val w = size.width; val h = size.height
-            val archW = w * 0.56f
+            val w = size.width
             val cx = w / 2f
+            val archW = w * 0.76f
             val left = cx - archW / 2f; val right = cx + archW / 2f
-            val springY = h * 0.56f
-            val apexY = h * 0.155f
+            val apexY = 18.dp.toPx()
+            val springY = 84.dp.toPx()
+            val baseY = 278.dp.toPx()
             val rise = springY - apexY
-            val baseY = h * 0.88f
-            val p = Path().apply {
+            // dış kontur — taban çizgisi kemeri kapatır (yazının altı)
+            val outer = Path().apply {
                 moveTo(left, baseY)
                 lineTo(left, springY)
-                cubicTo(left, springY - rise * 0.62f, cx - archW * 0.10f, apexY + rise * 0.10f, cx, apexY)
-                cubicTo(cx + archW * 0.10f, apexY + rise * 0.10f, right, springY - rise * 0.62f, right, springY)
+                cubicTo(left, springY - rise * 0.75f, cx - archW * 0.30f, apexY + rise * 0.28f, cx, apexY)
+                cubicTo(cx + archW * 0.30f, apexY + rise * 0.28f, right, springY - rise * 0.75f, right, springY)
                 lineTo(right, baseY)
+                close()
             }
-            drawPath(p, color = Gold.copy(alpha = 0.34f), style = Stroke(width = 2.dp.toPx()))
-            drawCircle(color = Gold.copy(alpha = 0.55f), radius = 3.5.dp.toPx(), center = Offset(cx, apexY - 12.dp.toPx()))
+            drawPath(outer, color = Gold.copy(alpha = 0.34f), style = Stroke(width = 2.dp.toPx()))
+            // iç ince kontur
+            val inset = 14.dp.toPx()
+            val inner = Path().apply {
+                moveTo(left + inset, baseY - 8.dp.toPx())
+                lineTo(left + inset, springY - 2.dp.toPx())
+                cubicTo(left + inset, springY - 2.dp.toPx() - rise * 0.72f,
+                        cx - (archW - inset * 2) * 0.30f, apexY + 16.dp.toPx() + rise * 0.26f,
+                        cx, apexY + 16.dp.toPx())
+                cubicTo(cx + (archW - inset * 2) * 0.30f, apexY + 16.dp.toPx() + rise * 0.26f,
+                        right - inset, springY - 2.dp.toPx() - rise * 0.72f,
+                        right - inset, springY - 2.dp.toPx())
+                lineTo(right - inset, baseY - 8.dp.toPx())
+                close()
+            }
+            drawPath(inner, color = Gold.copy(alpha = 0.22f), style = Stroke(width = 1.dp.toPx()))
+            drawCircle(color = Gold.copy(alpha = 0.6f), radius = 4.dp.toPx(), center = Offset(cx, apexY))
         }
         Column(
             Modifier.fillMaxSize().padding(horizontal = 30.dp, vertical = 40.dp),
