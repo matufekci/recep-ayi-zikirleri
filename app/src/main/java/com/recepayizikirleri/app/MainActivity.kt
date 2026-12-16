@@ -670,16 +670,36 @@ class MainActivity : ComponentActivity() {
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize()
         )
+        // Fotoğraf gradasyonu — atmosferik doku
         Box(Modifier.fillMaxSize().background(
-            Brush.verticalGradient(listOf(Deep.copy(alpha = 0.702f), Deep.copy(alpha = 0.267f), Deep.copy(alpha = 0.949f)))
+            Brush.verticalGradient(listOf(Deep.copy(alpha = 0.74f), Deep.copy(alpha = 0.30f), Deep.copy(alpha = 0.95f)))
         ))
-        Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color.Transparent, Deep.copy(alpha = 0.349f)))))
-        Image(
-            painter = painterResource(id = themedRes(R.drawable.gold_frame, R.drawable.gold_frame_gk)),
-            contentDescription = null,
-            contentScale = ContentScale.FillBounds,
-            modifier = Modifier.fillMaxSize()
+        Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color.Transparent, Deep.copy(alpha = 0.58f)))))
+        // İnce altın çerçeve — sade ve keskin
+        Box(
+            Modifier.fillMaxSize().padding(14.dp)
+                .border(1.dp, Gold.copy(alpha = 0.5f), RoundedCornerShape(22.dp))
         )
+        // Mihrab kemeri — tek çizgilik zarif altın kontur
+        Canvas(Modifier.fillMaxSize()) {
+            val w = size.width; val h = size.height
+            val archW = w * 0.56f
+            val cx = w / 2f
+            val left = cx - archW / 2f; val right = cx + archW / 2f
+            val springY = h * 0.56f
+            val apexY = h * 0.155f
+            val rise = springY - apexY
+            val baseY = h * 0.88f
+            val p = Path().apply {
+                moveTo(left, baseY)
+                lineTo(left, springY)
+                cubicTo(left, springY - rise * 0.62f, cx - archW * 0.10f, apexY + rise * 0.10f, cx, apexY)
+                cubicTo(cx + archW * 0.10f, apexY + rise * 0.10f, right, springY - rise * 0.62f, right, springY)
+                lineTo(right, baseY)
+            }
+            drawPath(p, color = Gold.copy(alpha = 0.34f), style = Stroke(width = 2.dp.toPx()))
+            drawCircle(color = Gold.copy(alpha = 0.55f), radius = 3.5.dp.toPx(), center = Offset(cx, apexY - 12.dp.toPx()))
+        }
         Column(
             Modifier.fillMaxSize().padding(horizontal = 30.dp, vertical = 40.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -698,11 +718,11 @@ class MainActivity : ComponentActivity() {
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(bottom = 72.dp)) {
                 CircularProgressIndicator(
-                    color = Cream, strokeWidth = 3.dp, trackColor = Cream.copy(alpha = .25f),
-                    modifier = Modifier.size(34.dp)
+                    color = Gold, strokeWidth = 2.dp, trackColor = Cream.copy(alpha = .18f),
+                    modifier = Modifier.size(30.dp)
                 )
-                Spacer(Modifier.height(12.dp))
-                Text("Yükleniyor...", color = Cream.copy(alpha = .88f), fontSize = 13.sp, letterSpacing = 1.sp,
+                Spacer(Modifier.height(14.dp))
+                Text("Yükleniyor...", color = Gold.copy(alpha = .95f), fontSize = 11.5.sp, letterSpacing = 3.sp,
                     style = TextStyle(shadow = Shadow(Color(0xE6000000), Offset(0f, 1f), 4f)))
             }
         }
@@ -758,10 +778,10 @@ class MainActivity : ComponentActivity() {
             // Cam kart — gerçekçi derinlik, sade düzen
             Card(
                 Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = .07f)),
+                colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = .09f)),
                 shape = RoundedCornerShape(24.dp),
-                elevation = CardDefaults.cardElevation(defaultElevation = 10.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Gold.copy(alpha = .35f))
+                elevation = CardDefaults.cardElevation(defaultElevation = 12.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Gold.copy(alpha = .45f))
             ) {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 18.dp)) {
                     Text("TEMA", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
@@ -770,7 +790,7 @@ class MainActivity : ComponentActivity() {
                         val selected = themeId == tid
                         Row(
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
-                                .background(if (selected) Color.White.copy(alpha = .10f) else Color.Transparent)
+                                .background(if (selected) Gold.copy(alpha = .12f) else Color.Transparent)
                                 .border(1.dp, if (selected) Gold else Color.White.copy(alpha = .18f), RoundedCornerShape(14.dp))
                                 .clickable { onThemeChange(tid) }
                                 .padding(horizontal = 13.dp, vertical = 12.dp),
