@@ -394,3 +394,10 @@ Orijinal 8 ekran görseli Arena oturumuna kullanıcı tarafından tekrar yüklen
 - **Uygulama:** SplashOverlay yeniden (aynı dil: wash+vignette+hairline+Canvas kemer+gold spinner); karşılama cam/aktif satır rafine. Balance373/373.
 - **Doğrulama (puppeteer,2 tema):** welcomeBg koyu (zümrüt6,41,35 / gk37,23,26) ✓ scrim+vinyet geçerli ✓ gold tonlar her iki temada ✓ splash çerçeve0/hairline+kemer içeride ✓ taşma0/kırık görsel0/JS hata0.
 - İlk gönderim9724ebd CI'da düştü: yeni Canvas kemer `Path()` kullanıyordu ama `androidx.compose.ui.graphics.Path` importu yoktu → `a91d863` ile import eklendi → CI success (run49682333955). Pages9724ebd ile build oldu (docs değişiklikleri orada).
+
+## Bitiş ekranı yeni dile geçirildi (16 Aralık 2026)
+- Kullanıcı seçim: "Bitiş ekranını da yenile".
+- **Uygulama:** gold_frame Image + %45 koyulaştırma katmanı kaldırıldı → ince altın hairline (14dp) + Canvas mihrab kemeri (splash ile birebir aynı geometri); wash .45/.65/.92 + vinyet .52'ye ayarlandı (okunurluk dim'siz korundu). Balance375/375.
+- **Önizleme:** frame img + frame-dim div kaldırıldı; hair + kemer SVG eklendi; `.hair/.arch` kuralları `.s-finish`'e açıldı; `.frame`/`.frame-dim` CSS kuralları silindi; vinyet güçlendirildi (.22/.68 + .62/.72/.94).
+- **Temizlik:** gold_frame.webp + _gk (app+docs =4 dosya) silindi — artık hiçbir yerde referans0 (grep+HTML+JS doğrulandı).
+- **Doğrulama (2 tema):** finish frame/dim0 ✓ hair+kemer içeride ✓ veil geçerli ✓ taşma0 ✓ site geneli kırık görsel0/JS hata0 ✓ splash/welcome regresyon yok ✓.

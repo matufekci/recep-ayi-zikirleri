@@ -436,16 +436,33 @@ class MainActivity : ComponentActivity() {
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier.fillMaxSize()
                             )
-                            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Deep.copy(alpha = 0.333f), Deep.copy(alpha = 0.600f), Deep.copy(alpha = 0.902f)))))
-                            Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color.Transparent, Deep.copy(alpha = 0.400f)))))
-                            Image(
-                                painter = painterResource(id = themedRes(R.drawable.gold_frame, R.drawable.gold_frame_gk)),
-                                contentDescription = null,
-                                contentScale = ContentScale.FillBounds,
-                                modifier = Modifier.fillMaxSize()
+                            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Deep.copy(alpha = 0.45f), Deep.copy(alpha = 0.65f), Deep.copy(alpha = 0.92f)))))
+                            Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color.Transparent, Deep.copy(alpha = 0.52f)))))
+                            // İnce altın çerçeve — sade ve keskin
+                            Box(
+                                Modifier.fillMaxSize().padding(14.dp)
+                                    .border(1.dp, Gold.copy(alpha = 0.5f), RoundedCornerShape(22.dp))
                             )
-                            // Çerçeve üzerini bir tık koyulaştır ki altın başlık okunur kalsın
-                            Box(Modifier.fillMaxSize().background(Deep.copy(alpha = 0.451f)))
+                            // Mihrab kemeri — tamamlanma mührünü taçlandırır
+                            Canvas(Modifier.fillMaxSize()) {
+                                val w = size.width; val h = size.height
+                                val archW = w * 0.56f
+                                val cx = w / 2f
+                                val left = cx - archW / 2f; val right = cx + archW / 2f
+                                val springY = h * 0.56f
+                                val apexY = h * 0.155f
+                                val rise = springY - apexY
+                                val baseY = h * 0.88f
+                                val path = Path().apply {
+                                    moveTo(left, baseY)
+                                    lineTo(left, springY)
+                                    cubicTo(left, springY - rise * 0.62f, cx - archW * 0.10f, apexY + rise * 0.10f, cx, apexY)
+                                    cubicTo(cx + archW * 0.10f, apexY + rise * 0.10f, right, springY - rise * 0.62f, right, springY)
+                                    lineTo(right, baseY)
+                                }
+                                drawPath(path, color = Gold.copy(alpha = 0.34f), style = Stroke(width = 2.dp.toPx()))
+                                drawCircle(color = Gold.copy(alpha = 0.55f), radius = 3.5.dp.toPx(), center = Offset(cx, apexY - 12.dp.toPx()))
+                            }
                             Column(
                                 Modifier.fillMaxSize().padding(horizontal = 26.dp, vertical = 30.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
