@@ -414,3 +414,9 @@ Orijinal 8 ekran görseli Arena oturumuna kullanıcı tarafından tekrar yüklen
 - **Uygulama:** Column(SpaceBetween) → Box yapısı: yükleme `BottomCenter` (bottom112), içerik `Center` + `offset(y=32)`; Canvas geometrisi `cy = h/2`'ye bağlandı: apex cy-130, spring cy-64, base cy+130.
 - **Önizleme:** `.inner` justify-content:center + ilk çocuk `translateY(32px)`; `.loading` mutlak `bottom:112`; kemer `top: calc(50% - 146px)`.
 - **Doğrulama (2 tema):** birlik merkezi380=ekran merkezi380 ✓ spring clearance10 ✓ yazı alt boşluğu11 ✓ yükleme112 ✓ alt/orta hizalı ✓ finish regresyon/kırık/JS0 ✓.
+
+## 🎯 v1.0.0 — KALICI APK YAYINLANDI (16 Aralık 2026)
+- Kullanıcı: "APK olarak kullanmak istiyorum, sonuca ulaşalım" → kuyruk: CI APK → indirme denemesi (Azure blob ağa takıldı, izinli değil) → release.yml zaten hazır olduğu görüldü → **tag v1.0.0 baseline95d1dac** itildi → run49710069773 success → **Release canlı**.
+- **Kalıcı link:** https://github.com/matufekci/recep-ayi-zikirleri/releases/download/v1.0.0/RecepAyiZikirleri-v1.0.0.apk (13.4 MB, release varyantı/R8; secret yok → debug imzası, kurulum+güncelleme stabil).
+- Release sayfası: https://github.com/matufekci/recep-ayi-zikirleri/releases/tag/v1.0.0
+- Gelecek: yeni sürüm = yeni tag (v1.0.1...) → release.yml otomatik yayınlar;4 secret yapıştırılınca sonraki sürümler release imzasıyla çıkar (imza değişirse bir kez kaldır-kur gerekir). App içi paylaş butonu zaten /releases adresine gidiyor ✓.
