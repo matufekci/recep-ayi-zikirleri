@@ -309,7 +309,19 @@ class MainActivity : ComponentActivity() {
                                 }
                                 Box(Modifier.size(262.dp), contentAlignment = Alignment.Center) {
                                     CircularProgressIndicator(progress = { currentProgress }, modifier = Modifier.fillMaxSize(), color = Gold, trackColor = Cream.copy(alpha = .13f), strokeWidth = 13.dp)
-                                    Box(Modifier.size(230.dp).clip(CircleShape).background(Emerald).border(1.dp, Gold.copy(alpha = .55f), CircleShape), contentAlignment = Alignment.Center) {
+                                    Box(
+                                    Modifier.size(230.dp).clip(CircleShape).background(Emerald)
+                                        .border(1.dp, Gold.copy(alpha = .55f), CircleShape)
+                                        .clickable {
+                                            if (count < 1000) {
+                                                undo = undo + count
+                                                count = (count + 1).coerceAtMost(1000)
+                                                persist(task, count)
+                                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            }
+                                        },
+                                    contentAlignment = Alignment.Center
+                                ) {
                                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                             Image(painter = painterResource(id = themedRes(R.drawable.tesbih, R.drawable.tesbih_gk)), contentDescription = null,
                                                 modifier = Modifier.size(width = 96.dp, height = 48.dp))
@@ -323,7 +335,7 @@ class MainActivity : ComponentActivity() {
                                 }
                                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                                        listOf(1, 10, 100).forEach { n ->
+                                        listOf(33, 100, 500).forEach { n ->
                                             Button(onClick = {
                                                 if (count < 1000) {
                                                     undo = undo + count
@@ -332,7 +344,7 @@ class MainActivity : ComponentActivity() {
                                                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                                 }
                                             }, modifier = Modifier.weight(1f).height(58.dp), shape = RoundedCornerShape(16.dp),
-                                                colors = ButtonDefaults.buttonColors(containerColor = if (n == 1) CreamBtn else ActionGreen, contentColor = if (n == 1) Deep else Cream)
+                                                colors = ButtonDefaults.buttonColors(containerColor = if (n == 33) CreamBtn else ActionGreen, contentColor = if (n == 33) Deep else Cream)
                                             ) { Text("+$n", fontSize = 18.sp, fontWeight = FontWeight.Bold) }
                                         }
                                     }

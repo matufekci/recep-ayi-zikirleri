@@ -420,3 +420,7 @@ Orijinal 8 ekran görseli Arena oturumuna kullanıcı tarafından tekrar yüklen
 - **Kalıcı link:** https://github.com/matufekci/recep-ayi-zikirleri/releases/download/v1.0.0/RecepAyiZikirleri-v1.0.0.apk (13.4 MB, release varyantı/R8; secret yok → debug imzası, kurulum+güncelleme stabil).
 - Release sayfası: https://github.com/matufekci/recep-ayi-zikirleri/releases/tag/v1.0.0
 - Gelecek: yeni sürüm = yeni tag (v1.0.1...) → release.yml otomatik yayınlar;4 secret yapıştırılınca sonraki sürümler release imzasıyla çıkar (imza değişirse bir kez kaldır-kur gerekir). App içi paylaş butonu zaten /releases adresine gidiyor ✓.
+
+## Sayaç iyileştirmeleri → v1.0.1 (16 Aralık 2026)
+- Kullanıcı: "tesbihin olduğu yuvarlak yere basınca1 artsın; +1→+33, +10→+100, +100→+500."
+- **Uygulama:** buton listesi `listOf(33,100,500)` (krem vurgu n==33); **230dp'lik tesbih dairesi `.clickable`** → guard(count<1000) + undo + persist + haptics ile +1; docs'ta sayaç figürü olmadığından önizleme değişmedi. versionCode2 / versionName1.0.1.
