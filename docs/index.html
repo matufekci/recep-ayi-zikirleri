@@ -2,9 +2,9 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Recep Ayı Zikirleri · Tasarım Önizlemesi</title>
-<meta name="description" content="Recep Ayı Zikirleri Android uygulamasının sekiz ekranlık tasarım önizlemesi — çevrimdışı, Kotlin + Jetpack Compose.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Recep Ayı Zikirleri</title>
+<meta name="description" content="Recep Ayı Zikirleri — çevrimdışı zikir uygulaması.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%23062923'/><path d='M14.5 5.5A6.5 6.5 0 1 0 18 12 5 5 0 0 1 14.5 5.5Z' fill='%23e9c87c'/></svg>">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -20,9 +20,9 @@
     <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M17 12h-5v5h5zm3-9h-1V1H8v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14z"/></symbol>
     <symbol id="i-home" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></symbol>
     <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 18h18v-2H3zm0-5h18v-2H3zm0-7v2h18V6z"/></symbol>
-    <symbol id="i-clock" viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10S22 17.52 22 12 17.52 2 11.99 2M12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8m.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10S22 17.52 22 12 17.52 2 11.99 2M12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8m.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></symbol>
     <symbol id="i-bell" viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2m6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1z"/></symbol>
-    <symbol id="i-check-circle" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2m-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8z"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.4810 10 10 10 10-4.48 10-10S17.52 2 12 2m-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8z"/></symbol>
     <symbol id="i-save" viewBox="0 0 24 24"><path d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7zM19 19H5V5h11.17L19 7.83zM12 12c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3M6 6h9v4H6z"/></symbol>
     <symbol id="i-info" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2m1 17h-2v-6h2zm0-8h-2V7h2z"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
@@ -32,373 +32,282 @@
   </defs>
 </svg>
 
-<header class="site-header">
-  <div class="wrap">
-    <div class="brand">
-      <span class="brand-icon"><svg width="26" height="26" fill="#e9c87c"><use href="#i-crescent"/></svg></span>
+<div id="app">
+
+  <!-- AÇILIŞ -->
+  <div class="screen s-splash active" id="sc-splash">
+    <img class="photo" src="assets/mosque_night_portrait.jpg" data-gk="assets/mosque_night_portrait_gk.jpg" alt="">
+    <div class="veil"></div>
+    <div class="hair"></div>
+    <svg class="arch" viewBox="0 0 480 500" fill="none" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <path d="M40 479 V147 Q40 60 240 32 Q440 60 440 147 V479 Z" stroke="currentColor" stroke-width="1.7"/>
+      <path d="M54 471 V149 Q54 74 240 48 Q426 74 426 149 V471 Z" stroke="currentColor" stroke-width=".85" opacity=".55"/>
+      <circle cx="240" cy="30" r="4" fill="currentColor" opacity=".7"/>
+    </svg>
+    <div class="inner">
       <div>
-        <h1>Recep Ayı Zikirleri</h1>
-        <p>Çevrimdışı Android uygulaması · Sekiz ekran tasarım önizlemesi</p>
+        <h3 class="gold-text">Recep Ayı<br>Zikirleri</h3>
+        <div class="ornament" style="margin-top:16px"><i></i><b></b><i></i></div>
+        <p class="sub">Rabbinize yaklaşmak için<br>bir adım daha...</p>
       </div>
-    </div>
-    <div class="theme-switch" aria-label="Tema seçimi">
-      <button data-theme="0" class="active"><i style="background:#2e9e55"></i>Zümrüt</button>
-      <button data-theme="2"><i style="background:#c4838e"></i>Gül Kurusu</button>
-    </div>
-    <div class="badges">
-      <img class="ci-badge" src="https://github.com/matufekci/recep-ayi-zikirleri/actions/workflows/android.yml/badge.svg" alt="CI durumu">
-      <a class="btn" href="https://github.com/matufekci/recep-ayi-zikirleri">GitHub Deposu</a>
-      <a class="btn gold" href="https://github.com/matufekci/recep-ayi-zikirleri/pull/1">PR #1 · Tasarım</a>
+      <div class="loading">
+        <div class="spinner"></div>
+        <span>Yükleniyor...</span>
+      </div>
     </div>
   </div>
-</header>
 
-<section class="hero">
-  <h2>Sekiz ekran, <em>referans tasarıma birebir</em></h2>
-  <p>Aşağıdaki önizleme, uygulamanın gerçek ekranlarını HTML olarak yeniden canlandırır — aynı renkler, aynı tipografi, aynı varlıklar. Telefona tıklayarak büyütün.</p>
-  <p class="hint">▲ Ekran görüntüsü için sayfayı kaydırın: sekiz telefon tek karede.</p>
-</section>
-
-<section class="gallery" id="gallery">
-
-  <!-- 1 · AÇILIŞ -->
-  <figure class="phone-card">
-    <div class="phone"><div class="screen s-splash">
-      <img class="photo" src="assets/mosque_night_portrait.jpg" data-gk="assets/mosque_night_portrait_gk.jpg" alt="">
-      <div class="veil"></div>
-      <div class="hair"></div>
-      <svg class="arch" viewBox="0 0 480 500" fill="none" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-        <path d="M40 479 V147 Q40 60 240 32 Q440 60 440 147 V479 Z" stroke="currentColor" stroke-width="1.7"/>
-        <path d="M54 471 V149 Q54 74 240 48 Q426 74 426 149 V471 Z" stroke="currentColor" stroke-width=".85" opacity=".55"/>
-        <circle cx="240" cy="30" r="4" fill="currentColor" opacity=".7"/>
-      </svg>
-      <div class="statusbar"><span>21:47</span>
-        <span class="sb-right"><span class="sb-bars"><i></i><i></i><i></i><i></i></span><span class="sb-wifi"></span><span class="sb-batt"></span></span>
-      </div>
-      <div class="inner">
-        <div>
-          <h3 class="gold-text">Recep Ayı<br>Zikirleri</h3>
-          <div class="ornament" style="margin-top:16px"><i></i><b></b><i></i></div>
-          <p class="sub">Rabbinize yaklaşmak için<br>bir adım daha...</p>
-        </div>
-        <div class="loading">
-          <div class="spinner"></div>
-          <span>Yükleniyor...</span>
-        </div>
-      </div>
-    </div></div>
-    <figcaption>1 · Açılış / Yükleniyor</figcaption>
-  </figure>
-
-
-  <!-- 2 · KARŞILAMA (tema seçimi) -->
-  <figure class="phone-card" id="welcome-card">
-    <div class="phone"><div class="screen s-welcome">
-      <img class="photo dim" src="assets/mosque_night_portrait.jpg" data-gk="assets/mosque_night_portrait_gk.jpg" alt="">
-      <div class="w-scrim"></div>
-      <div class="w-vignette"></div>
-      <div class="w-line"></div>
-      <div class="statusbar"><span>21:47</span>
-        <span class="sb-right"><span class="sb-bars"><i></i><i></i><i></i><i></i></span><span class="sb-wifi"></span><span class="sb-batt"></span></span>
-      </div>
-      <div class="content">
-        <div class="ornament"><i></i><b></b><i></i></div>
-        <div class="w-title">Recep Ayı<br>Zikirleri</div>
-        <div class="w-sub">Rabbinize yaklaşmak için bir adım daha...</div>
-        <div class="glass">
-          <div class="w-label">TEMA</div>
-          <div class="wt-list">
-            <div class="wt-card active" data-theme="0">
-              <span class="wt-dot" style="background:#2e9e55"></span>
-              <span class="nm">Zümrüt</span><span class="ck">&#10003;</span>
-            </div>
-            <div class="wt-card" data-theme="2">
-              <span class="wt-dot" style="background:#c4838e"></span>
-              <span class="nm">Gül Kurusu</span><span class="ck">&#10003;</span>
-            </div>
+  <!-- KARŞILAMA -->
+  <div class="screen s-welcome" id="sc-welcome">
+    <img class="photo dim" src="assets/mosque_night_portrait.jpg" data-gk="assets/mosque_night_portrait_gk.jpg" alt="">
+    <div class="w-scrim"></div>
+    <div class="w-vignette"></div>
+    <div class="w-line"></div>
+    <div class="content">
+      <div class="ornament"><i></i><b></b><i></i></div>
+      <div class="w-title">Recep Ayı<br>Zikirleri</div>
+      <div class="w-sub">Rabbinize yaklaşmak için bir adım daha...</div>
+      <div class="glass">
+        <div class="w-label">TEMA</div>
+        <div class="wt-list">
+          <div class="wt-card active" data-theme="0">
+            <span class="wt-dot" style="background:#2e9e55"></span>
+            <span class="nm">Zümrüt</span><span class="ck">&#10003;</span>
           </div>
-          <div class="gdiv"></div>
-          <div class="w-label">AY UZUNLUĞU</div>
-          <div class="wt-pillrow">
-            <div class="wt-pill on">30 Gün</div>
-            <div class="wt-pill">29 Gün</div>
-          </div>
-          <div class="wt-switchrow">
-            <div class="t"><b>Günlük Hatırlatma</b><span>Her gün zikir hatırlatması gönderilsin</span></div>
-            <div class="wt-sw"></div>
+          <div class="wt-card" data-theme="2">
+            <span class="wt-dot" style="background:#c4838e"></span>
+            <span class="nm">Gül Kurusu</span><span class="ck">&#10003;</span>
           </div>
         </div>
-        <div class="w-note">Bildirim izni yalnızca hatırlatmalar içindir. İzin vermeseniz de uygulamayı kullanabilirsiniz.</div>
-        <div class="w-go">BAŞLAYALIM</div>
-      </div>
-    </div></div>
-    <figcaption>2 · Karşılama / Tema Seçimi</figcaption>
-  </figure>
-
-
-  <!-- 3 · ANA SAYFA -->
-  <figure class="phone-card">
-    <div class="phone"><div class="screen s-home">
-      <div class="statusbar"><span>21:47</span>
-        <span class="sb-right"><span class="sb-bars"><i></i><i></i><i></i><i></i></span><span class="sb-wifi"></span><span class="sb-batt"></span></span>
-      </div>
-      <div class="topbar">
-        <span class="tb-btn go-list" title="Zikir listesi"><svg><use href="#i-menu"/></svg></span>
-        <div class="tb-title"><div class="t1">Recep Ayı</div><div class="t2">Zikirleri</div></div>
-        <span class="tb-btn go-settings" title="Ayarlar"><svg><use href="#i-gear"/></svg></span>
-      </div>
-      <div class="content">
-        <img class="hero-photo" src="assets/mosque_courtyard_day.jpg" data-gk="assets/mosque_courtyard_day_gk.jpg" alt="">
-        <div class="hero-veil"></div>
-        <div class="home-inner">
-          <div class="date">5 Recep 1447</div>
-          <div class="arch-wrap">
-            <div class="arch">
-              <div class="label">Bugünün Zikri</div>
-              <div class="name">Ya Rahman</div>
-              <div class="target">1000 Defa</div>
-            </div>
-          </div>
-          <div class="pill"><svg><use href="#i-calendar"/></svg> Gün 1 / 30</div>
-          <div class="ring">
-            <div class="ring-inner">
-              <img src="assets/tesbih.webp" data-gk="assets/tesbih_gk.webp" alt="">
-              <b>0 / 1000</b>
-            </div>
-          </div>
-          <button class="btn-primary"><svg><use href="#i-play"/></svg> Zikre Başla</button>
+        <div class="gdiv"></div>
+        <div class="w-label">AY UZUNLUĞU</div>
+        <div class="wt-pillrow">
+          <div class="wt-pill on" data-pill="30">30 Gün</div>
+          <div class="wt-pill" data-pill="29">29 Gün</div>
         </div>
-        <div class="home-flow">
-          <div class="banner card">
-            <img src="assets/mosque_panorama.jpg" data-gk="assets/mosque_panorama_gk.jpg" alt="">
-            <p>Recep ayının bereketiyle<br>Rabbine daha yakın ol…</p>
-          </div>
-          <div class="home-stats">
-            <div class="hstat card"><small>TOPLAM ZİKİR</small><b>0</b></div>
-            <div class="hstat card"><small>TAMAMLANAN GÜN</small><b>0 / 30</b></div>
-          </div>
-          <div class="eksik card go-list" title="Zikir listesine git">
-            <svg class="lead"><use href="#i-clock"/></svg>
-            <span class="tx"><small>ÖNCEKİ GÜNLERDEN EKSİK ZİKİR</small><b>0 zikir kaydı tamamlanmayı bekliyor</b></span>
-            <svg class="chev"><use href="#i-chev-right"/></svg>
-          </div>
+        <div class="wt-switchrow">
+          <div class="t"><b>Günlük Hatırlatma</b><span>Her gün zikir hatırlatması gönderilsin</span></div>
+          <div class="wt-sw on"></div>
         </div>
       </div>
-    </div></div>
-    <figcaption>3 · Ana Sayfa</figcaption>
-  </figure>
+      <div class="w-note">Bildirim izni yalnızca hatırlatmalar içindir. İzin vermeseniz de uygulamayı kullanabilirsiniz.</div>
+      <div class="w-go" id="w-go">BAŞLAYALIM</div>
+    </div>
+  </div>
 
-  <!-- 4 · ZİKİR BAŞLATMA -->
-  <figure class="phone-card">
-    <div class="phone"><div class="screen s-dialog">
-      <div class="backdrop"><img src="assets/mosque_courtyard_day.jpg" data-gk="assets/mosque_courtyard_day_gk.jpg" alt=""></div>
-      <div class="statusbar"><span>21:47</span>
-        <span class="sb-right"><span class="sb-bars"><i></i><i></i><i></i><i></i></span><span class="sb-wifi"></span><span class="sb-batt"></span></span>
-      </div>
-      <div class="modal">
-        <img class="beads" src="assets/tesbih.webp" data-gk="assets/tesbih_gk.webp" alt="">
-        <h3>Zikri Başlattınız</h3>
-        <p>Allah'ım! Bu zikirleri samimiyetle senin rızan için çekmeyi nasip eyle.</p>
-        <div class="ornament"><i></i><b></b><i></i></div>
-        <button class="btn-primary">Tamam</button>
-      </div>
-    </div></div>
-    <figcaption>4 · Zikir Başlatma Onayı</figcaption>
-  </figure>
-
-  <!-- 5 · ZİKİR LİSTESİ (Tarihçe ile birleştirilmiş) -->
-  <figure class="phone-card" id="list-card">
-    <div class="phone"><div class="screen s-list">
-      <div class="statusbar"><span>21:47</span>
-        <span class="sb-right"><span class="sb-bars"><i></i><i></i><i></i><i></i></span><span class="sb-wifi"></span><span class="sb-batt"></span></span>
-      </div>
-      <div class="topbar">
-        <span class="tb-btn"><svg><use href="#i-back"/></svg></span>
-        <div class="tb-title single">Recep Ayı Zikirleri</div>
-        <span class="tb-btn"><svg><use href="#i-share"/></svg></span>
-      </div>
-      <div class="content nonav">
-        <div class="list-title">30 Günlük Zikir Listesi</div>
-        <div class="stats-strip card">
-          <div class="st"><small>GÜN</small><b>4 / 30</b></div>
-          <div class="sep"></div>
-          <div class="st"><small>TOPLAM ZİKİR</small><b>4000</b></div>
-          <div class="sep"></div>
-          <div class="st warn"><small>EKSİK</small><b>26</b></div>
+  <!-- ANA SAYFA -->
+  <div class="screen s-home" id="sc-home">
+    <div class="topbar">
+      <span class="tb-btn" data-nav="sc-list" title="Zikir listesi"><svg><use href="#i-menu"/></svg></span>
+      <div class="tb-title"><div class="t1">Recep Ayı</div><div class="t2">Zikirleri</div></div>
+      <span class="tb-btn" data-nav="sc-settings" title="Ayarlar"><svg><use href="#i-gear"/></svg></span>
+    </div>
+    <div class="content">
+      <img class="hero-photo" src="assets/mosque_courtyard_day.jpg" data-gk="assets/mosque_courtyard_day_gk.jpg" alt="">
+      <div class="hero-veil"></div>
+      <div class="home-inner">
+        <div class="date">5 Recep 1447</div>
+        <div class="arch-wrap">
+          <div class="arch">
+            <div class="label">Bugünün Zikri</div>
+            <div class="name">Ya Rahman</div>
+            <div class="target">1000 Defa</div>
+          </div>
         </div>
-        <div class="row done"><span class="num">✓</span><span class="txt"><small>1000 Defa</small><b>Ya Rahman</b></span><span class="rowend"><span class="chip done">✓ Tamamlandı</span><span class="rdate">11.12.2026</span></span></div>
-        <div class="row done"><span class="num">✓</span><span class="txt"><small>1000 Defa</small><b>Ya Rahim</b></span><span class="rowend"><span class="chip done">✓ Tamamlandı</span><span class="rdate">12.12.2026</span></span></div>
-        <div class="row done"><span class="num">✓</span><span class="txt"><small>1000 Defa</small><b>Ya Selam</b></span><span class="rowend"><span class="chip done">✓ Tamamlandı</span><span class="rdate">13.12.2026</span></span></div>
-        <div class="row done"><span class="num">✓</span><span class="txt"><small>1000 Defa</small><b>Ya Mümin</b></span><span class="rowend"><span class="chip done">✓ Tamamlandı</span><span class="rdate">14.12.2026</span></span></div>
-        <div class="row today"><span class="num">5</span><span class="txt"><small>1000 Defa</small><b>Ya Cebbar</b><i class="prog">Çekilen 240 • Kalan 760</i></span><span class="rowend"><span class="chip today">▶ Bugün</span></span></div>
-        <div class="row"><span class="num">6</span><span class="txt"><small>1000 Defa</small><b>Ya Mütekebbir</b><i class="prog">Çekilen 120 • Kalan 880</i></span><span class="rowend"><span class="chip pending">Devam ediyor</span></span></div>
-        <div class="row"><span class="num">7</span><span class="txt"><small>1000 Defa</small><b>Ya Bari</b><i class="prog muted">Başlanmadı</i></span><span class="rowend"><span class="chip pending">Bekliyor</span></span></div>
-        <div class="row"><span class="num">8</span><span class="txt"><small>1000 Defa</small><b>Ya Kahhar</b><i class="prog muted">Başlanmadı</i></span><span class="rowend"><span class="chip pending">Bekliyor</span></span></div>
-        <div class="row"><span class="num">9</span><span class="txt"><small>1000 Defa</small><b>Ya Fettah</b><i class="prog muted">Başlanmadı</i></span><span class="rowend"><span class="chip pending">Bekliyor</span></span></div>
-        <div class="row"><span class="num">10</span><span class="txt"><small>1000 Defa</small><b>Ya Kabid</b><i class="prog muted">Başlanmadı</i></span><span class="rowend"><span class="chip pending">Bekliyor</span></span></div>
-        <div class="quote-card">
+        <div class="pill"><svg><use href="#i-calendar"/></svg> Gün 1 / 30</div>
+        <div class="ring">
+          <div class="ring-inner">
+            <img src="assets/tesbih.webp" data-gk="assets/tesbih_gk.webp" alt="">
+            <b id="home-ring">0 / 1000</b>
+          </div>
+        </div>
+        <button class="btn-primary" data-act="start"><svg><use href="#i-play"/></svg> Zikre Başla</button>
+      </div>
+      <div class="home-flow">
+        <div class="banner card">
           <img src="assets/mosque_panorama.jpg" data-gk="assets/mosque_panorama_gk.jpg" alt="">
-          <div class="q">Rabbine sadakat,<br>hayatına bereket getirir.</div>
+          <p>Recep ayının bereketiyle<br>Rabbine daha yakın ol…</p>
         </div>
-      </div>
-    </div></div>
-    <figcaption>5 · 30 Günlük Zikir Listesi</figcaption>
-  </figure>
-
-  <!-- 6 · AYARLAR -->
-  <figure class="phone-card" id="settings-card">
-    <div class="phone"><div class="screen s-settings">
-      <div class="statusbar"><span>21:50</span>
-        <span class="sb-right"><span class="sb-bars"><i></i><i></i><i></i><i></i></span><span class="sb-wifi"></span><span class="sb-batt"></span></span>
-      </div>
-      <div class="topbar">
-        <span class="tb-btn"><svg><use href="#i-back"/></svg></span>
-        <div class="tb-title single">Ayarlar</div>
-        <span class="tb-btn"></span>
-      </div>
-      <div class="content">
-        <div class="card set-card">
-          <div class="set-head"><svg><use href="#i-bell"/></svg><b>Bildirim Ayarları</b><svg class="chev"><use href="#i-chev-down"/></svg></div>
-          <div class="divider"></div>
-          <div class="switch-row"><span class="tx"><b>Günlük Zikir Bildirimi</b><small>Her gün hatırlatma gönder</small></span><span class="switch"></span></div>
-          <div class="divider"></div>
-          <div class="switch-row"><span class="tx"><b>Eksik Zikir Hatırlatması</b><small>Çekilmeyen günler için bildirim gönder</small></span><span class="switch"></span></div>
-          <div class="divider"></div>
-          <div class="switch-row"><span class="tx"><b>Yarım Kalan Zikir Bildirimi</b><small>İkinci vakitte hatırlat</small></span><span class="switch"></span></div>
+        <div class="home-stats">
+          <div class="hstat card"><small>TOPLAM ZİKİR</small><b id="home-stat-total">0</b></div>
+          <div class="hstat card"><small>TAMAMLANAN GÜN</small><b id="home-stat-days">0 / 30</b></div>
         </div>
-        <div class="card set-card">
-          <div class="set-head"><svg><use href="#i-clock"/></svg><b>Hatırlatma Saatleri</b></div>
-          <div class="time-grid">
-            <div class="time-field"><small>Günlük zikir</small><b>12:00</b></div>
-            <div class="time-field"><small>Eksik zikir</small><b>16:00</b></div>
-            <div class="time-field"><small>Yarım kalan zikir</small><b>09:00</b></div>
-          </div>
+        <div class="eksik card" data-nav="sc-list" title="Zikir listesine git">
+          <svg class="lead"><use href="#i-clock"/></svg>
+          <span class="tx"><small>ÖNCEKİ GÜNLERDEN EKSİK ZİKİR</small><b id="home-miss">0 zikir kaydı tamamlanmayı bekliyor</b></span>
+          <svg class="chev"><use href="#i-chev-right"/></svg>
         </div>
-        <div class="section-label">Uygulama Ayarları</div>
-        <div class="card set-card">
-          <div class="set-row"><svg class="lead"><use href="#i-calendar"/></svg><span class="t">Takvim Ayarları</span><span class="v">Hicrî +1 • 30 Gün</span><svg class="chev"><use href="#i-chev-down"/></svg></div>
-          <div class="divider"></div>
-          <div class="set-row"><svg class="lead"><use href="#i-check-circle"/></svg><span class="t">Tamamlanma Görevleri</span><span class="v">2 / 2</span><svg class="chev"><use href="#i-chev-down"/></svg></div>
-          <div class="divider"></div>
-          <div class="set-row"><svg class="lead"><use href="#i-gear"/></svg><span class="t">Görünüm</span></div>
-          <div class="theme-chips">
-            <div class="tchip on" data-theme="0"><i style="background:#0b3b32"></i>Zümrüt</div>
-            <div class="tchip" data-theme="2"><i style="background:#55363c"></i>Gül Kurusu</div>
-          </div>
-          <div class="divider"></div>
-          <div class="set-row"><svg class="lead"><use href="#i-save"/></svg><span class="t">Yedekleme</span><svg class="chev"><use href="#i-chev-down"/></svg></div>
-          <div class="divider"></div>
-          <div class="set-row"><svg class="lead"><use href="#i-info"/></svg><span class="t">Hakkında</span><svg class="info"><use href="#i-info"/></svg></div>
-          <div class="divider"></div>
-          <div class="set-row"><svg class="lead"><use href="#i-share"/></svg><span class="t">Uygulamayı Paylaş</span><svg class="chev"><use href="#i-chev-right"/></svg></div>
-        </div>
-      </div>
-    </div></div>
-    <figcaption>6 · Ayarlar</figcaption>
-  </figure>
-
-  <!-- 7 · BİLDİRİMLER -->
-  <figure class="phone-card">
-    <div class="phone"><div class="screen s-shade">
-      <img class="photo" src="assets/mosque_courtyard_day.jpg" data-gk="assets/mosque_courtyard_day_gk.jpg" alt="">
-      <div class="statusbar"><span>21:47</span>
-        <span class="sb-right"><span class="sb-bars"><i></i><i></i><i></i><i></i></span><span class="sb-wifi"></span><span class="sb-batt"></span></span>
-      </div>
-      <div class="shade-panel">
-        <div class="shade-date"><span>21:47 · 12 Aralık Cum</span><span>▮▮ ▲ ▮</span></div>
-        <div class="shade-qs"><i></i><i></i><i></i><i></i></div>
-        <div class="notif">
-          <div class="head"><span class="app-ico"><svg><use href="#i-crescent"/></svg></span> Recep Ayı Zikirleri · şimdi</div>
-          <b>Günün Zikri</b>
-          <p>Bugün 'Ya Rahman' zikrini çekmeyi unutmayın. 🌿</p>
-        </div>
-        <div class="notif">
-          <div class="head"><span class="app-ico"><svg><use href="#i-crescent"/></svg></span> Recep Ayı Zikirleri · 13:30</div>
-          <b>Zikir Hatırlatması</b>
-          <p>Yarım kalan zikiriniz için 'Ya Rahman' zikrini tamamlayın.</p>
-        </div>
-        <div class="shade-foot">Bildirim ayarları</div>
-      </div>
-    </div></div>
-    <figcaption>7 · Bildirimler</figcaption>
-  </figure>
-
-  <!-- 8 · TAMAMLANMA -->
-  <figure class="phone-card">
-    <div class="phone"><div class="screen s-finish">
-      <img class="photo" src="assets/mosque_sunset_portrait.jpg" data-gk="assets/mosque_sunset_portrait_gk.jpg" alt="">
-      <div class="veil"></div>
-      <div class="hair"></div>
-      <svg class="arch" viewBox="0 0 300 440" fill="none" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-        <path d="M45 440 V190 Q45 70 150 25 Q255 70 255 190 V440" stroke="currentColor" stroke-width="1.6"/>
-        <path d="M62 440 V194 Q62 84 150 43 Q238 84 238 194 V440" stroke="currentColor" stroke-width=".8" opacity=".55"/>
-        <circle cx="150" cy="13" r="3.5" fill="currentColor" opacity=".75"/>
-      </svg>
-      <div class="statusbar"><span>21:58</span>
-        <span class="sb-right"><span class="sb-bars"><i></i><i></i><i></i><i></i></span><span class="sb-wifi"></span><span class="sb-batt"></span></span>
-      </div>
-      <div class="inner">
-        <div>
-          <div class="medal"><div class="scallop"></div><div class="core"><span>✓</span></div></div>
-          <h3 class="gold-text">30 Gün Tamamlandı!</h3>
-          <p class="desc">Recep ayı zikirlerini başarıyla tamamladınız.<br>Allah kabul eylesin.</p>
-        </div>
-        <div class="thanks-card card">
-          <div class="top">
-            <img src="assets/praying_silhouette.png" alt="">
-            <b>Şükür Namazı<br>(2 Rekât)</b>
-          </div>
-          <div class="hr"></div>
-          <div class="ck"><i></i> Şükür namazını kıldım</div>
-          <div class="ck"><i></i> Dua ettim</div>
-          <div class="last">Ardından dua etmeyi unutmayın...</div>
-        </div>
-        <div style="width:100%">
-          <p class="quote">Rabbine sadakat, hayatına bereket getirir.</p>
-          <button class="btn-primary">TAMAM</button>
-        </div>
-      </div>
-    </div></div>
-    <figcaption>8 · Tamamlanma</figcaption>
-  </figure>
-
-</section>
-
-<section class="features">
-  <div class="wrap">
-    <h2>Uygulama Özellikleri</h2>
-    <div class="feat-grid">
-      <div class="feat"><b> Tamamen Çevrimdışı</b><p>İnternet izni yok, Coil yok, uzak görsel yok. Tüm fotoğraf ve ikonlar uygulama paketinde.</p></div>
-      <div class="feat"><b>30 Zikir · 1000 Hedef</b><p>Program ve sırası sabit; sayaç 1000'i aşmaz, her sayımda otomatik kaydedilir.</p></div>
-      <div class="feat"><b>29 / 30 Günlük Ay</b><p>29. günde YA BEDİ ve YA VARİS ayrı kayıtlar; ikisi de bitmeden program bitmez.</p></div>
-      <div class="feat"><b>3 Bağımsız Bildirim</b><p>Günlük 12:00, eksik 16:00, önceki gün 09:00 — ayrı aç/kapat, değiştirilebilir saatler.</p></div>
-      <div class="feat"><b>Yerel Hicrî Takvim</b><p>ICU tabanlı, ±2 gün düzeltme; GPS, konum veya internet takvimi kullanmaz.</p></div>
-      <div class="feat"><b>JSON Yedekleme</b><p>Room verisi + ayarlar dışa/içe aktarılır; geri yükleme doğrulama yapar.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="status">
-  <div class="wrap">
-    <h2>Proje Durumu</h2>
-    <div class="status-box">
-      <p>Geliştirmeler <b>feature/recep-ayi-zikirleri</b> dalında yürütülür; <b>main</b> dalı değişmez. Her gönderimde unit testler + debug APK üretilir ve GitHub Actions ile doğrulanır.</p>
-      <p>Son tasarım turu: fotogerçekçi tesbih, işlenmiş altın çerçeve, metalik altın başlıklar, açılış yüklemesi ve kart derinlikleri — CI yeşil.</p>
-      <div class="links">
-        <a class="btn" href="https://github.com/matufekci/recep-ayi-zikirleri/actions">CI Çalışmaları (APK burada)</a>
-        <a class="btn" href="https://github.com/matufekci/recep-ayi-zikirleri/pull/1">Tasarım PR'ı</a>
-        <a class="btn" href="https://github.com/matufekci/recep-ayi-zikirleri/blob/arena/b5fb3fc8-recep-ayi-zikirleri/CHAT_CONTEXT_BACKUP.md">Proje Yedeği</a>
       </div>
     </div>
   </div>
-</section>
 
-<footer>
-  Recep Ayı Zikirleri · matufekci/recep-ayi-zikirleri · Kotlin + Jetpack Compose + Room<br>
-  Bu sayfa tasarım önizlemesidir; ekranlar uygulamanın gerçek düzenini HTML olarak yansıtır.
-</footer>
+  <!-- ZİKİR BAŞLATMA ONAYI -->
+  <div class="screen s-dialog" id="sc-confirm">
+    <div class="backdrop"><img src="assets/mosque_courtyard_day.jpg" data-gk="assets/mosque_courtyard_day_gk.jpg" alt=""></div>
+    <div class="modal">
+      <img class="beads" src="assets/tesbih.webp" data-gk="assets/tesbih_gk.webp" alt="">
+      <h3>Zikri Başlattınız</h3>
+      <p>Allah'ım! Bu zikirleri samimiyetle senin rızan için çekmeyi nasip eyle.</p>
+      <div class="ornament"><i></i><b></b><i></i></div>
+      <button class="btn-primary" data-act="c-ok">Tamam</button>
+    </div>
+  </div>
 
-<div class="lightbox" id="lightbox"></div>
+  <!-- SAYMA EKRANI -->
+  <div class="screen s-count" id="sc-count">
+    <img class="photo" src="assets/mosque_night_portrait.jpg" data-gk="assets/mosque_night_portrait_gk.jpg" alt="">
+    <div class="c-veil"></div>
+    <div class="c-body">
+      <div class="c-top">
+        <button class="c-back" data-nav="sc-home">&#8249;&nbsp; GERİ</button>
+        <span class="c-brand">RECEP AYI ZİKİRLERİ</span>
+      </div>
+      <div class="c-head">
+        <div class="c-day">1. GÜN</div>
+        <div class="c-name">Ya Rahman</div>
+        <div class="c-target">1000 ZİKİR HEDEFİ</div>
+      </div>
+      <div class="c-ringwrap">
+        <div class="c-ring" id="ct-ring">
+          <div class="c-circle" id="ct-tap" title="Saymak için dokun">
+            <img src="assets/tesbih.webp" data-gk="assets/tesbih_gk.webp" alt="">
+            <div class="c-num" id="ct-num">0</div>
+            <div class="c-of">/ 1000</div>
+            <div class="c-kalan" id="ct-kalan">KALAN 1000</div>
+          </div>
+        </div>
+      </div>
+      <div class="c-actions">
+        <div class="c-row3">
+          <button class="cbtn fine" data-n="33">+33</button>
+          <button class="cbtn" data-n="100">+100</button>
+          <button class="cbtn" data-n="500">+500</button>
+        </div>
+        <div class="c-row2">
+          <button class="cbtn out" data-act="undo">&#8617;&nbsp; GERİ AL</button>
+          <button class="cbtn out" data-act="reset">SIFIRLA</button>
+        </div>
+        <button class="btn-primary wide" data-act="finish-ask">ZİKİRİ TAMAMLA</button>
+        <div class="c-note">İlerlemeniz her sayımda otomatik kaydedilir.</div>
+      </div>
+    </div>
+    <div class="ask" id="ask">
+      <div class="box">
+        <b id="ask-title">Emin misiniz?</b>
+        <p id="ask-msg"></p>
+        <div class="row">
+          <button class="no" data-act="ask-no">Vazgeç</button>
+          <button class="yes" data-act="ask-yes">Tamam</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ZİKİR LİSTESİ -->
+  <div class="screen s-list" id="sc-list">
+    <div class="topbar">
+      <span class="tb-btn" data-nav="sc-home"><svg><use href="#i-back"/></svg></span>
+      <div class="tb-title single">Recep Ayı Zikirleri</div>
+      <span class="tb-btn"><svg><use href="#i-share"/></svg></span>
+    </div>
+    <div class="content nonav">
+      <div class="list-title">30 Günlük Zikir Listesi</div>
+      <div class="stats-strip card">
+        <div class="st"><small>GÜN</small><b id="ls-days">0 / 30</b></div>
+        <div class="sep"></div>
+        <div class="st"><small>TOPLAM ZİKİR</small><b id="ls-total">0</b></div>
+        <div class="sep"></div>
+        <div class="st warn"><small>EKSİK</small><b id="ls-miss">0</b></div>
+      </div>
+      <div id="list-rows"></div>
+      <div class="quote-card">
+        <img src="assets/mosque_panorama.jpg" data-gk="assets/mosque_panorama_gk.jpg" alt="">
+        <div class="q">Rabbine sadakat,<br>hayatına bereket getirir.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AYARLAR -->
+  <div class="screen s-settings" id="sc-settings">
+    <div class="topbar">
+      <span class="tb-btn" data-nav="sc-home"><svg><use href="#i-back"/></svg></span>
+      <div class="tb-title single">Ayarlar</div>
+      <span class="tb-btn"></span>
+    </div>
+    <div class="content">
+      <div class="card set-card">
+        <div class="set-head"><svg><use href="#i-bell"/></svg><b>Bildirim Ayarları</b><svg class="chev"><use href="#i-chev-down"/></svg></div>
+        <div class="divider"></div>
+        <div class="switch-row"><span class="tx"><b>Günlük Zikir Bildirimi</b><small>Her gün hatırlatma gönder</small></span><span class="switch on" data-toggle></span></div>
+        <div class="divider"></div>
+        <div class="switch-row"><span class="tx"><b>Eksik Zikir Hatırlatması</b><small>Çekilmeyen günler için bildirim gönder</small></span><span class="switch on" data-toggle></span></div>
+        <div class="divider"></div>
+        <div class="switch-row"><span class="tx"><b>Yarım Kalan Zikir Bildirimi</b><small>İkinci vakitte hatırlat</small></span><span class="switch on" data-toggle></span></div>
+      </div>
+      <div class="card set-card">
+        <div class="set-head"><svg><use href="#i-clock"/></svg><b>Hatırlatma Saatleri</b></div>
+        <div class="time-grid">
+          <div class="time-field"><small>Günlük zikir</small><b>12:00</b></div>
+          <div class="time-field"><small>Eksik zikir</small><b>16:00</b></div>
+          <div class="time-field"><small>Yarım kalan zikir</small><b>09:00</b></div>
+        </div>
+      </div>
+      <div class="section-label">Uygulama Ayarları</div>
+      <div class="card set-card">
+        <div class="set-row"><svg class="lead"><use href="#i-calendar"/></svg><span class="t">Takvim Ayarları</span><span class="v">Hicrî +1 • 30 Gün</span><svg class="chev"><use href="#i-chev-down"/></svg></div>
+        <div class="divider"></div>
+        <div class="set-row"><svg class="lead"><use href="#i-check-circle"/></svg><span class="t">Tamamlanma Görevleri</span><span class="v">2 / 2</span><svg class="chev"><use href="#i-chev-down"/></svg></div>
+        <div class="divider"></div>
+        <div class="set-row"><svg class="lead"><use href="#i-gear"/></svg><span class="t">Görünüm</span></div>
+        <div class="theme-chips">
+          <div class="tchip on" data-theme="0"><i style="background:#0b3b32"></i>Zümrüt</div>
+          <div class="tchip" data-theme="2"><i style="background:#55363c"></i>Gül Kurusu</div>
+        </div>
+        <div class="divider"></div>
+        <div class="set-row"><svg class="lead"><use href="#i-save"/></svg><span class="t">Yedekleme</span><svg class="chev"><use href="#i-chev-down"/></svg></div>
+        <div class="divider"></div>
+        <div class="set-row"><svg class="lead"><use href="#i-info"/></svg><span class="t">Hakkında</span><svg class="info"><use href="#i-info"/></svg></div>
+        <div class="divider"></div>
+        <div class="set-row"><svg class="lead"><use href="#i-share"/></svg><span class="t">Uygulamayı Paylaş</span><svg class="chev"><use href="#i-chev-right"/></svg></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAMAMLANMA -->
+  <div class="screen s-finish" id="sc-finish">
+    <img class="photo" src="assets/mosque_sunset_portrait.jpg" data-gk="assets/mosque_sunset_portrait_gk.jpg" alt="">
+    <div class="veil"></div>
+    <div class="hair"></div>
+    <svg class="arch" viewBox="0 0 300 440" fill="none" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <path d="M45 440 V190 Q45 70 150 25 Q255 70 255 190 V440" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M62 440 V194 Q62 84 150 43 Q238 84 238 194 V440" stroke="currentColor" stroke-width=".8" opacity=".55"/>
+      <circle cx="150" cy="13" r="3.5" fill="currentColor" opacity=".75"/>
+    </svg>
+    <div class="inner">
+      <div>
+        <div class="medal"><div class="scallop"></div><div class="core"><span>&#10003;</span></div></div>
+        <h3 class="gold-text">30 Gün Tamamlandı!</h3>
+        <p class="desc">Recep ayı zikirlerini başarıyla tamamladınız.<br>Allah kabul eylesin.</p>
+      </div>
+      <div class="thanks-card card">
+        <div class="top">
+          <img src="assets/praying_silhouette.png" alt="">
+          <b>Şükür Namazı<br>(2 Rekât)</b>
+        </div>
+        <div class="hr"></div>
+        <div class="ck"><i></i> Şükür namazını kıldım</div>
+        <div class="ck"><i></i> Dua ettim</div>
+        <div class="last">Ardından dua etmeyi unutmayın...</div>
+      </div>
+      <div style="width:100%">
+        <p class="quote">Rabbine sadakat, hayatına bereket getirir.</p>
+        <button class="btn-primary wide" data-nav="sc-home">TAMAM</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
 <script src="app.js"></script>
 </body>
 </html>

@@ -1,62 +1,176 @@
-// ── Tema sistemi (Zümrüt / Gül / Gül Kurusu) ──
-var THEME_KEY = "preview_theme";
-function applySiteTheme(t) {
-  if (t === 1) t = 0; // Gül teması kaldırıldı
-  var b = document.body;
-  b.classList.toggle("t-gul", t === 1);
-  b.classList.toggle("t-gk", t === 2);
-  document.querySelectorAll("img[data-gk]").forEach(function (img) {
-    if (!img.getAttribute("data-orig")) img.setAttribute("data-orig", img.getAttribute("src"));
-    var next = t === 2 ? img.getAttribute("data-gk") : img.getAttribute("data-orig");
-    if (img.getAttribute("src") !== next) img.setAttribute("src", next);
-  });
-  document.querySelectorAll("[data-theme]").forEach(function (el) {
-    var on = +el.getAttribute("data-theme") === t;
-    el.classList.toggle("active", on);
-    el.classList.toggle("on", on);
-  });
-  try { localStorage.setItem(THEME_KEY, String(t)); } catch (err) {}
-}
-document.addEventListener("click", function (e) {
-  var btn = e.target.closest("[data-theme]");
-  if (btn) applySiteTheme(+btn.getAttribute("data-theme"));
-});
-try { applySiteTheme(parseInt(localStorage.getItem(THEME_KEY) || "0", 10)); }
-catch (err) { applySiteTheme(0); }
+(function () {
+  "use strict";
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
-// Telefonu tıklayınca büyüt — tek telefonda ekrana odaklan
-// ".go-list" öğeleri (eksik zikir kartı) listeyi açar — uygulamadaki gibi
-function openPhoneInLightbox(box, card) {
-  var phone = card.querySelector(".phone").cloneNode(true);
-  box.innerHTML = "";
-  box.appendChild(phone);
-  box.classList.add("open");
-}
-document.addEventListener("click", function (e) {
-  if (e.target.closest("[data-theme]")) return; // tema seçimi ışık kutusunu açmasın
-  var box = document.getElementById("lightbox");
-  var goList = e.target.closest(".go-list");
-  if (goList && !box.contains(e.target)) {
-    var listCard = document.getElementById("list-card");
-    if (listCard) { openPhoneInLightbox(box, listCard); return; }
+  /* ─────────── Tema ─────────── */
+  function applySiteTheme(t) {
+    if (t === 1) t = 0; // Gül teması kaldırıldı
+    document.body.classList.toggle("t-gk", t === 2);
+    $$("img[data-gk]").forEach(function (img) {
+      var orig = img.getAttribute("data-orig") || img.getAttribute("src");
+      img.setAttribute("data-orig", orig);
+      var next = t === 2 ? img.getAttribute("data-gk") : orig;
+      if (img.getAttribute("src") !== next) img.setAttribute("src", next);
+    });
+    $$("[data-theme]").forEach(function (el) {
+      var on = +el.getAttribute("data-theme") === t;
+      el.classList.toggle("active", on);
+      el.classList.toggle("on", on);
+    });
+    try { localStorage.setItem("preview_theme", t); } catch (e) {}
+    window.__theme = t;
   }
-  var goSettings = e.target.closest(".go-settings");
-  if (goSettings && !box.contains(e.target)) {
-    var settingsCard = document.getElementById("settings-card");
-    if (settingsCard) { openPhoneInLightbox(box, settingsCard); return; }
+  var theme = 0;
+  try { theme = +(localStorage.getItem("preview_theme") || 0); } catch (e) {}
+  applySiteTheme(theme);
+
+  /* ─────────── Navigasyon ─────────── */
+  function show(id) {
+    $$("#app > .screen").forEach(function (s) { s.classList.toggle("active", s.id === id); });
+    var sc = document.getElementById(id);
+    if (sc) {
+      var c = sc.querySelector(".content");
+      if (c) c.scrollTop = 0;
+    }
   }
-  var card = e.target.closest(".phone-card");
-  if (card && !box.contains(e.target)) {
-    openPhoneInLightbox(box, card);
-  } else if (box.classList.contains("open")) {
-    box.classList.remove("open");
-    box.innerHTML = "";
+  function go() {
+    var done = false;
+    try { done = localStorage.getItem("welcome_done") === "1"; } catch (e) {}
+    show(done ? "sc-home" : "sc-welcome");
   }
-});
-document.addEventListener("keydown", function (e) {
-  if (e.key === "Escape") {
-    var box = document.getElementById("lightbox");
-    box.classList.remove("open");
-    box.innerHTML = "";
+
+  /* ─────────── Sayaç durumu ─────────── */
+  var NAMES = [
+    "YA RAHMAN", "YA RAHİM", "YA SELAM", "YA MÜMİN", "YA CEBBAR", "YA MÜTEKEBBİR",
+    "YA BARİ", "YA KAHHAR", "YA FETTAH", "YA KABID", "YA HAFID", "YA BASİR",
+    "YA GAFUR", "YA ALİYY", "YA CELİL", "YA BAİS", "YA HAKK", "YA METİN",
+    "YA HAMİD", "YA ZAHİR", "YA BERR", "YA RAUF", "YA MALİKÜL MÜLK", "YA MUKSİT",
+    "YA GANİYY", "YA MUĞNİ", "YA NAFİ", "YA HADİ", "YA BEDİ", "YA VARİS"
+  ];
+  var TARGET = 1000;
+  var count = 0, undo = [];
+  try { count = Math.min(TARGET, +(localStorage.getItem("demo_count") || 0)); } catch (e) {}
+
+  function save() { try { localStorage.setItem("demo_count", count); } catch (e) {} }
+
+  function render() {
+    $("#ct-num").textContent = count;
+    $("#ct-kalan").textContent = "KALAN " + (TARGET - count);
+    $("#ct-ring").style.setProperty("--p", (count / TARGET) * 100);
+    $("#home-ring").textContent = count + " / " + TARGET;
+    $("#home-stat-total").textContent = count;
+    var done = count >= TARGET ? 1 : 0;
+    $("#home-stat-days").textContent = done + " / 30";
+    buildList();
   }
-});
+
+  function bump(n) {
+    if (count >= TARGET) return;
+    undo.push(count);
+    count = Math.min(TARGET, count + n);
+    save(); render();
+    if (count >= TARGET) setTimeout(function () { show("sc-finish"); }, 450);
+  }
+
+  /* ─────────── Liste (30 gün, gerçek program) ─────────── */
+  function buildList() {
+    var wrap = $("#list-rows");
+    if (!wrap) return;
+    var done = count >= TARGET;
+    var html = "";
+    NAMES.forEach(function (nm, i) {
+      var day = i + 1;
+      var cls, num, prog = "", chip;
+      if (day === 1) {
+        if (done) { cls = "done"; num = "&#10003;"; chip = '<span class="chip done">&#10003; Tamamlandı</span>'; }
+        else {
+          cls = "today"; num = "1";
+          prog = count > 0
+            ? '<i class="prog">Çekilen ' + count + " • Kalan " + (TARGET - count) + "</i>"
+            : '<i class="prog muted">Başlanmadı</i>';
+          chip = '<span class="chip today">&#9654; Bugün</span>';
+        }
+      } else {
+        cls = ""; num = day;
+        prog = '<i class="prog muted">Başlanmadı</i>';
+        chip = '<span class="chip pending">Bekliyor</span>';
+      }
+      html += '<div class="row ' + cls + '" data-nav="sc-home">' +
+        '<span class="num">' + num + '</span>' +
+        '<span class="txt"><small>1000 Defa</small><b>' + nm + "</b>" + prog + "</span>" +
+        '<span class="rowend">' + chip + "</span></div>";
+    });
+    wrap.innerHTML = html;
+    $("#ls-days").textContent = (done ? 1 : 0) + " / 30";
+    $("#ls-total").textContent = count;
+    $("#ls-miss").textContent = "0";
+  }
+
+  /* ─────────── Onay kutusu ─────────── */
+  var askCb = null;
+  function ask(title, msg, cb) {
+    $("#ask-title").textContent = title;
+    $("#ask-msg").textContent = msg;
+    $("#ask").classList.add("on");
+    askCb = cb;
+  }
+  function askHide() { $("#ask").classList.remove("on"); askCb = null; }
+
+  /* ─────────── Olaylar (delege) ─────────── */
+  document.addEventListener("click", function (e) {
+    var el;
+
+    // Tema seçimi (karşılama satırları + ayar çipleri)
+    el = e.target.closest("[data-theme]");
+    if (el) { applySiteTheme(+el.getAttribute("data-theme")); return; }
+
+    // Ekran gezinmesi
+    el = e.target.closest("[data-nav]");
+    if (el) { show(el.getAttribute("data-nav")); return; }
+
+    // Karşılama: ay uzunluğu + hatırlatma anahtarı
+    el = e.target.closest(".wt-pill");
+    if (el) { $$(".wt-pill").forEach(function (p) { p.classList.remove("on"); }); el.classList.add("on"); return; }
+    el = e.target.closest(".wt-sw");
+    if (el) { el.classList.toggle("on"); return; }
+    el = e.target.closest("#w-go");
+    if (el) { try { localStorage.setItem("welcome_done", "1"); } catch (err) {} show("sc-home"); return; }
+
+    // Ayarlar anahtarları
+    el = e.target.closest("[data-toggle]");
+    if (el) { el.classList.toggle("on"); return; }
+
+    // Sayaç butonları
+    el = e.target.closest("[data-n]");
+    if (el) { bump(+el.getAttribute("data-n")); return; }
+    el = e.target.closest("#ct-tap");
+    if (el) { bump(1); return; }
+
+    el = e.target.closest("[data-act]");
+    if (!el) return;
+    var act = el.getAttribute("data-act");
+
+    if (act === "start") { show("sc-confirm"); }
+    else if (act === "c-ok") { undo = []; show("sc-count"); render(); }
+    else if (act === "undo") { if (undo.length) { count = undo.pop(); save(); render(); } }
+    else if (act === "reset") {
+      ask("Sıfırlansın mı?", "Bu zikrin ilerlemesi sıfırlanacak.", function () {
+        undo.push(count); count = 0; save(); render();
+      });
+    }
+    else if (act === "finish-ask") {
+      ask("Zikir tamamlandı mı?", "İlerleme1000 olarak işaretlenecek.", function () {
+        undo.push(count); count = TARGET; save(); render(); show("sc-finish");
+      });
+    }
+    else if (act === "ask-no") { askHide(); }
+    else if (act === "ask-yes") { var cb = askCb; askHide(); if (cb) cb(); }
+  });
+
+  /* ─────────── Açılış akışı (uygulamadaki gibi) ─────────── */
+  show("sc-splash");
+  setTimeout(go, 1400);
+
+  render();
+})();

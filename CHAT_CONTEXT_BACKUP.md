@@ -424,3 +424,10 @@ Orijinal 8 ekran görseli Arena oturumuna kullanıcı tarafından tekrar yüklen
 ## Sayaç iyileştirmeleri → v1.0.1 (16 Aralık 2026)
 - Kullanıcı: "tesbihin olduğu yuvarlak yere basınca1 artsın; +1→+33, +10→+100, +100→+500."
 - **Uygulama:** buton listesi `listOf(33,100,500)` (krem vurgu n==33); **230dp'lik tesbih dairesi `.clickable`** → guard(count<1000) + undo + persist + haptics ile +1; docs'ta sayaç figürü olmadığından önizleme değişmedi. versionCode2 / versionName1.0.1.
+
+## Önizleme sitesi → canlı uygulama (16 Aralık 2026)
+- Kullanıcı: "Önizleme sitesini uygulamanın birebir aynısı yap, sunum sitesi gibi yapma."
+- **Yeniden yazım:** header/hero/features/status/footer/figcaption/figure/phone-bezel/lightbox/statusbar **tamamen kaldırıldı** (presentationLeft:0). Yerine `#app` kabuğu: `max-width430 /100dvh`, ekranlar `#app>.screen` absolute, tek aktif.
+- **8 ekran gerçek akışla:** splash (1.4s) → karşılama (BAŞLAYALIM, welcome_done) → ana sayfa → başlat onayı → **yeni sayma ekranı** (dokunmatik daire+1, +33/+100/+500, geri al/sıfırla/tamamla, conic-ring) →1000'de otomatik bitiş → liste (JS ile30 gerçek program satırı, canlı istatistik) → ayarlar (tema çipleri) → bitiş. localStorage: theme/welcome_done/demo_count.
+- **Düzeltme:** `.home-flow` z2+padding-top530 buton tıklamasını yutuyordu → pointer-events none + çocuklara auto.
+- **Doğrulama (puppeteer,390×844):** boot→splash→welcome→home→confirm→count→33→dokun34→undo33→500×2→finish otomatik→home "1000/1000"→list30 satır day1 done "1/30"→ayarlar tema→reload welcome atlanır; overflowX0, kırık görsel0, sunum elemanı0, JS hata0.
