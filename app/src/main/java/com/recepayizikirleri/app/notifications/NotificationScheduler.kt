@@ -86,14 +86,20 @@ object NotificationScheduler {
         // Kesin zamanlama: setAndAllowWhileIdle doze'da toplu (batch) teslim eder —
         // bildirimler aynı pencerede aynı saate düşer. setExactAndAllowWhileIdle saatinde verir.
         val at = next.timeInMillis
-        when {
-            Build.VERSION.SDK_INT >= 31 && alarm.canScheduleExactAlarms() ->
-                alarm.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
-            Build.VERSION.SDK_INT >= 31 ->
-                alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending) // izin henüz verilmedi
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ->
-                alarm.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
-            else -> alarm.setExact(AlarmManager.RTC_WAKEUP, at, pending)
+        val exact = Build.VERSION.SDK_INT < 31 || alarm.canScheduleExactAlarms()
+        try {
+            when {
+                exact && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ->
+                    alarm.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
+                exact -> alarm.setExact(AlarmManager.RTC_WAKEUP, at, pending)
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ->
+                    alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending) // izin henüz verilmedi
+                else -> alarm.set(AlarmManager.RTC_WAKEUP, at, pending)
+            }
+        } catch (e: SecurityException) {
+            // İzin arada iptal edildiyse kesin olmayan yola düş
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
+            else alarm.set(AlarmManager.RTC_WAKEUP, at, pending)
         }
     }
 

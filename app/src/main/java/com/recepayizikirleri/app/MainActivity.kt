@@ -1320,7 +1320,7 @@ class MainActivity : ComponentActivity() {
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
                                 .border(1.dp, ActionGreen, RoundedCornerShape(12.dp))
                                 .background(ActionGreen.copy(alpha = .08f))
-                                .clickable { ctx.startActivity(Intent(android.app.AlarmManager.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)) }
+                                .clickable { ctx.startActivity(Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, android.net.Uri.parse("package:" + ctx.packageName))) }
                                 .padding(horizontal = 12.dp, vertical = 10.dp)
                         ) {
                             Text("⚠ Bildirimlerin tam saatinde gelmesi için izin verin — dokunun", color = Deep, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
