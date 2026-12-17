@@ -83,8 +83,18 @@ object NotificationScheduler {
             set(Calendar.HOUR_OF_DAY, hour); set(Calendar.MINUTE, minute); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
             if (timeInMillis <= System.currentTimeMillis()) add(Calendar.DAY_OF_YEAR, 1)
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.timeInMillis, pending)
-        else alarm.set(AlarmManager.RTC_WAKEUP, next.timeInMillis, pending)
+        // Kesin zamanlama: setAndAllowWhileIdle doze'da toplu (batch) teslim eder —
+        // bildirimler aynı pencerede aynı saate düşer. setExactAndAllowWhileIdle saatinde verir.
+        val at = next.timeInMillis
+        when {
+            Build.VERSION.SDK_INT >= 31 && alarm.canScheduleExactAlarms() ->
+                alarm.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
+            Build.VERSION.SDK_INT >= 31 ->
+                alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending) // izin henüz verilmedi
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ->
+                alarm.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
+            else -> alarm.setExact(AlarmManager.RTC_WAKEUP, at, pending)
+        }
     }
 
     internal fun scheduleAgain(context: Context, type: Int) {
