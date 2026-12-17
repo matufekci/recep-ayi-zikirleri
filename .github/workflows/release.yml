@@ -48,7 +48,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/release/app-release.apk "RecepAyiZikirleri-${GITHUB_REF_NAME}.apk"
-          gh release create "$GITHUB_REF_NAME" "RecepAyiZikirleri-${GITHUB_REF_NAME}.apk" \
+          cp app/build/outputs/apk/standard/release/app-standard-release.apk "RecepAyiZikirleri-${GITHUB_REF_NAME}.apk"
+          cp app/build/outputs/apk/ozel/release/app-ozel-release.apk "RecepAyiZikirleri-ozel-${GITHUB_REF_NAME}.apk"
+          gh release create "$GITHUB_REF_NAME" "RecepAyiZikirleri-${GITHUB_REF_NAME}.apk" "RecepAyiZikirleri-ozel-${GITHUB_REF_NAME}.apk" \
             --title "Recep Ayı Zikirleri ${GITHUB_REF_NAME}" \
-            --notes "Recep Ayı Zikirleri ${GITHUB_REF_NAME} — çevrimdışı zikir uygulaması. APK'yı indirip 'Bilinmeyen kaynaklar' izniyle kurun."
+            --notes "Recep Ayı Zikirleri ${GITHUB_REF_NAME} — çevrimdışı zikir uygulaması.\n\n- **RecepAyiZikirleri-…apk** — standart sürüm\n- **RecepAyiZikirleri-ozel-…apk** — özel sürüm (yalnız Gül Kurusu)\n\nAPK'yı indirip 'Bilinmeyen kaynaklar' izniyle kurun."

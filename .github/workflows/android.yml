@@ -30,7 +30,7 @@ jobs:
       - name: Run unit tests
         run: |
           set -o pipefail
-          gradle testDebugUnitTest --stacktrace 2>&1 | tee gradle-test.log || {
+          gradle test --stacktrace 2>&1 | tee gradle-test.log || {
             grep -E "^e: |error: " gradle-test.log | head -7 | while IFS= read -r line; do echo "::error::${line}"; done
             grep -E "What went wrong|Execution failed for task" -A 3 gradle-test.log | head -6 | while IFS= read -r line; do echo "::error::${line}"; done
             exit 1
@@ -46,7 +46,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: recep-ayi-zikirleri-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: |
+            app/build/outputs/apk/standard/debug/app-standard-debug.apk
+            app/build/outputs/apk/ozel/debug/app-ozel-debug.apk
           if-no-files-found: error
       - name: Prepare release keystore
         env:
@@ -74,5 +76,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: recep-ayi-zikirleri-release-apk
-          path: app/build/outputs/apk/release/app-release.apk
+          path: |
+            app/build/outputs/apk/standard/release/app-standard-release.apk
+            app/build/outputs/apk/ozel/release/app-ozel-release.apk
           if-no-files-found: error

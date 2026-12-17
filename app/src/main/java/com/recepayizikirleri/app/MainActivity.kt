@@ -110,8 +110,10 @@ internal var GoldMetal by mutableStateOf(Brush.linearGradient(
 ))
 
 internal fun applyTheme(id: Int, activity: MainActivity? = null) {
-    themeId = id
-    when (id) {
+    // Özel sürüm: yeşil (Zümrüt) kapalı — her koşulda Gül Kurusu uygulanır
+    val t = if (RecepApplication.ozelEdition) 2 else id
+    themeId = t
+    when (t) {
         2 -> { // Gül Kurusu — mat toz pembe
             Emerald = Color(0xFF55363C); Deep = Color(0xFF25171A)
             Gold = Color(0xFFC7A29C); GoldLight = Color(0xFFDCC0BB); GoldSoft = Color(0xFFD2ACA6); CreamBtn = Color(0xFFE4CCC7)
@@ -816,6 +818,30 @@ class MainActivity : ComponentActivity() {
                 .padding(horizontal = 26.dp, vertical = 34.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            if (RecepApplication.ozelEdition) {
+                Spacer(Modifier.height(4.dp))
+                Box(
+                    Modifier.shadow(14.dp, RoundedCornerShape(26.dp))
+                        .clip(RoundedCornerShape(26.dp))
+                        .border(1.5.dp, Gold.copy(alpha = .75f), RoundedCornerShape(26.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.ozel_photo),
+                        contentDescription = "Özel fotoğraf",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.width(208.dp).height(262.dp)
+                    )
+                }
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    "Bu uygulama özel bir kişi için geliştirildi.",
+                    color = Cream.copy(alpha = .92f), fontSize = 14.sp,
+                    textAlign = TextAlign.Center, lineHeight = 21.sp,
+                    modifier = Modifier.padding(horizontal = 10.dp)
+                )
+                Spacer(Modifier.height(18.dp))
+            }
             Spacer(Modifier.height(16.dp))
             OrnamentDivider(130.dp)
             Spacer(Modifier.height(16.dp))
@@ -836,6 +862,7 @@ class MainActivity : ComponentActivity() {
                 border = androidx.compose.foundation.BorderStroke(1.dp, Gold.copy(alpha = .45f))
             ) {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 18.dp)) {
+                    if (!RecepApplication.ozelEdition) {
                     Text("TEMA", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                     Spacer(Modifier.height(12.dp))
                     themeOptions.forEach { (name, tid, swatch) ->
@@ -859,6 +886,7 @@ class MainActivity : ComponentActivity() {
                     }
                     HorizontalDivider(color = Gold.copy(alpha = .25f))
                     Spacer(Modifier.height(14.dp))
+                    }
                     Text("AY UZUNLUĞU", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                     Spacer(Modifier.height(10.dp))
                     Row(
@@ -1375,6 +1403,7 @@ class MainActivity : ComponentActivity() {
                             colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Emerald, selectedLabelColor = Cream))
                     }
                 }
+                }
                 HorizontalDivider(color = Gold.copy(alpha = .4f))
                 ExpandableSettingsRow(
                     icon = Icons.Outlined.CheckCircle,
@@ -1393,6 +1422,7 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 HorizontalDivider(color = Gold.copy(alpha = .4f))
+                if (!RecepApplication.ozelEdition) {
                 Text("Görünüm", color = Ink.copy(alpha = .6f), fontSize = 11.sp, fontWeight = FontWeight.Bold,
                     letterSpacing = 1.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
                 Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp),

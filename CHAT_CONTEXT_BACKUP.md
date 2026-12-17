@@ -438,3 +438,10 @@ Orijinal 8 ekran görseli Arena oturumuna kullanıcı tarafından tekrar yüklen
 - **Düzeltme:** `setExactAndAllowWhileIdle` (API23+; API31+`canScheduleExactAlarms` kontrolü → yoksa inexact fallback + `SecurityException` try/catch); manifest'e `SCHEDULE_EXACT_ALARM`+`USE_EXACT_ALARM`+`VIBRATE`; API31+ ayarlarda izin verilmemişse **dokunulabilir uyarı satırı** → `Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM` + package URI (ilk deneme `AlarmManager.ACTION_...` → compile hatası, docs'tan doğrulandı).
 - **Etiketler:** alanlar bildirim başlıklarıyla birebir (Günün Zikri / Zikir Hatırlatması / Eksik Zikirler) — önceki karışık etiketler yanlış alanı düzenlemeye yol açıyordu; geçersiz saat formatı artık Toast veriyor (sessiz yutma yok). docs preview etiketleri de eşitlendi.
 - **Sürüm:** v1.0.2 (versionCode3) → CI success → tag → release run50057285595 success → **RecepAyiZikirleri-v1.0.2.apk (13.4MB)** yayında.
+
+## Özel sürüm (eş için) — flavor yapısı (17 Aralık 2026)
+- İstenen: kopya uygulama; girişe özel fotoğraf + "Bu uygulama özel bir kişi için geliştirildi."; yeşil tema tamamen kalksın, yalnız Gül Kurusu, seçim yetkisi olmasın.
+- **Yapı:** `flavorDimensions "edition"` → `standard` (isDefault, suffix yok) + `ozel` (applicationIdSuffix ".ozel" → telefonda standartla birlikte kurulur). bool `ozel_edition` (main=false/ozel=true) + app_name (Özel soneki).
+- **Kilit:** `RecepApplication.ozelEdition` (onCreate okur) → `applyTheme` içinde `t = ozel ?2 : id` (tüm çağrılar tek noktada korunur); karşılamada fotoğraf+adanmış metin (`R.drawable.ozel_photo`, main'de yer tutucu4.7KB — gerçek foto `src/ozel/res/...` ile bindirilecek), TEMA bölümü ve ayarlardan Görünüm satırı/çipleri `if(!ozel)` ile gizli. v1.0.3/code4.
+- **CI:** `gradle test` (flavor görevleri), artifact yolları standard+ozel, release.yml her iki APK'yı da yayınlıyor.
+- **Gizlilik notu:** depo herkese açık → gerçek fotoğraf repo'ya girince herkese açık olur (karar kullanıcıda).
