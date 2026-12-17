@@ -455,3 +455,8 @@ Orijinal 8 ekran görseli Arena oturumuna kullanıcı tarafından tekrar yüklen
 ## Ana ekrana özel blok (17 Aralık 2026)
 - Kullanıcı isteği: karşılama fotoğrafı + adanmış yazı **"Zikre Başla" butonunun ALTINA** (ana ekran, yalnız ozel).
 - Konum: gece hero Box'ından sonra, krem bağlama kartından ÖNCE (LazyColumn krem zeminde) → fotoğraf fillMaxWidth×184dp radius22 altın çerçeve + yazı **Deep** renkte (krem zeminde görünür, Cream olsaydı kaybolurdu). v1.0.5/code6.
+
+## Odak modu (17 Aralık 2026 — v1.0.6)
+- İstenen: zikir ekranında tam ekran odak modu; ekranda HER yere dokunma = +1; tek istisna çıkış ✕ (+1 almaz).
+- Uygulama: sayaç Dialog'una `⛶ ODAK` butonu (başlık satırı sağı) → `focusMode`. Odakta: `decorFitsSystemWindows=false` (kenardan kenara), üstte ODAK MODU + 46dp ✕ daire (yalnız kapatır), ortada büyük halka+sayı (64sp), altta ipucu; tam ekran `pointerInput+detectTapGestures` katmanı `addOne()` çağırır — ✕ üstteki katmanda olduğu için dokunma ona gider, geri kalan her yer +1. Halka/butonlar `addOne`'a taşındı (tek mantık). Normal mod: `statusBarsPadding+navigationBarsPadding` ile aynı görünüm korundu. Yeni importlar: detectTapGestures, pointerInput.
+- v1.0.6/code7. Not: ilk denemede satır kaydırma hatasıyla denge bozuldu (408/406) → `git checkout` ile geri alınıp birebir metin replace ile düzeltildi (409/409).

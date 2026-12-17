@@ -71,6 +71,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.lifecycleScope
 import com.recepayizikirleri.app.data.*
@@ -284,7 +286,16 @@ class MainActivity : ComponentActivity() {
                     var confirmReset by remember(task) { mutableStateOf(false) }
                     val haptics = LocalHapticFeedback.current
                     val currentProgress = (count / 1000f).coerceIn(0f, 1f)
-                    Dialog(onDismissRequest = { active = null }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+                    var focusMode by remember(task) { mutableStateOf(false) }
+                    val addOne = {
+                        if (count < 1000) {
+                            undo = undo + count
+                            count = (count + 1).coerceAtMost(1000)
+                            persist(task, count)
+                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        }
+                    }
+                    Dialog(onDismissRequest = { active = null }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
                         Surface(modifier = Modifier.fillMaxSize(), color = Deep) {
                             Box(Modifier.fillMaxSize().background(Deep)) {
                                 Image(
@@ -295,8 +306,46 @@ class MainActivity : ComponentActivity() {
                                 )
                                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x33000000), Deep.copy(alpha = 0.851f), Deep))))
                                 Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color.Transparent, Deep.copy(alpha = 0.400f)))))
+                            if (focusMode) {
+                                Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { addOne() } })
+                                Column(
+                                    Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 22.dp, vertical = 14.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                        Text("ODAK MODU", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                                        Spacer(Modifier.weight(1f))
+                                        Box(
+                                            Modifier.size(46.dp).clip(CircleShape)
+                                                .background(Cream.copy(alpha = .10f))
+                                                .border(1.dp, Gold.copy(alpha = .6f), CircleShape)
+                                                .clickable { focusMode = false },
+                                            contentAlignment = Alignment.Center
+                                        ) { Text("✕", color = Gold, fontSize = 20.sp, fontWeight = FontWeight.Bold) }
+                                    }
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Text(task.name, color = Cream, fontSize = 30.sp, fontWeight = FontWeight.Bold, fontFamily = Serif, textAlign = TextAlign.Center)
+                                        Spacer(Modifier.height(20.dp))
+                                        Box(Modifier.size(284.dp), contentAlignment = Alignment.Center) {
+                                            CircularProgressIndicator(progress = { currentProgress }, modifier = Modifier.fillMaxSize(), color = Gold, trackColor = Cream.copy(alpha = .13f), strokeWidth = 14.dp)
+                                            Box(Modifier.size(250.dp).clip(CircleShape).background(Emerald).border(1.dp, Gold.copy(alpha = .55f), CircleShape), contentAlignment = Alignment.Center) {
+                                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                                    Image(painter = painterResource(id = themedRes(R.drawable.tesbih, R.drawable.tesbih_gk)), contentDescription = null, modifier = Modifier.size(width = 104.dp, height = 52.dp))
+                                                    Spacer(Modifier.height(4.dp))
+                                                    Text(count.toString(), color = Cream, fontSize = 64.sp, fontWeight = FontWeight.Light)
+                                                    Text("/ 1000", color = Gold, fontSize = 18.sp, fontWeight = FontWeight.Medium)
+                                                    Spacer(Modifier.height(4.dp))
+                                                    Text("KALAN ${(1000 - count).coerceAtLeast(0)}", color = Cream.copy(alpha = .7f), fontSize = 11.sp, letterSpacing = 1.5.sp)
+                                                }
+                                            }
+                                        }
+                                    }
+                                    Text("Ekrana dokunun · her dokunuş +1 · çıkış için ✕", color = Cream.copy(alpha = .55f), fontSize = 11.sp, modifier = Modifier.navigationBarsPadding())
+                                }
+                            } else {
                             Column(
-                                Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 18.dp),
+                                Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 22.dp, vertical = 18.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.SpaceBetween
                             ) {
@@ -305,6 +354,8 @@ class MainActivity : ComponentActivity() {
                                         TextButton(onClick = { active = null }) { Text("‹  GERİ", color = Gold, fontWeight = FontWeight.Bold) }
                                         Spacer(Modifier.weight(1f))
                                         Text("RECEP AYI ZİKİRLERİ", color = Cream.copy(alpha = .75f), fontSize = 10.sp, letterSpacing = 1.5.sp)
+                                        Spacer(Modifier.width(8.dp))
+                                        TextButton(onClick = { focusMode = true }) { Text("⛶  ODAK", color = Gold, fontWeight = FontWeight.Bold, fontSize = 12.sp) }
                                     }
                                     Spacer(Modifier.height(14.dp))
                                     Text("${task.programDay}. GÜN", color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
@@ -316,14 +367,7 @@ class MainActivity : ComponentActivity() {
                                     Box(
                                     Modifier.size(230.dp).clip(CircleShape).background(Emerald)
                                         .border(1.dp, Gold.copy(alpha = .55f), CircleShape)
-                                        .clickable {
-                                            if (count < 1000) {
-                                                undo = undo + count
-                                                count = (count + 1).coerceAtMost(1000)
-                                                persist(task, count)
-                                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                            }
-                                        },
+                                        .clickable { addOne() },
                                     contentAlignment = Alignment.Center
                                 ) {
                                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -362,6 +406,7 @@ class MainActivity : ComponentActivity() {
                                     Spacer(Modifier.height(6.dp))
                                     Text("İlerlemeniz her sayımda otomatik kaydedilir.", color = Cream.copy(alpha = .58f), fontSize = 10.sp)
                                 }
+                            }
                             }
                             }
                         }
