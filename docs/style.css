@@ -848,18 +848,12 @@ body { display: block; }
 
 
 /* ─────────── Klavye kontrolü ─────────── */
-:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 2px; }
-button:focus-visible, [tabindex="0"]:focus-visible { border-radius: 8px; }
 .c-focus {
   background: none; border: 1px solid rgba(var(--gold-rgb), .6); color: var(--gold);
   font-size: 11px; font-weight: 700; letter-spacing: 1px;
   padding: 5px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap;
 }
 .c-focus:hover { background: rgba(var(--gold-rgb), .14); }
-.c-keys {
-  text-align: center; font-size: 10px; color: rgba(var(--cream-rgb), .5);
-  margin-top: 6px; letter-spacing: .2px;
-}
 
 /* ─────────── Odak modu (tam ekran) ─────────── */
 .f-layer {

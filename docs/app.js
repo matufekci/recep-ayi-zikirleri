@@ -33,9 +33,6 @@
     if (sc) {
       var c = sc.querySelector(".content");
       if (c) c.scrollTop = 0;
-      // Klavye kullanımı: yeni ekranın birincil öğesine odaklan
-      var f = id === "sc-count" ? document.getElementById("ct-tap") : focusList(sc)[0];
-      if (f && f.focus) { try { f.focus({ preventScroll: true }); } catch (err) { f.focus(); } }
     }
   }
   function go() {
@@ -112,17 +109,6 @@
     $("#ls-days").textContent = (done ? 1 : 0) + " / 30";
     $("#ls-total").textContent = count;
     $("#ls-miss").textContent = "0";
-    focusify();
-  }
-
-  /* Klavye odağı için: elemanların odaklanabilir olmasını sağla */
-  function focusify() {
-    $$('[data-nav],[data-act],[data-n],[data-theme],[data-toggle],.wt-pill,.wt-sw,#w-go,#ct-tap').forEach(function (el) {
-      if (el.tagName !== "BUTTON" && el.tagName !== "A") {
-        el.tabIndex = 0;
-        if (!el.hasAttribute("role")) el.setAttribute("role", "button");
-      }
-    });
   }
 
   /* ─────────── Onay kutusu ─────────── */
@@ -132,12 +118,8 @@
     $("#ask-msg").textContent = msg;
     $("#ask").classList.add("on");
     askCb = cb;
-    var noBtn = $("#ask .no"); if (noBtn) noBtn.focus();
   }
-  function askHide() {
-    $("#ask").classList.remove("on"); askCb = null;
-    var t = $("#ct-tap"); if (t && $("#sc-count").classList.contains("active")) t.focus();
-  }
+  function askHide() { $("#ask").classList.remove("on"); askCb = null; }
 
   /* ─────────── Olaylar (delege) ─────────── */
   document.addEventListener("click", function (e) {
@@ -202,98 +184,9 @@
     if (el) { bump(1); return; }
   });
 
-  /* ─────────── Klavye kontrolü ─────────── */
-  function focusList(root) {
-    if (!root) return [];
-    return $$("button, [tabindex=\"0\"]", root).filter(function (el) {
-      return el.offsetWidth > 0 || el.offsetHeight > 0;
-    });
-  }
-
-  document.addEventListener("keydown", function (e) {
-    if (e.ctrlKey || e.altKey || e.metaKey) return;
-    var askOpen = $("#ask").classList.contains("on");
-    var scr = $("#app > .screen.active");
-    var scrId = scr ? scr.id : "";
-    var onCount = scrId === "sc-count";
-    var focusOn = onCount && document.body.classList.contains("focus-on");
-    var ae = document.activeElement;
-
-    // ESC: diyalog → odak modu → ekrandan çıkış
-    if (e.key === "Escape") {
-      e.preventDefault();
-      if (askOpen) { askHide(); return; }
-      if (focusOn) { document.body.classList.remove("focus-on"); return; }
-      if (onCount || scrId === "sc-list" || scrId === "sc-settings" || scrId === "sc-confirm") { show("sc-home"); return; }
-      return;
-    }
-
-    if (askOpen) {
-      if (e.key === " " || e.code === "Space") { e.preventDefault(); return; }
-      if (e.key === "Enter") {
-        e.preventDefault();
-        (ae && ae.closest && ae.closest("#ask") ? ae : $("#ask .no")).click();
-        return;
-      }
-      if (e.key.indexOf("Arrow") === 0) {
-        e.preventDefault();
-        var alist = focusList($("#ask"));
-        if (!alist.length) return;
-        var ai = alist.indexOf(ae);
-        var ad = (e.key === "ArrowDown" || e.key === "ArrowRight") ? 1 : -1;
-        var an = ai === -1 ? (ad === 1 ? 0 : alist.length - 1)
-                           : (ai + ad + alist.length) % alist.length;
-        alist[an].focus();
-      }
-      return;
-    }
-
-    // Sayaç ekranı kısayolları (normal + odak modu)
-    if (onCount) {
-      if (e.key === " " || e.code === "Space") { e.preventDefault(); bump(1); return; }
-      if (e.key === "1") { bump(33); return; }
-      if (e.key === "2") { bump(100); return; }
-      if (e.key === "3") { bump(500); return; }
-      if (e.key === "z" || e.key === "Z") { if (undo.length) { count = undo.pop(); save(); render(); } return; }
-      if (e.key === "o" || e.key === "O") {
-        if (focusOn) { document.body.classList.remove("focus-on"); }
-        else {
-          document.body.classList.add("focus-on");
-          if (ae && ae !== document.body && ae.closest && ae.closest(".c-body")) ae.blur();
-        }
-        return;
-      }
-      if (e.key === "Enter" && ae && ae !== document.body && ae.hasAttribute && ae.hasAttribute("tabindex")) {
-        ae.click(); e.preventDefault(); return;
-      }
-      // Enter + native BUTTON → tarayıcıya doğal tıklama
-      if (e.key.indexOf("Arrow") === 0) { /* aşağıdaki ortak bloğa düşer */ }
-      else return;
-    }
-
-    // Odaklanmış olmayan div'ler: Enter/Boşluk çalıştır (sayma dışı ekranlar)
-    if ((e.key === "Enter" || e.key === " " || e.code === "Space") && !onCount &&
-        ae && ae !== document.body && ae.hasAttribute && ae.hasAttribute("tabindex")) {
-      ae.click(); e.preventDefault(); return;
-    }
-
-    // Ok tuşları ile gezinme
-    if (e.key.indexOf("Arrow") === 0) {
-      var list = focusList(scr);
-      if (!list.length) return;
-      e.preventDefault();
-      var i = list.indexOf(ae);
-      var dir = (e.key === "ArrowDown" || e.key === "ArrowRight") ? 1 : -1;
-      var next = i === -1 ? (dir === 1 ? 0 : list.length - 1)
-                          : (i + dir + list.length) % list.length;
-      list[next].focus();
-    }
-  });
-
   /* ─────────── Açılış akışı (uygulamadaki gibi) ─────────── */
   show("sc-splash");
   setTimeout(go, 1400);
 
   render();
-  focusify();
 })();
