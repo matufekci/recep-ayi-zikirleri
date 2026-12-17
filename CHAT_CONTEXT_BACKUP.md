@@ -450,3 +450,4 @@ Orijinal 8 ekran görseli Arena oturumuna kullanıcı tarafından tekrar yüklen
 - Kaynak `NUR_7973.JPG` (8192×5464, yüz yok düğün detay kadrajı: lale buketi + yüzükli eller). **Tam sahne** korunarak 1.5 orana kırpıldı → 900×600, sıcaklık+kontrast+%16 vinyet, `src/ozel/res/drawable-nodpi/ozel_photo.jpg` (~50KB, xxhdpi+ için net).
 - Karşılama çerçevesi: `fillMaxWidth().height(196.dp)` + radius22 (ince ekranda taşmaz, Crop kenarlardan doldurur).
 - Kullanıcı ayrıca: **depoyu gizli yap** (geliştirmeye engelse değil) — fotoğraf repo'ya girmeden önce `gh repo edit --visibility private` ile gizlendi; Pages (ücretsiz plan) etkilenir, release linkleri giriş ister.
+- Karar: kullanıcı depoyu GİZLEMEKTEN VAZGEÇTİ (fotoğraf repo'da herkese açık kalıyor — bilerek, onun kararı).
