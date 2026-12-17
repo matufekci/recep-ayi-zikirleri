@@ -1057,6 +1057,32 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
+            if (RecepApplication.ozelEdition) {
+                Column(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Box(
+                        Modifier.fillMaxWidth().shadow(12.dp, RoundedCornerShape(22.dp))
+                            .clip(RoundedCornerShape(22.dp))
+                            .border(1.5.dp, Gold.copy(alpha = .75f), RoundedCornerShape(22.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.ozel_photo),
+                            contentDescription = "Özel fotoğraf",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxWidth().height(184.dp)
+                        )
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        "Bu uygulama özel bir kişi için geliştirildi.",
+                        color = Deep, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center, lineHeight = 19.sp
+                    )
+                }
+            }
             // Referanstaki krem bağlama kartı
             Card(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),

@@ -451,3 +451,7 @@ Orijinal 8 ekran görseli Arena oturumuna kullanıcı tarafından tekrar yüklen
 - Karşılama çerçevesi: `fillMaxWidth().height(196.dp)` + radius22 (ince ekranda taşmaz, Crop kenarlardan doldurur).
 - Kullanıcı ayrıca: **depoyu gizli yap** (geliştirmeye engelse değil) — fotoğraf repo'ya girmeden önce `gh repo edit --visibility private` ile gizlendi; Pages (ücretsiz plan) etkilenir, release linkleri giriş ister.
 - Karar: kullanıcı depoyu GİZLEMEKTEN VAZGEÇTİ (fotoğraf repo'da herkese açık kalıyor — bilerek, onun kararı).
+
+## Ana ekrana özel blok (17 Aralık 2026)
+- Kullanıcı isteği: karşılama fotoğrafı + adanmış yazı **"Zikre Başla" butonunun ALTINA** (ana ekran, yalnız ozel).
+- Konum: gece hero Box'ından sonra, krem bağlama kartından ÖNCE (LazyColumn krem zeminde) → fotoğraf fillMaxWidth×184dp radius22 altın çerçeve + yazı **Deep** renkte (krem zeminde görünür, Cream olsaydı kaybolurdu). v1.0.5/code6.
