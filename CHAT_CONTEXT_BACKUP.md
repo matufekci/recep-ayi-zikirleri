@@ -431,3 +431,10 @@ Orijinal 8 ekran görseli Arena oturumuna kullanıcı tarafından tekrar yüklen
 - **8 ekran gerçek akışla:** splash (1.4s) → karşılama (BAŞLAYALIM, welcome_done) → ana sayfa → başlat onayı → **yeni sayma ekranı** (dokunmatik daire+1, +33/+100/+500, geri al/sıfırla/tamamla, conic-ring) →1000'de otomatik bitiş → liste (JS ile30 gerçek program satırı, canlı istatistik) → ayarlar (tema çipleri) → bitiş. localStorage: theme/welcome_done/demo_count.
 - **Düzeltme:** `.home-flow` z2+padding-top530 buton tıklamasını yutuyordu → pointer-events none + çocuklara auto.
 - **Doğrulama (puppeteer,390×844):** boot→splash→welcome→home→confirm→count→33→dokun34→undo33→500×2→finish otomatik→home "1000/1000"→list30 satır day1 done "1/30"→ayarlar tema→reload welcome atlanır; overflowX0, kırık görsel0, sunum elemanı0, JS hata0.
+
+## Bildirimler aynı saatte geliyordu → v1.0.2 (17 Aralık 2026)
+- Kullanıcı: "Günün zikri ve eksik zikirler aynı saatte geliyor" (ekrandaki iki bildirim de15:25).
+- **Kök neden:** `setAndAllowWhileIdle` KESİNSİZ değil — doze'da Android inexact alarmları toplu (batch) teslim eder; farklı saatlerdeki (09:00/12:00) iki alarm aynı bakım penceresinde aynı dakikada düşer.
+- **Düzeltme:** `setExactAndAllowWhileIdle` (API23+; API31+`canScheduleExactAlarms` kontrolü → yoksa inexact fallback + `SecurityException` try/catch); manifest'e `SCHEDULE_EXACT_ALARM`+`USE_EXACT_ALARM`+`VIBRATE`; API31+ ayarlarda izin verilmemişse **dokunulabilir uyarı satırı** → `Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM` + package URI (ilk deneme `AlarmManager.ACTION_...` → compile hatası, docs'tan doğrulandı).
+- **Etiketler:** alanlar bildirim başlıklarıyla birebir (Günün Zikri / Zikir Hatırlatması / Eksik Zikirler) — önceki karışık etiketler yanlış alanı düzenlemeye yol açıyordu; geçersiz saat formatı artık Toast veriyor (sessiz yutma yok). docs preview etiketleri de eşitlendi.
+- **Sürüm:** v1.0.2 (versionCode3) → CI success → tag → release run50057285595 success → **RecepAyiZikirleri-v1.0.2.apk (13.4MB)** yayında.
