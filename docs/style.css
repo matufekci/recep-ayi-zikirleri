@@ -845,3 +845,39 @@ body { display: block; }
 /* Ana sayfa: akış alanının şeffaf dolgusu tıklamayı yutasın değil */
 .home-flow { pointer-events: none; }
 .home-flow > * { pointer-events: auto; }
+
+
+/* ─────────── Klavye kontrolü ─────────── */
+:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 2px; }
+button:focus-visible, [tabindex="0"]:focus-visible { border-radius: 8px; }
+.c-focus {
+  background: none; border: 1px solid rgba(var(--gold-rgb), .6); color: var(--gold);
+  font-size: 11px; font-weight: 700; letter-spacing: 1px;
+  padding: 5px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+}
+.c-focus:hover { background: rgba(var(--gold-rgb), .14); }
+.c-keys {
+  text-align: center; font-size: 10px; color: rgba(var(--cream-rgb), .5);
+  margin-top: 6px; letter-spacing: .2px;
+}
+
+/* ─────────── Odak modu (tam ekran) ─────────── */
+.f-layer {
+  position: absolute; inset: 0; z-index: 30; display: none;
+  flex-direction: column; align-items: center; justify-content: space-between;
+  padding: 18px 22px calc(16px + env(safe-area-inset-bottom));
+  cursor: pointer; user-select: none;
+}
+body.focus-on #sc-count .f-layer { display: flex; }
+body.focus-on #sc-count .c-body { display: none; }
+.f-top { width: 100%; display: flex; align-items: center; justify-content: space-between; }
+.f-brand { color: var(--gold); font-size: 11px; font-weight: 700; letter-spacing: 2px; }
+.f-exit {
+  width: 46px; height: 46px; border-radius: 50%;
+  background: rgba(var(--cream-rgb), .1); border: 1px solid rgba(var(--gold-rgb), .6);
+  color: var(--gold); font-size: 19px; cursor: pointer; display: grid; place-items: center;
+}
+.f-exit:hover { background: rgba(var(--gold-rgb), .18); }
+.f-mid { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.f-name { font-family: var(--serif); font-size: clamp(26px, 7vw, 34px); font-weight: 700; color: var(--cream); text-align: center; }
+.f-hint { color: rgba(var(--cream-rgb), .55); font-size: 11px; letter-spacing: .3px; padding-bottom: 4px; }
