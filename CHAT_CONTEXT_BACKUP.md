@@ -445,3 +445,8 @@ Orijinal 8 ekran görseli Arena oturumuna kullanıcı tarafından tekrar yüklen
 - **Kilit:** `RecepApplication.ozelEdition` (onCreate okur) → `applyTheme` içinde `t = ozel ?2 : id` (tüm çağrılar tek noktada korunur); karşılamada fotoğraf+adanmış metin (`R.drawable.ozel_photo`, main'de yer tutucu4.7KB — gerçek foto `src/ozel/res/...` ile bindirilecek), TEMA bölümü ve ayarlardan Görünüm satırı/çipleri `if(!ozel)` ile gizli. v1.0.3/code4.
 - **CI:** `gradle test` (flavor görevleri), artifact yolları standard+ozel, release.yml her iki APK'yı da yayınlıyor.
 - **Gizlilik notu:** depo herkese açık → gerçek fotoğraf repo'ya girince herkese açık olur (karar kullanıcıda).
+
+## Özel fotoğraf yerleşimi (17 Aralık 2026)
+- Kaynak `NUR_7973.JPG` (8192×5464, yüz yok düğün detay kadrajı: lale buketi + yüzükli eller). **Tam sahne** korunarak 1.5 orana kırpıldı → 900×600, sıcaklık+kontrast+%16 vinyet, `src/ozel/res/drawable-nodpi/ozel_photo.jpg` (~50KB, xxhdpi+ için net).
+- Karşılama çerçevesi: `fillMaxWidth().height(196.dp)` + radius22 (ince ekranda taşmaz, Crop kenarlardan doldurur).
+- Kullanıcı ayrıca: **depoyu gizli yap** (geliştirmeye engelse değil) — fotoğraf repo'ya girmeden önce `gh repo edit --visibility private` ile gizlendi; Pages (ücretsiz plan) etkilenir, release linkleri giriş ister.

@@ -821,16 +821,16 @@ class MainActivity : ComponentActivity() {
             if (RecepApplication.ozelEdition) {
                 Spacer(Modifier.height(4.dp))
                 Box(
-                    Modifier.shadow(14.dp, RoundedCornerShape(26.dp))
-                        .clip(RoundedCornerShape(26.dp))
-                        .border(1.5.dp, Gold.copy(alpha = .75f), RoundedCornerShape(26.dp)),
+                    Modifier.shadow(14.dp, RoundedCornerShape(22.dp))
+                        .clip(RoundedCornerShape(22.dp))
+                        .border(1.5.dp, Gold.copy(alpha = .75f), RoundedCornerShape(22.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     Image(
                         painter = painterResource(id = R.drawable.ozel_photo),
                         contentDescription = "Özel fotoğraf",
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.width(208.dp).height(262.dp)
+                        modifier = Modifier.fillMaxWidth().height(196.dp)
                     )
                 }
                 Spacer(Modifier.height(16.dp))
