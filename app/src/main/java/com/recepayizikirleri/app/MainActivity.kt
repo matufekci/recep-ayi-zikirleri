@@ -227,6 +227,17 @@ class MainActivity : ComponentActivity() {
                 val finished = Program.isFinished(monthLength, bedi, varis)
                 val bulkTasks = (1 until selectedDay).flatMap { d -> Program.tasksForDay(d, monthLength) }
                     .filter { task -> (all.firstOrNull { p -> p.programDay == task.programDay && p.zikirIndex == task.zikirIndex }?.count ?: 0) < 1000 }
+                // Gerçek bugünün program günü: zincir asla bugünden ileriye geçmez
+                val realToday = if (initialHijri.month == 7) initialHijri.day.coerceIn(1, monthLength) else 1
+                // Verilen zikirden SONRAKİ, bugün (dahil) kadar olan ilk eksik zikir
+                val nextAfter: (Program.Task) -> Program.Task? = { cur ->
+                    val endDay = monthLength.coerceAtMost(realToday)
+                    val flat = if (cur.programDay <= endDay) (cur.programDay..endDay).flatMap { d -> Program.tasksForDay(d, monthLength) } else emptyList()
+                    val at = flat.indexOfFirst { it.programDay == cur.programDay && it.zikirIndex == cur.zikirIndex }
+                    if (at < 0) null
+                    else (at + 1 until flat.size).asSequence().map { flat[it] }
+                        .firstOrNull { nt -> (all.firstOrNull { p -> p.programDay == nt.programDay && p.zikirIndex == nt.zikirIndex }?.count ?: 0) < 1000 }
+                }
                 val finishVisible = (showFinish || finished) && !finishAcked
                 // Sistem geri tuşu: menülerde (liste/ayarlar) ana sayfaya döner, ana sayfadan çıkar
                 BackHandler(enabled = welcomeDone && tab != 0) { tab = 0 }
@@ -300,13 +311,7 @@ class MainActivity : ComponentActivity() {
                             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         }
                     }
-                    val nextTask: Program.Task? = run {
-                        val flat = (task.programDay..monthLength).flatMap { d -> Program.tasksForDay(d, monthLength) }
-                        val at = flat.indexOfFirst { it.programDay == task.programDay && it.zikirIndex == task.zikirIndex }
-                        if (at < 0) null
-                        else (at + 1 until flat.size).asSequence().map { flat[it] }
-                            .firstOrNull { nt -> (all.firstOrNull { p -> p.programDay == nt.programDay && p.zikirIndex == nt.zikirIndex }?.count ?: 0) < 1000 }
-                    }
+                    val nextTask = nextAfter(task)
                     Dialog(onDismissRequest = { active = null }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
                         Surface(modifier = Modifier.fillMaxSize(), color = Deep) {
                             Box(Modifier.fillMaxSize().background(Deep)) {
@@ -440,10 +445,21 @@ class MainActivity : ComponentActivity() {
                         title = { Text("Zikri tamamla?", color = Emerald, fontWeight = FontWeight.Bold) },
                         text = { Text("${task.name} zikri 1000/1000 olarak işaretlenecek. Bu işlem kayıt altına alınacak.") },
                         confirmButton = { TextButton(onClick = {
-                            count = 1000; persist(task, count); active = null; confirmComplete = false
+                            count = 1000; persist(task, count); confirmComplete = false
                             val bediAfter = if (task.zikirIndex == 29) 1000 else bedi
                             val varisAfter = if (task.zikirIndex == 30) 1000 else varis
-                            if (Program.isFinished(monthLength, bediAfter, varisAfter)) showFinish = true
+                            if (Program.isFinished(monthLength, bediAfter, varisAfter)) {
+                                active = null; showFinish = true
+                            } else {
+                                val nxt = nextAfter(task)
+                                if (nxt != null) {
+                                    active = nxt
+                                    count = all.firstOrNull { p -> p.programDay == nxt.programDay && p.zikirIndex == nxt.zikirIndex }?.count ?: 0
+                                    undo = emptyList()
+                                } else {
+                                    active = null
+                                }
+                            }
                         }) { Text("ONAYLA", color = Emerald, fontWeight = FontWeight.Bold) } },
                         dismissButton = { TextButton(onClick = { confirmComplete = false }) { Text("VAZGEÇ") } }
                     )

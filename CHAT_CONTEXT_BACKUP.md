@@ -480,3 +480,9 @@ Orijinal 8 ekran görseli Arena oturumuna kullanıcı tarafından tekrar yüklen
 ## SONRAKİ ZİKİR butonu (v1.0.8)
 - İstek: telafide bir zikri bitirince (count>=1000) diğerine geçiş butonu.
 - `nextTask`: active kapsamı, `flat = (task.programDay..monthLength).flatMap(tasksForDay)` → current sonrası ilk `count<1000` görev. Buton `count>=1000 && nextTask!=null` iken ZİKİRİ TAMAMLA'nın altında (ActionGreen/Cream, "SONRAKİ ZİKİR →"): `active=nxt; count=o görevin mevcut sayısı; undo=emptyList()`. `confirmComplete/confirmReset` remember(task) ile otomatik sıfırlanır; focusMode da task değişince sıfırlanır. Odak moduna buton CONMADı (orada sadece✕ var — bilinçli). v1.0.8/code9, balance454/454.
+
+## TAMAMLA → sonraki eksik zikir geçişi (v1.0.9)
+- Şikâyet: eski zikirde ZİKİRİ TAMAMLA → ana sayfa/güncel gün; istenen: o zikirden SONRAKİ eksik zikrin ekranı.
+- Ortak kural `nextAfter(cur)` (içerik kapsamı): `endDay = min(monthLength, realToday)`; flat = cur.programDay..endDay görevleri; cur sonrası ilk `count<1000`. **realToday** = `if (initialHijri.month==7) day.coerceIn(1,monthLength) else1` — zincir bugünü asla aşmaz (bugünün TAMAMLA'sı → active=null + bitiş kontrolü eskisi gibi).
+- Kullanım: (a) ZİKİRİ TAMAMLA onayı: isFinished→showFinish; değilse nextAfter → active=nxt, count=nxt'ın kayıtlı sayısı, undo=[]; yoksa active=null. (b) SONRAKİ ZİKİR butonu da artık `nextAfter(task)` (eski: sınırsız next-incomplete → bugünü atlayabiliyordu, aynı hata sınıfı).
+- v1.0.9/code10, balance459/459.
