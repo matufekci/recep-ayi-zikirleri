@@ -471,3 +471,8 @@ Orijinal 8 ekran görseli Arena oturumuna kullanıcı tarafından tekrar yüklen
 - **Analiz:** Son commit (8c93dc8) SADECE docs/ + CHAT dosyalarına dokunmuştu; `git diff v1.0.6..HEAD -- app/ .github/` BOŞ → APK/CI hiç etkilenmedi, zarar yok.
 - **Geri alınan (yanlış sohbete ait):** docs klavye katmanı — keydown, focusify, show() otomatik odak, ask odakları, c-keys ipucu satırı, :focus-visible/c-keys stilleri (grep0 doğrulandı).
 - **Korunan (bu projenin işi):** web'de odak modu (f-layer, ⛶ ODAK, data-act-first delegation, fs-* render) — uygulama v1.0.6'daki GERÇEK özellik, birebir kopya kuralı gereği; tıklama testi9/9 + apptest regresyon yeşil.
+
+## Eksik günleri tek seferde tamamlama (v1.0.7)
+- Tasarım onayı: giriş **A** (ana sayfa eksik kartı pill'i) + **onay → tamamla → GERİ AL** akışı; bugün hariç.
+- Uygulama: `bulkTasks = (1 until selectedDay).flatMap(tasksForDay).filter(count<1000)` (içerik kapsamı); HomeScreen'e `onBulkComplete` + kart içinde `TÜMÜNÜ TAMAMLA` pill (missedTasks>0; child clickable, kart navigasyonu korunur); diyaloglar pendingRestore'dan önce: onay (snapshot = eski ZikirProgress listesi, yoksa count0 kaydı) → `lifecycleScope` ile dao.put(1000, now) ×N → `bulkDone=N` başarı diyaloğu → GERİ AL eski kayıtları put eder. `dao.observeAll().collect` sayesinde total/completedDays/missed/bedi/varis otomatik güncellenir; bitiş ekranı tetiklenmez (varis=bugün, kapsanmaz). v1.0.7/code8, balance444/444.
+- Erişim doğrulaması: repo public ✓, Pages ✓, `arena-ai-coding-agent: all` ✓ (kullanıcı ayarı düzeltti).

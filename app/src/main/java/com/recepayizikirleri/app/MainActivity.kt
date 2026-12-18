@@ -176,6 +176,9 @@ class MainActivity : ComponentActivity() {
                 var prayer by remember { mutableStateOf(false) }
                 var dua by remember { mutableStateOf(false) }
                 var showFinish by remember { mutableStateOf(false) }
+                var bulkConfirm by remember { mutableStateOf(false) }
+                var bulkDone by remember { mutableStateOf(0) }
+                var bulkSnapshot by remember { mutableStateOf(emptyList<ZikirProgress>()) }
                 var finishAcked by remember { mutableStateOf(settingsPrefs.getBoolean("finish_acked", false)) }
                 var splashVisible by remember { mutableStateOf(true) }
                 var welcomeDone by remember { mutableStateOf(getSharedPreferences("recep_settings", MODE_PRIVATE).getBoolean("welcome_done", false)) }
@@ -222,6 +225,8 @@ class MainActivity : ComponentActivity() {
                 val varis = if (monthLength == 29) all.firstOrNull { it.programDay == 29 && it.zikirIndex == 30 }?.count ?: 0
                     else all.firstOrNull { it.programDay == 30 && it.zikirIndex == 30 }?.count ?: 0
                 val finished = Program.isFinished(monthLength, bedi, varis)
+                val bulkTasks = (1 until selectedDay).flatMap { d -> Program.tasksForDay(d, monthLength) }
+                    .filter { task -> (all.firstOrNull { p -> p.programDay == task.programDay && p.zikirIndex == task.zikirIndex }?.count ?: 0) < 1000 }
                 val finishVisible = (showFinish || finished) && !finishAcked
                 // Sistem geri tuşu: menülerde (liste/ayarlar) ana sayfaya döner, ana sayfadan çıkar
                 BackHandler(enabled = welcomeDone && tab != 0) { tab = 0 }
@@ -237,7 +242,7 @@ class MainActivity : ComponentActivity() {
                         when (tab) {
                             0 -> HomeScreen(selectedDay, monthLength, tasks, all, hijriLabel, onDay = { selectedDay = it }, onStart = { task ->
                                 pendingStart = task
-                            }, onOpenList = { tab = 1 })
+                            }, onOpenList = { tab = 1 }, onBulkComplete = { if (bulkTasks.isNotEmpty()) bulkConfirm = true })
                             1 -> ZikirListScreen(selectedDay, monthLength, all, onSelect = { selectedDay = it; tab = 0 })
                             else -> SettingsScreen(monthLength, { monthLength = it; selectedDay = selectedDay.coerceIn(1, it); getSharedPreferences("recep_settings", MODE_PRIVATE).edit().putInt("month_length", it).apply(); NotificationScheduler.scheduleAll(this@MainActivity) }, prayer, { prayer = it; saveCompletion(it, dua) }, dua, { dua = it; saveCompletion(prayer, it) },
                                 onExport = { exportBackup.launch("recep-ayi-zikirleri-yedek.json") },
@@ -431,6 +436,36 @@ class MainActivity : ComponentActivity() {
                         dismissButton = { TextButton(onClick = { confirmReset = false }) { Text("VAZGEÇ") } }
                     )
                 }
+                if (bulkConfirm) AlertDialog(
+                    onDismissRequest = { bulkConfirm = false }, containerColor = Cream,
+                    title = { Text("Önceki günler tamamlansın mı?", color = Emerald, fontWeight = FontWeight.Bold) },
+                    text = { Text("Eksik ${bulkTasks.size} kayıt (gününüzden önceki günler) 1000 olarak tamamlanacak. İstediğinizde geri alabilirsiniz.") },
+                    confirmButton = { TextButton(onClick = {
+                        bulkSnapshot = bulkTasks.map { task ->
+                            all.firstOrNull { p -> p.programDay == task.programDay && p.zikirIndex == task.zikirIndex }
+                                ?: ZikirProgress(programDay = task.programDay, zikirIndex = task.zikirIndex, count = 0, completedAt = null)
+                        }
+                        val now = System.currentTimeMillis()
+                        lifecycleScope.launch {
+                            bulkTasks.forEach { task ->
+                                dao.put(ZikirProgress(programDay = task.programDay, zikirIndex = task.zikirIndex, count = 1000, completedAt = now))
+                            }
+                        }
+                        bulkDone = bulkTasks.size
+                        bulkConfirm = false
+                    }) { Text("TAMAMLA", color = Emerald, fontWeight = FontWeight.Bold) } },
+                    dismissButton = { TextButton(onClick = { bulkConfirm = false }) { Text("VAZGEÇ") } }
+                )
+                if (bulkDone > 0) AlertDialog(
+                    onDismissRequest = { bulkDone = 0; bulkSnapshot = emptyList() }, containerColor = Cream,
+                    title = { Text("Tamamlandı ✓", color = Emerald, fontWeight = FontWeight.Bold) },
+                    text = { Text("$bulkDone eksik kayıt 1000 olarak işaretlendi.") },
+                    confirmButton = { TextButton(onClick = {
+                        lifecycleScope.launch { bulkSnapshot.forEach { dao.put(it) } }
+                        bulkDone = 0; bulkSnapshot = emptyList()
+                    }) { Text("GERİ AL", color = Emerald, fontWeight = FontWeight.Bold) } },
+                    dismissButton = { TextButton(onClick = { bulkDone = 0; bulkSnapshot = emptyList() }) { Text("KAPAT") } }
+                )
                 if (pendingRestore != null) {
                     AlertDialog(
                         onDismissRequest = { pendingRestore = null },
@@ -1017,7 +1052,8 @@ class MainActivity : ComponentActivity() {
 
 // ───────────────────────── ANA SAYFA ─────────────────────────
 @Composable private fun HomeScreen(day: Int, monthLength: Int, tasks: List<Program.Task>, all: List<ZikirProgress>, dateLabel: String,
-                      onDay: (Int) -> Unit, onStart: (Program.Task) -> Unit, onOpenList: () -> Unit) {
+                      onDay: (Int) -> Unit, onStart: (Program.Task) -> Unit, onOpenList: () -> Unit,
+                      onBulkComplete: () -> Unit) {
     val total = all.sumOf { it.count }
     val missedTasks = (1 until day).sumOf { previousDay ->
         Program.tasksForDay(previousDay, monthLength).count { task ->
@@ -1170,6 +1206,15 @@ class MainActivity : ComponentActivity() {
                     Column(Modifier.weight(1f)) {
                         Text("ÖNCEKİ GÜNLERDEN EKSİK ZİKİR", color = Ink.copy(alpha = .65f), fontSize = 9.sp, fontWeight = FontWeight.Bold)
                         Text("$missedTasks zikir kaydı tamamlanmayı bekliyor", color = Emerald, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                        if (missedTasks > 0) {
+                            Spacer(Modifier.height(7.dp))
+                            Box(
+                                Modifier.clip(RoundedCornerShape(50))
+                                    .background(Emerald)
+                                    .clickable { onBulkComplete() }
+                                    .padding(horizontal = 12.dp, vertical = 5.dp)
+                            ) { Text("TÜMÜNÜ TAMAMLA", color = Cream, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp) }
+                        }
                     }
                     Icon(Icons.Outlined.ChevronRight, contentDescription = "Zikir listesine git", tint = Ink.copy(alpha = .5f), modifier = Modifier.size(20.dp))
                 }
