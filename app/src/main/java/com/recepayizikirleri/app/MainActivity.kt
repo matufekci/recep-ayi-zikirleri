@@ -300,6 +300,13 @@ class MainActivity : ComponentActivity() {
                             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         }
                     }
+                    val nextTask: Program.Task? = run {
+                        val flat = (task.programDay..monthLength).flatMap { d -> Program.tasksForDay(d, monthLength) }
+                        val at = flat.indexOfFirst { it.programDay == task.programDay && it.zikirIndex == task.zikirIndex }
+                        if (at < 0) null
+                        else (at + 1 until flat.size).asSequence().map { flat[it] }
+                            .firstOrNull { nt -> (all.firstOrNull { p -> p.programDay == nt.programDay && p.zikirIndex == nt.zikirIndex }?.count ?: 0) < 1000 }
+                    }
                     Dialog(onDismissRequest = { active = null }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
                         Surface(modifier = Modifier.fillMaxSize(), color = Deep) {
                             Box(Modifier.fillMaxSize().background(Deep)) {
@@ -408,6 +415,18 @@ class MainActivity : ComponentActivity() {
                                     }
                                     Spacer(Modifier.height(12.dp))
                                     Button(onClick = { confirmComplete = true }, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(50.dp), colors = ButtonDefaults.buttonColors(containerColor = GoldSoft, contentColor = Deep)) { Text("ZİKİRİ TAMAMLA", fontWeight = FontWeight.Bold, letterSpacing = 1.sp) }
+                                    if (count >= 1000) nextTask?.let { nxt ->
+                                        Spacer(Modifier.height(10.dp))
+                                        Button(
+                                            onClick = {
+                                                active = nxt
+                                                count = all.firstOrNull { p -> p.programDay == nxt.programDay && p.zikirIndex == nxt.zikirIndex }?.count ?: 0
+                                                undo = emptyList()
+                                            },
+                                            modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(50.dp),
+                                            colors = ButtonDefaults.buttonColors(containerColor = ActionGreen, contentColor = Cream)
+                                        ) { Text("SONRAKİ ZİKİR →", fontWeight = FontWeight.Bold, letterSpacing = 1.sp) }
+                                    }
                                     Spacer(Modifier.height(6.dp))
                                     Text("İlerlemeniz her sayımda otomatik kaydedilir.", color = Cream.copy(alpha = .58f), fontSize = 10.sp)
                                 }

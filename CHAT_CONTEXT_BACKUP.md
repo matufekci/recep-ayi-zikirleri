@@ -476,3 +476,7 @@ Orijinal 8 ekran görseli Arena oturumuna kullanıcı tarafından tekrar yüklen
 - Tasarım onayı: giriş **A** (ana sayfa eksik kartı pill'i) + **onay → tamamla → GERİ AL** akışı; bugün hariç.
 - Uygulama: `bulkTasks = (1 until selectedDay).flatMap(tasksForDay).filter(count<1000)` (içerik kapsamı); HomeScreen'e `onBulkComplete` + kart içinde `TÜMÜNÜ TAMAMLA` pill (missedTasks>0; child clickable, kart navigasyonu korunur); diyaloglar pendingRestore'dan önce: onay (snapshot = eski ZikirProgress listesi, yoksa count0 kaydı) → `lifecycleScope` ile dao.put(1000, now) ×N → `bulkDone=N` başarı diyaloğu → GERİ AL eski kayıtları put eder. `dao.observeAll().collect` sayesinde total/completedDays/missed/bedi/varis otomatik güncellenir; bitiş ekranı tetiklenmez (varis=bugün, kapsanmaz). v1.0.7/code8, balance444/444.
 - Erişim doğrulaması: repo public ✓, Pages ✓, `arena-ai-coding-agent: all` ✓ (kullanıcı ayarı düzeltti).
+
+## SONRAKİ ZİKİR butonu (v1.0.8)
+- İstek: telafide bir zikri bitirince (count>=1000) diğerine geçiş butonu.
+- `nextTask`: active kapsamı, `flat = (task.programDay..monthLength).flatMap(tasksForDay)` → current sonrası ilk `count<1000` görev. Buton `count>=1000 && nextTask!=null` iken ZİKİRİ TAMAMLA'nın altında (ActionGreen/Cream, "SONRAKİ ZİKİR →"): `active=nxt; count=o görevin mevcut sayısı; undo=emptyList()`. `confirmComplete/confirmReset` remember(task) ile otomatik sıfırlanır; focusMode da task değişince sıfırlanır. Odak moduna buton CONMADı (orada sadece✕ var — bilinçli). v1.0.8/code9, balance454/454.
