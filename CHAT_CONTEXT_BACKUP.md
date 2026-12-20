@@ -500,3 +500,8 @@ Orijinal 8 ekran görseli Arena oturumuna kullanıcı tarafından tekrar yüklen
 - İstek: APK'yı kendisi üstüne yükleyip güncelleyebilsin.
 - release.yml: `workflow_dispatch` eklendi; versiyonlu adım `if: startsWith(github.ref,'refs/tags/v')`; yeni "Sync Son Surum" adımı HER koşulda: APK'ları sabit isimle (RecepAyiZikirleri.apk / -ozel.apk) `latest` release'ine `--clobber` yükler, yoksa `--target $GITHUB_SHA` ile oluşturur. Etiket `latest` v* deseni dışında → döngü yok.
 - Sabit linkler: releases/download/latest/RecepAyiZikirleri.apk (+ -ozel). Kullanıcı Edit → sürükle-bırak ile değiştirebilir; her v* yayını da otomatik tazeler.
+
+## APK'yı silmeden güncelleme — Issue akışı
+- İstek: yeni APK yüklerken eskisini elle silmesin. GitHub arayüzünde in-place replace YOK (araştırma:2026'da hâlâ sil+yükle; API/CLI --clobber var).
+- Çözüm `.github/workflows/apk-update.yml`: `issues:opened` → `if: OWNER && body'de user-attachments/assets` → markdown `[ad.apk](user-attachments URL)` eşleşmelerini indir (curl -sL), **PK (zip) magic doğrula**, adında "ozel" varsa `RecepAyiZikirleri-ozel.apk` değilse `RecepAyiZikirleri.apk` olarak ADLANDIR, `gh release upload latest --clobber`, issue'ya ✅ yorum + kapat. Eksik/bozuk dosyada açıklayıcı yorum. permissions contents+issues write; concurrency apk-guncelle.
+- Bilgi: issue eki public repo'da auth'suz indirilebilir; başkasının açtığı konu OWNER olmayan association → işlenmez (güvenlik).
