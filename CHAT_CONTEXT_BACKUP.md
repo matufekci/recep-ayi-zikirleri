@@ -486,3 +486,12 @@ Orijinal 8 ekran görseli Arena oturumuna kullanıcı tarafından tekrar yüklen
 - Ortak kural `nextAfter(cur)` (içerik kapsamı): `endDay = min(monthLength, realToday)`; flat = cur.programDay..endDay görevleri; cur sonrası ilk `count<1000`. **realToday** = `if (initialHijri.month==7) day.coerceIn(1,monthLength) else1` — zincir bugünü asla aşmaz (bugünün TAMAMLA'sı → active=null + bitiş kontrolü eskisi gibi).
 - Kullanım: (a) ZİKİRİ TAMAMLA onayı: isFinished→showFinish; değilse nextAfter → active=nxt, count=nxt'ın kayıtlı sayısı, undo=[]; yoksa active=null. (b) SONRAKİ ZİKİR butonu da artık `nextAfter(task)` (eski: sınırsız next-incomplete → bugünü atlayabiliyordu, aynı hata sınıfı).
 - v1.0.9/code10, balance459/459.
+
+## Önizleme sitesine v1.0.7-9 güncellemeleri (18 Aralık 2026)
+- İstek: siteye eksik güncellemeler eklensin. Kapsam: TÜMÜNÜ TAMAMLA + SONRAKİ ZİKİR + TAMAMLA zinciri → **30 günlük gerçek gün modeli** gerekti.
+- Site modeli: `demo_days` JSON {gün: sayı} (legacy demo_count→days{1:v} göçü), `TODAY=5` ("5 Recep" metniyle tutarlı), `selected` gün (liste satırı `data-day` tıklaması → seç + ana sayfa, onSelect gibi); render: home-name/home-day/home-ring/istatistikler/eksik metni + pill gizleme, ct-day/ct-name/fs-name, ct-next gizleme; bump otomatik bitişi KALDIRDI (uygulamada yok); zincir: finish-ask → isFinished(29&30)→finish, else nextAfter(selected=min(30,TODAY)) → ekranda kal; bulk-ask:1..selected-1 eksikleri1000 + başarı diyaloğunda GERİ AL (ask()’e yes/no label parametresi eklendi).
+- **Delege sırası kritik**: `data-theme → data-day → data-act → data-nav → wt-* → toggle → data-n/ct-tap` — pill data-nav'lı kartın içinde olduğundan data-act ÖNCE yoksa kart navigasyonu yutuyordu (test yakaladı).
+- `#ask` modalı sc-count'tan **#app-level** taşındı (ana sayfadan bulk-ask açılsın diye), z-index200.
+- titleCase Türkçe güvenli (İ→i haritası) — "Ya Rahi̇M" bug'ı düzeldi.
+- HTML: home-name/home-day/ct-day/ct-name/fs-name kimlikleri, `#ct-next` butonu, `#bulk-pill`; CSS: .bulk-pill, button[hidden].
+- Test: /tmp/shot/apptest.mjs yeniden yazıldı — **EXIT0**, zincir/bulk/undo/finish kalitesi dahil; quality: overflow0, broken0, JS0,8 ekran.

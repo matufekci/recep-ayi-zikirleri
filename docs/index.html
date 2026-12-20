@@ -110,11 +110,11 @@
         <div class="arch-wrap">
           <div class="arch">
             <div class="label">Bugünün Zikri</div>
-            <div class="name">Ya Rahman</div>
+            <div class="name" id="home-name">Ya Rahman</div>
             <div class="target">1000 Defa</div>
           </div>
         </div>
-        <div class="pill"><svg><use href="#i-calendar"/></svg> Gün 1 / 30</div>
+        <div class="pill"><svg><use href="#i-calendar"/></svg> <span id="home-day">Gün 5 / 30</span></div>
         <div class="ring">
           <div class="ring-inner">
             <img src="assets/tesbih.webp" data-gk="assets/tesbih_gk.webp" alt="">
@@ -134,7 +134,8 @@
         </div>
         <div class="eksik card" data-nav="sc-list" title="Zikir listesine git">
           <svg class="lead"><use href="#i-clock"/></svg>
-          <span class="tx"><small>ÖNCEKİ GÜNLERDEN EKSİK ZİKİR</small><b id="home-miss">0 zikir kaydı tamamlanmayı bekliyor</b></span>
+          <span class="tx"><small>ÖNCEKİ GÜNLERDEN EKSİK ZİKİR</small><b id="home-miss">0 zikir kaydı tamamlanmayı bekliyor</b>
+          <div class="bulk-pill" id="bulk-pill" data-act="bulk-ask" hidden>TÜMÜNÜ TAMAMLA</div></span>
           <svg class="chev"><use href="#i-chev-right"/></svg>
         </div>
       </div>
@@ -164,8 +165,8 @@
         <button class="c-focus" data-act="focus-on">&#9974; ODAK</button>
       </div>
       <div class="c-head">
-        <div class="c-day">1. GÜN</div>
-        <div class="c-name">Ya Rahman</div>
+        <div class="c-day" id="ct-day">5. GÜN</div>
+        <div class="c-name" id="ct-name">Ya Rahman</div>
         <div class="c-target">1000 ZİKİR HEDEFİ</div>
       </div>
       <div class="c-ringwrap">
@@ -189,6 +190,7 @@
           <button class="cbtn out" data-act="reset">SIFIRLA</button>
         </div>
         <button class="btn-primary wide" data-act="finish-ask">ZİKİRİ TAMAMLA</button>
+        <button class="btn-primary wide" id="ct-next" data-act="next" hidden>SONRAKİ ZİKİR →</button>
         <div class="c-note">İlerlemeniz her sayımda otomatik kaydedilir.</div>
       </div>
     </div>
@@ -198,7 +200,7 @@
         <button class="f-exit" data-act="focus-off" title="Odak modundan çık">&#10005;</button>
       </div>
       <div class="f-mid">
-        <div class="f-name">Ya Rahman</div>
+        <div class="f-name" id="fs-name">Ya Rahman</div>
         <div class="c-ring" id="fs-ring">
           <div class="c-circle">
             <img src="assets/tesbih.webp" data-gk="assets/tesbih_gk.webp" alt="">
@@ -209,16 +211,6 @@
         </div>
       </div>
       <div class="f-hint">Boşluk veya tıklama: +1 &nbsp;·&nbsp; Esc: Çıkış</div>
-    </div>
-    <div class="ask" id="ask">
-      <div class="box">
-        <b id="ask-title">Emin misiniz?</b>
-        <p id="ask-msg"></p>
-        <div class="row">
-          <button class="no" data-act="ask-no">Vazgeç</button>
-          <button class="yes" data-act="ask-yes">Tamam</button>
-        </div>
-      </div>
     </div>
   </div>
 
@@ -325,6 +317,16 @@
     </div>
   </div>
 
+    <div class="ask" id="ask">
+      <div class="box">
+        <b id="ask-title">Emin misiniz?</b>
+        <p id="ask-msg"></p>
+        <div class="row">
+          <button class="no" data-act="ask-no">Vazgeç</button>
+          <button class="yes" data-act="ask-yes">Tamam</button>
+        </div>
+      </div>
+    </div>
 </div>
 
 <script src="app.js"></script>
