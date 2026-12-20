@@ -495,3 +495,8 @@ Orijinal 8 ekran görseli Arena oturumuna kullanıcı tarafından tekrar yüklen
 - titleCase Türkçe güvenli (İ→i haritası) — "Ya Rahi̇M" bug'ı düzeldi.
 - HTML: home-name/home-day/ct-day/ct-name/fs-name kimlikleri, `#ct-next` butonu, `#bulk-pill`; CSS: .bulk-pill, button[hidden].
 - Test: /tmp/shot/apptest.mjs yeniden yazıldı — **EXIT0**, zincir/bulk/undo/finish kalitesi dahil; quality: overflow0, broken0, JS0,8 ekran.
+
+## Güncellenebilir "Son Sürüm" (latest) yayını
+- İstek: APK'yı kendisi üstüne yükleyip güncelleyebilsin.
+- release.yml: `workflow_dispatch` eklendi; versiyonlu adım `if: startsWith(github.ref,'refs/tags/v')`; yeni "Sync Son Surum" adımı HER koşulda: APK'ları sabit isimle (RecepAyiZikirleri.apk / -ozel.apk) `latest` release'ine `--clobber` yükler, yoksa `--target $GITHUB_SHA` ile oluşturur. Etiket `latest` v* deseni dışında → döngü yok.
+- Sabit linkler: releases/download/latest/RecepAyiZikirleri.apk (+ -ozel). Kullanıcı Edit → sürükle-bırak ile değiştirebilir; her v* yayını da otomatik tazeler.
