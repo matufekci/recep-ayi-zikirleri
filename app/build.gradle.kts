@@ -36,6 +36,14 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     signingConfigs {
+        getByName("debug") {
+            // Sabit debug imzası: repo'daki anahtarla her derlemede aynı parmak izi (CI + yerel)
+            storeType = "PKCS12"
+            storeFile = file("debug.p12")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         create("release") {
             // CI ortam değişkenleriyle beslenir; yoksa release, debug imzasıyla derlenir
             val storePath = System.getenv("RELEASE_STORE_FILE")
