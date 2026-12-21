@@ -509,3 +509,7 @@ Orijinal 8 ekran görseli Arena oturumuna kullanıcı tarafından tekrar yüklen
 ## Sabit debug imzası + bildirim günü düzeltmesi
 - **Debug imzası:** `app/debug.p12` (PKCS12, alias androiddebugkey, şifre android, SHA1 9D:A1:D8:59:5B:37:CF:63:0F:CC:27:9C:49:9E:87:27:3D:81:85:24) repo'ya commit edildi; build.gradle.kts `signingConfigs.getByName("debug")` bunu kullanıyor → CI+yerel debug her zaman aynı parmak izi; release'siz ortamda release de bu imzayla imzalanır. Release anahtarı hâlâ CI sırrı. Güvenlik: public repoda debug anahtarı bilinçli (standart OSS uygulaması).
 - **Bildirim dün hatası:** ZikirReminderReceiver `HijriDateProvider.today()` çağırıyordu (offset'siz) — ana ekran `today(hijriOffset)` kullanıyor. Düzeltme: `prefs.getInt("hijri_offset", 0)` geçiliyor (aynı `recep_settings`). isRajab de offset'li tarihten geliyor artık. MainActivity dokunulmadı (denge1847/1847 korunuyor — (459,459) metrik eski sayım).
+
+## v1.0.10 — bildirim offset düzeltmesi
+- Sürüm: versionCode 10→11, versionName 1.0.9→1.0.10 (app/build.gradle.kts).
+- İçerik: NotificationScheduler hijri_offset fix + sabit debug imzası (önceki2 commit). Kullanıcı https .apk linki istedi → release çıkarıldı.
