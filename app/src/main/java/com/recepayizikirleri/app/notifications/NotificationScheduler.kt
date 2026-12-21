@@ -10,9 +10,12 @@ import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.compose.ui.graphics.toArgb
+import com.recepayizikirleri.app.Emerald
 import com.recepayizikirleri.app.HijriDateProvider
 import com.recepayizikirleri.app.MainActivity
 import com.recepayizikirleri.app.Program
+import com.recepayizikirleri.app.R
 import com.recepayizikirleri.app.data.ZikirDatabase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -80,8 +83,24 @@ object NotificationScheduler {
             set(Calendar.HOUR_OF_DAY, hour); set(Calendar.MINUTE, minute); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
             if (timeInMillis <= System.currentTimeMillis()) add(Calendar.DAY_OF_YEAR, 1)
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.timeInMillis, pending)
-        else alarm.set(AlarmManager.RTC_WAKEUP, next.timeInMillis, pending)
+        // Kesin zamanlama: setAndAllowWhileIdle doze'da toplu (batch) teslim eder —
+        // bildirimler aynı pencerede aynı saate düşer. setExactAndAllowWhileIdle saatinde verir.
+        val at = next.timeInMillis
+        val exact = Build.VERSION.SDK_INT < 31 || alarm.canScheduleExactAlarms()
+        try {
+            when {
+                exact && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ->
+                    alarm.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
+                exact -> alarm.setExact(AlarmManager.RTC_WAKEUP, at, pending)
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ->
+                    alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending) // izin henüz verilmedi
+                else -> alarm.set(AlarmManager.RTC_WAKEUP, at, pending)
+            }
+        } catch (e: SecurityException) {
+            // İzin arada iptal edildiyse kesin olmayan yola düş
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
+            else alarm.set(AlarmManager.RTC_WAKEUP, at, pending)
+        }
     }
 
     internal fun scheduleAgain(context: Context, type: Int) {
@@ -105,7 +124,8 @@ object NotificationScheduler {
         val pending = PendingIntent.getActivity(context, 100 + type, Intent(context, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val notification = NotificationCompat.Builder(context, channel)
-            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setColor(Emerald.toArgb())
             .setContentTitle(title).setContentText(body).setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setContentIntent(pending).setAutoCancel(true).build()
         if (Build.VERSION.SDK_INT < 33 || context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
@@ -123,7 +143,8 @@ class ZikirReminderReceiver : BroadcastReceiver() {
             try {
                 val prefs = context.getSharedPreferences("recep_settings", Context.MODE_PRIVATE)
                 val monthLength = prefs.getInt("month_length", 30)
-                val hijriToday = HijriDateProvider.today()
+                // Ana ekrandakiyle AYNI hicrî ayar: günlük bildirim de offset'i uygular (dün değil bugün)
+                val hijriToday = HijriDateProvider.today(prefs.getInt("hijri_offset", 0))
                 val isRajab = hijriToday.month == 7
                 val day = hijriToday.day.coerceIn(1, monthLength)
                 val rows = ZikirDatabase.get(context).dao().getAllSnapshot()
@@ -142,14 +163,15 @@ class ZikirReminderReceiver : BroadcastReceiver() {
                     val body = when (type) {
                         ReminderRules.DAILY -> {
                             val names = Program.tasksForDay(day, monthLength).joinToString(" ve ") { it.name }
-                            "Bugünün zikri $names. 1000 adet zikrinizi çekmeyi unutmayın."
+                            "Bugün '$names' zikrini çekmeyi unutmayın. 🌿"
                         }
                         ReminderRules.INCOMPLETE -> {
                             val tasks = Program.tasksForDay(day, monthLength)
-                            tasks.mapNotNull { task ->
+                            val names = tasks.mapNotNull { task ->
                                 val n = rows.firstOrNull { it.programDay == task.programDay && it.zikirIndex == task.zikirIndex }?.count ?: 0
-                                if (n < 1000) "${task.name}: $n/1000 (kalan ${1000-n})" else null
-                            }.joinToString(" • ")
+                                if (n < 1000) task.name else null
+                            }.joinToString(" ve ")
+                            "Yarım kalan zikiriniz için '$names' zikrini tamamlayın."
                         }
                         else -> previousMissing.joinToString(" • ")
                     }
