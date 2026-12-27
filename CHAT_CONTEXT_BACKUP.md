@@ -542,3 +542,5 @@ Orijinal 8 ekran görseli Arena oturumuna kullanıcı tarafından tekrar yüklen
 - Hızlı ayar için ayrı buton satırı kaldırıldı; `Icons.Filled.Remove` solda, `Icons.Filled.Add` sağda, ortada saat düğmesi. Her iki simge de 15 dk hızlı ayar yapar ve alarmı hemen yeniler.
 - `ReminderTime.hourOptions/minuteOptions` eklendi; eski 15 dk seçenek listesi yerine tam dakika listeleri kullanılır. Testler 24 saat/60 dakika kapsamı, format ve 15 dk gece yarısı adımını doğrular.
 - Sürüm v1.0.13/code 14 yapıldı; CI ve yayın sonrası APK linkleri verilecek.
+- v1.0.13 CI run 52100819462 success; release run 52101424715 success. Release/latest digestleri: standart eedc8db197939582cc7b5fc0acdeeab80d18173efdfb430b8aa373842db99856, ozel a4deb7ea199560aed35d900258547e08d91faf2028848db4be8b9afba54990c5.
+- APK linkleri: releases/download/v1.0.13/RecepAyiZikirleri-v1.0.13.apk ve RecepAyiZikirleri-ozel-v1.0.13.apk. Cihazda saat göstergesinin sol/sağ simgeleri ve saat+dakika listeli UYGULA/VAZGEÇ penceresi kullanıcı tarafından kontrol edilecek.
