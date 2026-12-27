@@ -24,6 +24,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -279,24 +280,11 @@ class MainActivity : ComponentActivity() {
                                 dailyTime = ReminderTime.format(settingsPrefs.getInt("time_daily_hour", 12), settingsPrefs.getInt("time_daily_minute", 0)),
                                 incompleteTime = ReminderTime.format(settingsPrefs.getInt("time_incomplete_hour", 16), settingsPrefs.getInt("time_incomplete_minute", 0)),
                                 previousTime = ReminderTime.format(settingsPrefs.getInt("time_previous_hour", 9), settingsPrefs.getInt("time_previous_minute", 0)),
-                                onSaveTimes = { daily, incomplete, previous ->
-                                    val parsedTimes = listOf(
-                                        "daily" to ReminderTime.parse(daily),
-                                        "incomplete" to ReminderTime.parse(incomplete),
-                                        "previous" to ReminderTime.parse(previous)
-                                    )
-                                    if (parsedTimes.any { it.second == null }) {
-                                        Toast.makeText(this@MainActivity, "Saatleri SS:DD biçiminde girin (ör. 12:30).", Toast.LENGTH_LONG).show()
-                                    } else {
-                                        val editor = settingsPrefs.edit()
-                                        parsedTimes.forEach { (prefix, parsed) ->
-                                            val (hour, minute) = parsed!!
-                                            editor.putInt("time_${prefix}_hour", hour)
-                                                .putInt("time_${prefix}_minute", minute)
-                                        }
-                                        editor.apply()
+                                onSelectTime = { prefix, value ->
+                                    if (saveTime(prefix, value)) {
                                         NotificationScheduler.scheduleAll(this@MainActivity)
                                     }
+                                    value
                                 },
                                 onAdjustTime = { prefix, value, deltaMinutes ->
                                     val adjusted = ReminderTime.adjust(value, deltaMinutes)
@@ -305,7 +293,7 @@ class MainActivity : ComponentActivity() {
                                         NotificationScheduler.scheduleAll(this@MainActivity)
                                         adjusted
                                     } else {
-                                        Toast.makeText(this@MainActivity, "Geçerli bir SS:DD saati girin (ör. 12:30).", Toast.LENGTH_LONG).show()
+                                        Toast.makeText(this@MainActivity, "Saat değiştirilemedi.", Toast.LENGTH_LONG).show()
                                         value
                                     }
                                 },
@@ -1469,7 +1457,7 @@ class MainActivity : ComponentActivity() {
                                        dailyNotify: Boolean, incompleteNotify: Boolean, previousNotify: Boolean,
                                        hijriOffset: Int, onHijriOffset: (Int) -> Unit,
                                        dailyTime: String, incompleteTime: String, previousTime: String,
-                                       onSaveTimes: (String, String, String) -> Unit,
+                                       onSelectTime: (String, String) -> String,
                                        onAdjustTime: (String, String, Int) -> String,
                                        onDailyNotify: (Boolean) -> Unit, onIncompleteNotify: (Boolean) -> Unit, onPreviousNotify: (Boolean) -> Unit,
                                        onShare: () -> Unit,
@@ -1524,7 +1512,7 @@ class MainActivity : ComponentActivity() {
                     Spacer(Modifier.width(8.dp))
                     Text("Hatırlatma Saatleri", color = Deep, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 }
-                Text("Elle SS:DD yazabilir veya −5 / +5 düğmeleriyle 5'er dakika değiştirebilirsiniz. Düğmeler ayarı hemen kaydeder.", color = Ink.copy(alpha = .68f), fontSize = 11.sp)
+                Text("Saati seçmek için dokunun; liste 15 dakikalık aralıklarla açılır. −15 / +15 butonları ayarı hemen kaydeder.", color = Ink.copy(alpha = .68f), fontSize = 11.sp)
                 if (Build.VERSION.SDK_INT >= 31) {
                     val ctx = androidx.compose.ui.platform.LocalContext.current
                     val canExact = remember { ctx.getSystemService(android.app.AlarmManager::class.java).canScheduleExactAlarms() }
@@ -1545,29 +1533,23 @@ class MainActivity : ComponentActivity() {
                 ReminderTimeField(
                     label = "Günün Zikri",
                     value = dailyTimeText,
-                    onValueChange = { dailyTimeText = it },
+                    onSelect = { selected -> dailyTimeText = onSelectTime("daily", selected) },
                     onAdjust = { delta -> dailyTimeText = onAdjustTime("daily", dailyTimeText, delta) }
                 )
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(12.dp))
                 ReminderTimeField(
                     label = "Zikir Hatırlatması",
                     value = incompleteTimeText,
-                    onValueChange = { incompleteTimeText = it },
+                    onSelect = { selected -> incompleteTimeText = onSelectTime("incomplete", selected) },
                     onAdjust = { delta -> incompleteTimeText = onAdjustTime("incomplete", incompleteTimeText, delta) }
                 )
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(12.dp))
                 ReminderTimeField(
                     label = "Eksik Zikirler",
                     value = previousTimeText,
-                    onValueChange = { previousTimeText = it },
+                    onSelect = { selected -> previousTimeText = onSelectTime("previous", selected) },
                     onAdjust = { delta -> previousTimeText = onAdjustTime("previous", previousTimeText, delta) }
                 )
-                Spacer(Modifier.height(12.dp))
-                Button(onClick = { onSaveTimes(dailyTimeText, incompleteTimeText, previousTimeText) },
-                    modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(50.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = ActionGreen)) {
-                    Text("SAATLERİ KAYDET", fontWeight = FontWeight.Bold)
-                }
             }
         }
         Spacer(Modifier.height(16.dp))
@@ -1688,37 +1670,118 @@ class MainActivity : ComponentActivity() {
 @Composable private fun ReminderTimeField(
     label: String,
     value: String,
-    onValueChange: (String) -> Unit,
+    onSelect: (String) -> Unit,
     onAdjust: (Int) -> Unit
 ) {
+    var showTimeList by remember { mutableStateOf(false) }
+    val options = remember(value) { ReminderTime.options(value) }
+    val listState = rememberLazyListState()
+    LaunchedEffect(showTimeList, value) {
+        if (showTimeList) {
+            val selectedIndex = options.indexOf(value).coerceAtLeast(0)
+            listState.scrollToItem(selectedIndex)
+        }
+    }
+
     Column(Modifier.fillMaxWidth()) {
-        OutlinedTextField(
-            value = value,
-            onValueChange = onValueChange,
-            label = { Text(label) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
-        )
         Row(
-            Modifier.fillMaxWidth().padding(top = 4.dp),
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                label,
+                color = Ink,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 13.sp,
+                modifier = Modifier.weight(1f)
+            )
+            OutlinedButton(
+                onClick = { showTimeList = true },
+                modifier = Modifier.width(112.dp).height(44.dp),
+                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
+            ) {
+                Text(value, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.width(3.dp))
+                Icon(
+                    Icons.Outlined.KeyboardArrowDown,
+                    contentDescription = null,
+                    tint = ActionGreen,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+        }
+        Row(
+            Modifier.fillMaxWidth().padding(top = 6.dp),
             horizontalArrangement = Arrangement.End
         ) {
             OutlinedButton(
-                onClick = { onAdjust(-5) },
-                modifier = Modifier.width(82.dp).height(40.dp),
+                onClick = { onAdjust(-ReminderTime.STEP_MINUTES) },
+                modifier = Modifier.width(88.dp).height(40.dp),
                 contentPadding = PaddingValues(0.dp)
             ) {
-                Text("− 5 dk", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                Text("− 15 dk", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
             }
             Spacer(Modifier.width(8.dp))
             OutlinedButton(
-                onClick = { onAdjust(5) },
-                modifier = Modifier.width(82.dp).height(40.dp),
+                onClick = { onAdjust(ReminderTime.STEP_MINUTES) },
+                modifier = Modifier.width(88.dp).height(40.dp),
                 contentPadding = PaddingValues(0.dp)
             ) {
-                Text("+ 5 dk", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                Text("+ 15 dk", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
             }
         }
+    }
+
+    if (showTimeList) {
+        AlertDialog(
+            onDismissRequest = { showTimeList = false },
+            containerColor = CardCream,
+            title = { Text("$label saati", color = Deep, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(Modifier.fillMaxWidth()) {
+                    Text(
+                        "15 dakikalık aralıklarla bir saat seçin",
+                        color = Ink.copy(alpha = .68f),
+                        fontSize = 11.sp
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp)
+                    ) {
+                        items(options) { option ->
+                            val selected = option == value
+                            Row(
+                                Modifier.fillMaxWidth()
+                                    .background(if (selected) ActionGreen.copy(alpha = .12f) else Color.Transparent)
+                                    .clickable {
+                                        onSelect(option)
+                                        showTimeList = false
+                                    }
+                                    .padding(horizontal = 14.dp, vertical = 11.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    option,
+                                    color = if (selected) ActionGreen else Ink,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                                    fontSize = 14.sp,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                if (selected) {
+                                    Text("✓", color = ActionGreen, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showTimeList = false }) {
+                    Text("KAPAT", color = ActionGreen, fontWeight = FontWeight.Bold)
+                }
+            }
+        )
     }
 }
 

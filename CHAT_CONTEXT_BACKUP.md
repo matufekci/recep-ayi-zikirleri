@@ -526,3 +526,10 @@ Orijinal 8 ekran görseli Arena oturumuna kullanıcı tarafından tekrar yüklen
 - v1.0.11 tag 8e76233; release assets: standart SHA-256 2756bf3c084b65ed51725d52b070d245bd67aa941f0bae83ff79f7631c86404c, ozel SHA-256 6215fe852cf1d28b0dd0caa27abf7f779c250a312d6603c51f100f2ac2cc8184. `latest` assets aynı digest değerleriyle tazelendi.
 - Kullanıcıya teslim edilecek linkler: releases/download/v1.0.11/RecepAyiZikirleri-v1.0.11.apk ve RecepAyiZikirleri-ozel-v1.0.11.apk; sabit latest linkleri de aynı dosyaları gösterir.
 - Cihaz kontrolü: tercih yoksa ana ekran ve bildirim aynı Hicrî günü kullanmalı; üç saat alanında manuel SS:DD ve −5/+5 dk butonları denenmeli. Gerçek cihaz testi kullanıcıya aittir.
+
+## Bildirim saati seçim arayüzü — manuel giriş kaldırıldı
+- Kullanıcı manuel bildirim saati ayarını kaldırmayı, saate dokununca ekranda liste açılmasını ve ±5 yerine ±15 dk butonları istemedi.
+- `ReminderTimeField`: OutlinedTextField ve SAATLERİ KAYDET kaldırıldı; saat değeri tıklanabilir düğme oldu. Tıklanınca 15 dakikalık aralıklarla scrollable AlertDialog listesi açılır, seçili saat işaretlenir ve liste seçili konuma kaydırılır.
+- `ReminderTime.options`: 96 standart 15 dk seçeneği üretir; eski kaydı 15'e bölünmeyen saat korunup listeye eklenir. `STEP_MINUTES=15`; ±15 butonları ve gece yarısı dönüşü test edildi.
+- Liste seçimi ve ±15 butonları ilgili tercihi hemen kaydeder, NotificationScheduler.scheduleAll çağrılır. Manuel SS:DD giriş callback'i ve toplu kaydet akışı kaldırıldı.
+- Sürüm v1.0.12/code 13 yapıldı; CI ve cihaz kontrol listesi takip edilecek.
