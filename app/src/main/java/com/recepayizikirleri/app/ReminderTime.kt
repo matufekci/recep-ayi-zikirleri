@@ -21,24 +21,11 @@ object ReminderTime {
         return String.format(Locale.US, "%02d:%02d", hour, minute)
     }
 
-    /**
-     * 15 dakikalık seçim listesini üretir. Eski kaydı 15'e tam bölünmeyen bir
-     * değerse mevcut saati de koruyup listeye ekler.
-     */
-    fun options(current: String? = null): List<String> {
-        val values = (0 until MINUTES_PER_DAY step STEP_MINUTES).map { minutes ->
-            format(minutes / 60, minutes % 60)
-        }.toMutableList()
-        val currentParts = current?.let(::parse)
-        if (currentParts != null) {
-            val currentValue = format(currentParts.first, currentParts.second)
-            if (!values.contains(currentValue)) values += currentValue
-        }
-        return values.sortedBy { value ->
-            val (hour, minute) = parse(value)!!
-            hour * 60 + minute
-        }
-    }
+    /** Seçim penceresindeki saat listesi: 00–23. */
+    fun hourOptions(): List<String> = (0..23).map { String.format(Locale.US, "%02d", it) }
+
+    /** Seçim penceresindeki dakika listesi: 00–59; böylece 1 dakika hassasiyet sağlanır. */
+    fun minuteOptions(): List<String> = (0..59).map { String.format(Locale.US, "%02d", it) }
 
     /** Verilen saati deltaMinutes kadar kaydırır; gece yarısında başa döner. */
     fun adjust(value: String, deltaMinutes: Int): String? {

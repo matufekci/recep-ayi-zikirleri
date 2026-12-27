@@ -535,3 +535,10 @@ Orijinal 8 ekran görseli Arena oturumuna kullanıcı tarafından tekrar yüklen
 - Sürüm v1.0.12/code 13 yapıldı; CI ve cihaz kontrol listesi takip edilecek.
 - v1.0.12 CI run 52073740608 success; release run 52074339447 success. Release/latest digestleri: standart 28d163068e5764324be7878eac9a2b85f733f8538e9a330b63d4abc8864c1cab, ozel b69fb5d03d9e729c7ed501ef4c3fc13ace230e992fc82791395baabc97157bea.
 - Teslim linkleri: releases/download/v1.0.12/RecepAyiZikirleri-v1.0.12.apk ve RecepAyiZikirleri-ozel-v1.0.12.apk. Cihazda saat düğmesine dokununca listenin açılması, seçim ve ±15 dk kaydı kullanıcı tarafından doğrulanacak.
+
+## Saat göstergesi çevresine artı/eksi + 1 dakikalık hassas seçim
+- Kullanıcı ayrı ±15 buton satırını kaldırmayı, artı/eksinin saat göstergesinin soluna/sağına alınmasını ve 5/15 dk dışında dakika dakika hassas ayar istemedi. Tasarım ilk önce anlatıldı; kullanıcı en hassas/kolay çözümü seçti.
+- Seçilen sistem: ortadaki saat göstergesine dokununca `AlertDialog` içinde yan yana **Saat (00–23)** ve **Dakika (00–59)** scrollable listeleri; seçilen değer üstte gösterilir, UYGULA ile kaydedilir, VAZGEÇ ile iptal edilir.
+- Hızlı ayar için ayrı buton satırı kaldırıldı; `Icons.Filled.Remove` solda, `Icons.Filled.Add` sağda, ortada saat düğmesi. Her iki simge de 15 dk hızlı ayar yapar ve alarmı hemen yeniler.
+- `ReminderTime.hourOptions/minuteOptions` eklendi; eski 15 dk seçenek listesi yerine tam dakika listeleri kullanılır. Testler 24 saat/60 dakika kapsamı, format ve 15 dk gece yarısı adımını doğrular.
+- Sürüm v1.0.13/code 14 yapıldı; CI ve yayın sonrası APK linkleri verilecek.

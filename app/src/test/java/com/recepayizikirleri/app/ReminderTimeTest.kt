@@ -2,7 +2,6 @@ package com.recepayizikirleri.app
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ReminderTimeTest {
@@ -15,27 +14,23 @@ class ReminderTimeTest {
         assertNull(ReminderTime.parse("saat 12:30"))
     }
 
-    @Test fun listContainsFifteenMinuteChoices() {
-        val options = ReminderTime.options()
-        assertEquals(96, options.size)
-        assertEquals("00:00", options.first())
-        assertEquals("00:15", options[1])
-        assertEquals("23:45", options.last())
-        assertTrue(options.contains("12:30"))
+    @Test fun preciseSelectionListsCoverEveryHourAndMinute() {
+        val hours = ReminderTime.hourOptions()
+        val minutes = ReminderTime.minuteOptions()
+        assertEquals(24, hours.size)
+        assertEquals("00", hours.first())
+        assertEquals("23", hours.last())
+        assertEquals(60, minutes.size)
+        assertEquals("00", minutes.first())
+        assertEquals("59", minutes.last())
     }
 
-    @Test fun listKeepsAnOlderNonQuarterHourValue() {
-        val options = ReminderTime.options("12:07")
-        assertEquals(97, options.size)
-        assertTrue(options.contains("12:07"))
-        assertTrue(options.contains("12:00"))
-        assertTrue(options.contains("12:15"))
-    }
-
-    @Test fun buttonsMoveInFifteenMinuteSteps() {
+    @Test fun quickButtonsMoveInFifteenMinuteSteps() {
         assertEquals("12:45", ReminderTime.adjust("12:30", 15))
         assertEquals("12:15", ReminderTime.adjust("12:30", -15))
         assertEquals("12:30", ReminderTime.adjust("12:30", 0))
+        assertEquals("12:07", ReminderTime.format(12, 7))
+        assertEquals("12:22", ReminderTime.adjust("12:07", 15))
     }
 
     @Test fun adjustmentWrapsAtMidnight() {
