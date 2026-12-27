@@ -1,7 +1,7 @@
 name: Android CI and APK
 on:
   push:
-    branches: [ main, 'feature/**' ]
+    branches: [ main, 'feature/**', 'arena/**' ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
@@ -28,11 +28,55 @@ jobs:
       - name: Install Android SDK packages
         run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
       - name: Run unit tests
-        run: gradle testDebugUnitTest --stacktrace --info
+        run: |
+          set -o pipefail
+          gradle test --stacktrace 2>&1 | tee gradle-test.log || {
+            grep -E "^e: |error: " gradle-test.log | head -7 | while IFS= read -r line; do echo "::error::${line}"; done
+            grep -E "What went wrong|Execution failed for task" -A 3 gradle-test.log | head -6 | while IFS= read -r line; do echo "::error::${line}"; done
+            exit 1
+          }
       - name: Build debug APK
-        run: gradle assembleDebug
+        run: |
+          set -o pipefail
+          gradle assembleDebug 2>&1 | tee gradle-build.log || {
+            grep -E "^e: |error: " gradle-build.log | head -7 | while IFS= read -r line; do echo "::error::${line}"; done
+            grep -E "What went wrong|Execution failed for task" -A 3 gradle-build.log | head -6 | while IFS= read -r line; do echo "::error::${line}"; done
+            exit 1
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: recep-ayi-zikirleri-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: |
+            app/build/outputs/apk/standard/debug/app-standard-debug.apk
+            app/build/outputs/apk/ozel/debug/app-ozel-debug.apk
+          if-no-files-found: error
+      - name: Prepare release keystore
+        env:
+          KS_B64: ${{ secrets.RELEASE_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            printf '%s' "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.p12"
+            echo "RELEASE_STORE_FILE=$RUNNER_TEMP/release.p12" >> "$GITHUB_ENV"
+            echo "Release keystore hazır — release APK özel imzayla derlenecek."
+          else
+            echo "::notice::RELEASE_KEYSTORE_B64 tanımlı değil; release APK debug imzasıyla derleniyor (kurulum çalışır, güncelleme imzası stabil olmaz)."
+          fi
+      - name: Build release APK
+        env:
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          set -o pipefail
+          gradle assembleRelease --stacktrace 2>&1 | tee gradle-release.log || {
+            grep -E "^e: |error: " gradle-release.log | head -7 | while IFS= read -r line; do echo "::error::${line}"; done
+            grep -E "What went wrong|Execution failed for task" -A 3 gradle-release.log | head -6 | while IFS= read -r line; do echo "::error::${line}"; done
+            exit 1
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: recep-ayi-zikirleri-release-apk
+          path: |
+            app/build/outputs/apk/standard/release/app-standard-release.apk
+            app/build/outputs/apk/ozel/release/app-ozel-release.apk
           if-no-files-found: error

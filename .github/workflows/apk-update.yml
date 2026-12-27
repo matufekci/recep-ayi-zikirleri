@@ -1,0 +1,58 @@
+name: APK Güncelle (Issue ile)
+on:
+  issues:
+    types: [opened]
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: apk-guncelle
+  cancel-in-progress: false
+jobs:
+  update:
+    # Yalnız depo sahibi + açıklamada APK eki olan konular
+    if: github.event.issue.author_association == 'OWNER' && contains(github.event.issue.body, 'user-attachments/assets')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Indir ve Son Surum'e yukle
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+          BODY: ${{ github.event.issue.body }}
+        run: |
+          set -euo pipefail
+          mkdir -p up && cd up
+          printf '%s\n' "$BODY" > body.md
+          mapfile -t lines < <(grep -oE '\[[^]]+\.apk\]\(https://github\.com/user-attachments/assets/[0-9a-f-]+\)' body.md || true)
+          if [ "${#lines[@]}" -eq 0 ]; then
+            gh issue comment "$ISSUE" --body "APK bağlantısı bulunamadı. Dosyayı açıklamanın içine **sürükleyip bırakın** (metin bağlantısı olarak eklenir) ve konuyu yeniden açın."
+            exit 0
+          fi
+          declare -A seen
+          for line in "${lines[@]}"; do
+            fname=$(sed -E 's/^\[([^]]+)\].*/\1/' <<<"$line")
+            url=$(sed -E 's/.*\((https[^)]+)\).*/\1/' <<<"$line")
+            target="RecepAyiZikirleri.apk"
+            case "$fname" in
+              *ozel*|*Ozel*|*OZEL*|*Özel*|*ÖZEL*) target="RecepAyiZikirleri-ozel.apk" ;;
+            esac
+            echo "İndiriliyor: $fname -> $target"
+            curl -sSL --max-time 300 -o raw.bin "$url" || { echo "İndirme hatası: $url"; continue; }
+            if [ "$(head -c2 raw.bin)" != "PK" ]; then
+              echo "APK değil, atlanıyor: $fname"
+              continue
+            fi
+            cp raw.bin "$target"
+            seen["$target"]=1
+          done
+          if [ "${#seen[@]}" -eq 0 ]; then
+            gh issue comment "$ISSUE" --body "⚠️ Dosya doğrulanamadı — APK olarak indirilemedi. Lütfen dosyayı konuya tekrar ekleyin."
+            exit 0
+          fi
+          uploads=("${!seen[@]}")
+          gh release view latest >/dev/null 2>&1 || \
+            gh release create latest --title "Son Sürüm — Güncellenebilir" \
+              --notes "Sabit linkli son APK'lar. Yeni APK yüklemek için: konu (issue) açın, dosyayı açıklamaya sürükleyin — sistem otomatik günceller."
+          gh release upload latest "${uploads[@]}" --clobber
+          gh issue comment "$ISSUE" --body "✅ Güncellendi: ${uploads[*]} — linkler aynı kaldı, yeni dosya yayında."
+          gh issue close "$ISSUE"

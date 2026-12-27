@@ -1,0 +1,23 @@
+*.iml
+.gradle/
+local.properties
+.idea/
+.DS_Store
+/build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# İmzalama anahtarları asla commit edilmez
+*.jks
+*.p12
+*.keystore
+keystore/
+
+# Geçici önizleme dosyaları
+icon_preview.png
+.qa/
+
+# Sabit debug imzası (public repo — bilinçli istisna)
+!app/debug.p12
