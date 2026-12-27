@@ -522,3 +522,7 @@ Orijinal 8 ekran görseli Arena oturumuna kullanıcı tarafından tekrar yüklen
 - Ayarlar ekranındaki üç SS:DD alanı korundu; her alanda −5 dk/+5 dk butonları eklendi. Butonlar ilgili tercihi ve alarmı hemen günceller; manuel giriş için SAATLERİ KAYDET korunur.
 - Cihaz testi kullanıcı tarafından yapılacak; CI test/derleme sonucu ayrıca doğrulanacak.
 - İlk CI doğrulaması: run 52070957353 — unit tests, debug APK ve release APK success. Manuel kaydetme atomic doğrulamaya çevrildi ve sürüm v1.0.11/code 12 yapıldı; yeni CI ve etiket yayını takip edilecek.
+- Son CI: run 52071562541 success (unit tests + debug/release APK). Yayın CI: run 52072053765 success.
+- v1.0.11 tag 8e76233; release assets: standart SHA-256 2756bf3c084b65ed51725d52b070d245bd67aa941f0bae83ff79f7631c86404c, ozel SHA-256 6215fe852cf1d28b0dd0caa27abf7f779c250a312d6603c51f100f2ac2cc8184. `latest` assets aynı digest değerleriyle tazelendi.
+- Kullanıcıya teslim edilecek linkler: releases/download/v1.0.11/RecepAyiZikirleri-v1.0.11.apk ve RecepAyiZikirleri-ozel-v1.0.11.apk; sabit latest linkleri de aynı dosyaları gösterir.
+- Cihaz kontrolü: tercih yoksa ana ekran ve bildirim aynı Hicrî günü kullanmalı; üç saat alanında manuel SS:DD ve −5/+5 dk butonları denenmeli. Gerçek cihaz testi kullanıcıya aittir.
