@@ -2,6 +2,7 @@ package com.recepayizikirleri.app.data
 
 import android.content.Context
 import android.net.Uri
+import com.recepayizikirleri.app.HijriDateProvider
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -33,7 +34,7 @@ object BackupManager {
             .put("notifyDaily", prefs.getBoolean("notify_daily", true))
             .put("notifyIncomplete", prefs.getBoolean("notify_incomplete", true))
             .put("notifyPrevious", prefs.getBoolean("notify_previous", true))
-            .put("hijriOffset", prefs.getInt("hijri_offset", 0))
+            .put("hijriOffset", prefs.getInt("hijri_offset", HijriDateProvider.DEFAULT_OFFSET_DAYS))
             .put("themeId", prefs.getInt("theme_id", 0))
             .put("dailyHour", prefs.getInt("time_daily_hour", 12))
             .put("dailyMinute", prefs.getInt("time_daily_minute", 0))
@@ -73,7 +74,8 @@ object BackupManager {
         val settings = root.optJSONObject("settings")
         val restoredMonthLength = settings?.optInt("monthLength", 30) ?: 30
         require(restoredMonthLength == 29 || restoredMonthLength == 30) { "Yedekte geçersiz Recep ayı uzunluğu var." }
-        val offset = settings?.optInt("hijriOffset", 0) ?: 0
+        val offset = settings?.optInt("hijriOffset", HijriDateProvider.DEFAULT_OFFSET_DAYS)
+            ?: HijriDateProvider.DEFAULT_OFFSET_DAYS
         require(offset in -2..2) { "Yedekte geçersiz Hicrî tarih düzeltmesi var." }
         fun validTime(hour: Int, minute: Int) = hour in 0..23 && minute in 0..59
         require(validTime(settings?.optInt("dailyHour", 12) ?: 12, settings?.optInt("dailyMinute", 0) ?: 0)) { "Günlük bildirim saati geçersiz." }

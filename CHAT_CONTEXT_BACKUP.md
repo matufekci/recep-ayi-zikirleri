@@ -513,3 +513,11 @@ Orijinal 8 ekran görseli Arena oturumuna kullanıcı tarafından tekrar yüklen
 ## v1.0.10 — bildirim offset düzeltmesi
 - Sürüm: versionCode 10→11, versionName 1.0.9→1.0.10 (app/build.gradle.kts).
 - İçerik: NotificationScheduler hijri_offset fix + sabit debug imzası (önceki2 commit). Kullanıcı https .apk linki istedi → release çıkarıldı.
+
+## 2026-12-15 — Bildirim günü ve 5 dakikalık saat kontrolleri
+- Kullanıcı v1.0.10 sonrası günlük bildirimin hâlâ bir önceki günün zikrini gösterdiğini bildirdi; ayrıca manuel saat girişini koruyup 5'er dakikalık butonlarla ayarlama istedi.
+- Kök neden: MainActivity tercih yoksa `hijri_offset=+1` varsayıyordu, NotificationScheduler ise `0` varsayıyordu. Önceki düzeltme offset okumasına rağmen bu varsayılan farkını gidermemişti.
+- `HijriDateProvider.DEFAULT_OFFSET_DAYS=1` ortak varsayılan yapıldı; ana ekran, bildirim alıcısı, yedek dışa/içe aktarma ve geri yükleme aynı değeri kullanır. `today()` varsayılanı da ortak değere bağlandı.
+- `ReminderTime` Android'den bağımsız saat doğrulama/5 dk ayarlama mantığı eklendi; `ReminderTimeTest` manuel geçerlilik, ±5 dk ve gece yarısı sınırı testlerini içerir.
+- Ayarlar ekranındaki üç SS:DD alanı korundu; her alanda −5 dk/+5 dk butonları eklendi. Butonlar ilgili tercihi ve alarmı hemen günceller; manuel giriş için SAATLERİ KAYDET korunur.
+- Cihaz testi kullanıcı tarafından yapılacak; CI test/derleme sonucu ayrıca doğrulanacak.

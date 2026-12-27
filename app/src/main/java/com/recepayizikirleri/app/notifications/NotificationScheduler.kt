@@ -143,8 +143,11 @@ class ZikirReminderReceiver : BroadcastReceiver() {
             try {
                 val prefs = context.getSharedPreferences("recep_settings", Context.MODE_PRIVATE)
                 val monthLength = prefs.getInt("month_length", 30)
-                // Ana ekrandakiyle AYNI hicrî ayar: günlük bildirim de offset'i uygular (dün değil bugün)
-                val hijriToday = HijriDateProvider.today(prefs.getInt("hijri_offset", 0))
+                // Ana ekranla aynı offset ve aynı varsayılan kullanılır. Özellikle
+                // tercih henüz kaydedilmemiş yeni kurulumlarda +1/-0 farkı oluşmaz.
+                val hijriToday = HijriDateProvider.today(
+                    prefs.getInt("hijri_offset", HijriDateProvider.DEFAULT_OFFSET_DAYS)
+                )
                 val isRajab = hijriToday.month == 7
                 val day = hijriToday.day.coerceIn(1, monthLength)
                 val rows = ZikirDatabase.get(context).dao().getAllSnapshot()

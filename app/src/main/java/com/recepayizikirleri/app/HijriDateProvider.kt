@@ -8,12 +8,16 @@ data class HijriDate(val day: Int, val month: Int, val year: Int, val monthName:
 }
 
 object HijriDateProvider {
+    // İlk kurulumda ana ekran bu değeri kullanır. Bildirim ve yedekleme de aynı
+    // varsayılanı paylaşmalıdır; aksi halde bildirim bir gün geriden gelir.
+    const val DEFAULT_OFFSET_DAYS = 1
+
     private val months = listOf(
         "Muharrem", "Safer", "Rebiülevvel", "Rebiülahir", "Cemaziyelevvel", "Cemaziyelahir",
         "Recep", "Şaban", "Ramazan", "Şevval", "Zilkade", "Zilhicce"
     )
 
-    fun today(offsetDays: Int = 0): HijriDate {
+    fun today(offsetDays: Int = DEFAULT_OFFSET_DAYS): HijriDate {
         val calendar = IslamicCalendar()
         calendar.timeInMillis = System.currentTimeMillis()
         calendar.add(Calendar.DAY_OF_MONTH, offsetDays.coerceIn(-2, 2))

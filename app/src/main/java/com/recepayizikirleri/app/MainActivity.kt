@@ -111,6 +111,19 @@ internal var GoldMetal by mutableStateOf(Brush.linearGradient(
     listOf(Color(0xFFF9EDC0), Color(0xFFE9C87C), Color(0xFFCBA44E), Color(0xFFF2DCA6), Color(0xFFD8B56D))
 ))
 
+private fun saveReminderTime(
+    prefs: android.content.SharedPreferences,
+    prefix: String,
+    value: String
+): Boolean {
+    val (hour, minute) = ReminderTime.parse(value) ?: return false
+    prefs.edit()
+        .putInt("time_${prefix}_hour", hour)
+        .putInt("time_${prefix}_minute", minute)
+        .apply()
+    return true
+}
+
 internal fun applyTheme(id: Int, activity: MainActivity? = null) {
     // Özel sürüm: yeşil (Zümrüt) kapalı — her koşulda Gül Kurusu uygulanır
     val t = if (RecepApplication.ozelEdition) 2 else id
@@ -157,12 +170,15 @@ class MainActivity : ComponentActivity() {
             MaterialTheme(colorScheme = lightColorScheme(primary = Emerald, secondary = Gold, background = Cream, surface = Cream)) {
                 var tab by remember { mutableIntStateOf(0) }
                 val settingsPrefs = getSharedPreferences("recep_settings", MODE_PRIVATE)
+                val saveTime: (String, String) -> Boolean = { prefix, value ->
+                    saveReminderTime(settingsPrefs, prefix, value)
+                }
                 // Android ICU'nun yerel Hicrî hesabı Türkiye'de kullanılan takvimden bu tarihte
                 // bir gün geride kalabildiği için ilk kurulum varsayılanı +1 gündür.
                 // Kullanıcının önceki seçtiği düzeltme değeri aynen korunur.
                 var hijriOffset by remember {
                     mutableIntStateOf(
-                        if (settingsPrefs.contains("hijri_offset")) settingsPrefs.getInt("hijri_offset", 1) else 1
+                        settingsPrefs.getInt("hijri_offset", HijriDateProvider.DEFAULT_OFFSET_DAYS)
                     )
                 }
                 val initialHijri = remember(hijriOffset) { HijriDateProvider.today(hijriOffset) }
@@ -264,18 +280,27 @@ class MainActivity : ComponentActivity() {
                                 incompleteTime = "%02d:%02d".format(settingsPrefs.getInt("time_incomplete_hour", 16), settingsPrefs.getInt("time_incomplete_minute", 0)),
                                 previousTime = "%02d:%02d".format(settingsPrefs.getInt("time_previous_hour", 9), settingsPrefs.getInt("time_previous_minute", 0)),
                                 onSaveTimes = { daily, incomplete, previous ->
-                                    fun saveTime(prefix: String, value: String): Boolean {
-                                        val parts = value.split(":")
-                                        val hour = parts.getOrNull(0)?.trim()?.toIntOrNull()
-                                        val minute = parts.getOrNull(1)?.trim()?.toIntOrNull()
-                                        return if (hour != null && minute != null && hour in 0..23 && minute in 0..59) {
-                                            settingsPrefs.edit().putInt("time_${prefix}_hour", hour).putInt("time_${prefix}_minute", minute).apply()
-                                            true
-                                        } else false
+                                    val allValid = listOf(
+                                        saveTime("daily", daily),
+                                        saveTime("incomplete", incomplete),
+                                        saveTime("previous", previous)
+                                    ).all { it }
+                                    if (!allValid) {
+                                        Toast.makeText(this@MainActivity, "Saatleri SS:DD biçiminde girin (ör. 12:30).", Toast.LENGTH_LONG).show()
+                                    } else {
+                                        NotificationScheduler.scheduleAll(this@MainActivity)
                                     }
-                                    val allValid = listOf(saveTime("daily", daily), saveTime("incomplete", incomplete), saveTime("previous", previous)).all { it }
-                                    if (!allValid) Toast.makeText(this@MainActivity, "Saatleri SS:DD biçiminde girin (ör. 12:30).", Toast.LENGTH_LONG).show()
-                                    NotificationScheduler.scheduleAll(this@MainActivity)
+                                },
+                                onAdjustTime = { prefix, value, deltaMinutes ->
+                                    val adjusted = ReminderTime.adjust(value, deltaMinutes)
+                                    if (adjusted != null && saveTime(prefix, adjusted)) {
+                                        // Düğmeyle değişen saat hemen alarm programına da yazılır.
+                                        NotificationScheduler.scheduleAll(this@MainActivity)
+                                        adjusted
+                                    } else {
+                                        Toast.makeText(this@MainActivity, "Geçerli bir SS:DD saati girin (ör. 12:30).", Toast.LENGTH_LONG).show()
+                                        value
+                                    }
                                 },
                                 onDailyNotify = { dailyNotify = it; settingsPrefs.edit().putBoolean("notify_daily", it).apply(); NotificationScheduler.scheduleAll(this@MainActivity) },
                                 onIncompleteNotify = { incompleteNotify = it; settingsPrefs.edit().putBoolean("notify_incomplete", it).apply(); NotificationScheduler.scheduleAll(this@MainActivity) },
@@ -515,7 +540,9 @@ class MainActivity : ComponentActivity() {
                                          .onSuccess {
                                             val restoredPrefs = getSharedPreferences("recep_settings", MODE_PRIVATE)
                                             monthLength = restoredPrefs.getInt("month_length", 30)
-                                            hijriOffset = restoredPrefs.getInt("hijri_offset", 0)
+                                            hijriOffset = restoredPrefs.getInt(
+                                                "hijri_offset", HijriDateProvider.DEFAULT_OFFSET_DAYS
+                                            )
                                             selectedDay = selectedDay.coerceIn(1, monthLength)
                                             dailyNotify = restoredPrefs.getBoolean("notify_daily", true)
                                             incompleteNotify = restoredPrefs.getBoolean("notify_incomplete", true)
@@ -1436,6 +1463,7 @@ class MainActivity : ComponentActivity() {
                                        hijriOffset: Int, onHijriOffset: (Int) -> Unit,
                                        dailyTime: String, incompleteTime: String, previousTime: String,
                                        onSaveTimes: (String, String, String) -> Unit,
+                                       onAdjustTime: (String, String, Int) -> String,
                                        onDailyNotify: (Boolean) -> Unit, onIncompleteNotify: (Boolean) -> Unit, onPreviousNotify: (Boolean) -> Unit,
                                        onShare: () -> Unit,
                                        themeId: Int, onThemeChange: (Int) -> Unit) {
@@ -1489,7 +1517,7 @@ class MainActivity : ComponentActivity() {
                     Spacer(Modifier.width(8.dp))
                     Text("Hatırlatma Saatleri", color = Deep, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 }
-                Text("Her alan, karşılığı olan bildirimin saatini ayarlar. SS:DD (ör. 12:30).", color = Ink.copy(alpha = .68f), fontSize = 11.sp)
+                Text("Elle SS:DD yazabilir veya −5 / +5 düğmeleriyle 5'er dakika değiştirebilirsiniz. Düğmeler ayarı hemen kaydeder.", color = Ink.copy(alpha = .68f), fontSize = 11.sp)
                 if (Build.VERSION.SDK_INT >= 31) {
                     val ctx = androidx.compose.ui.platform.LocalContext.current
                     val canExact = remember { ctx.getSystemService(android.app.AlarmManager::class.java).canScheduleExactAlarms() }
@@ -1507,11 +1535,26 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 Spacer(Modifier.height(10.dp))
-                OutlinedTextField(value = dailyTimeText, onValueChange = { dailyTimeText = it }, label = { Text("Günün Zikri") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                ReminderTimeField(
+                    label = "Günün Zikri",
+                    value = dailyTimeText,
+                    onValueChange = { dailyTimeText = it },
+                    onAdjust = { delta -> dailyTimeText = onAdjustTime("daily", dailyTimeText, delta) }
+                )
                 Spacer(Modifier.height(8.dp))
-                OutlinedTextField(value = incompleteTimeText, onValueChange = { incompleteTimeText = it }, label = { Text("Zikir Hatırlatması") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                ReminderTimeField(
+                    label = "Zikir Hatırlatması",
+                    value = incompleteTimeText,
+                    onValueChange = { incompleteTimeText = it },
+                    onAdjust = { delta -> incompleteTimeText = onAdjustTime("incomplete", incompleteTimeText, delta) }
+                )
                 Spacer(Modifier.height(8.dp))
-                OutlinedTextField(value = previousTimeText, onValueChange = { previousTimeText = it }, label = { Text("Eksik Zikirler") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                ReminderTimeField(
+                    label = "Eksik Zikirler",
+                    value = previousTimeText,
+                    onValueChange = { previousTimeText = it },
+                    onAdjust = { delta -> previousTimeText = onAdjustTime("previous", previousTimeText, delta) }
+                )
                 Spacer(Modifier.height(12.dp))
                 Button(onClick = { onSaveTimes(dailyTimeText, incompleteTimeText, previousTimeText) },
                     modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(50.dp),
@@ -1632,6 +1675,43 @@ class MainActivity : ComponentActivity() {
             },
             confirmButton = { TextButton(onClick = { showAbout = false }) { Text("TAMAM", color = Emerald, fontWeight = FontWeight.Bold) } }
         )
+    }
+}
+
+@Composable private fun ReminderTimeField(
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    onAdjust: (Int) -> Unit
+) {
+    Column(Modifier.fillMaxWidth()) {
+        OutlinedTextField(
+            value = value,
+            onValueChange = onValueChange,
+            label = { Text(label) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Row(
+            Modifier.fillMaxWidth().padding(top = 4.dp),
+            horizontalArrangement = Arrangement.End
+        ) {
+            OutlinedButton(
+                onClick = { onAdjust(-5) },
+                modifier = Modifier.width(82.dp).height(40.dp),
+                contentPadding = PaddingValues(0.dp)
+            ) {
+                Text("− 5 dk", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            }
+            Spacer(Modifier.width(8.dp))
+            OutlinedButton(
+                onClick = { onAdjust(5) },
+                modifier = Modifier.width(82.dp).height(40.dp),
+                contentPadding = PaddingValues(0.dp)
+            ) {
+                Text("+ 5 dk", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            }
+        }
     }
 }
 
