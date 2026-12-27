@@ -276,18 +276,25 @@ class MainActivity : ComponentActivity() {
                                 onImport = { importBackup.launch(arrayOf("application/json", "text/*", "*/*")) },
                                 dailyNotify = dailyNotify, incompleteNotify = incompleteNotify, previousNotify = previousNotify,
                                 hijriOffset = hijriOffset, onHijriOffset = { hijriOffset = it; settingsPrefs.edit().putInt("hijri_offset", it).apply(); NotificationScheduler.scheduleAll(this@MainActivity) },
-                                dailyTime = "%02d:%02d".format(settingsPrefs.getInt("time_daily_hour", 12), settingsPrefs.getInt("time_daily_minute", 0)),
-                                incompleteTime = "%02d:%02d".format(settingsPrefs.getInt("time_incomplete_hour", 16), settingsPrefs.getInt("time_incomplete_minute", 0)),
-                                previousTime = "%02d:%02d".format(settingsPrefs.getInt("time_previous_hour", 9), settingsPrefs.getInt("time_previous_minute", 0)),
+                                dailyTime = ReminderTime.format(settingsPrefs.getInt("time_daily_hour", 12), settingsPrefs.getInt("time_daily_minute", 0)),
+                                incompleteTime = ReminderTime.format(settingsPrefs.getInt("time_incomplete_hour", 16), settingsPrefs.getInt("time_incomplete_minute", 0)),
+                                previousTime = ReminderTime.format(settingsPrefs.getInt("time_previous_hour", 9), settingsPrefs.getInt("time_previous_minute", 0)),
                                 onSaveTimes = { daily, incomplete, previous ->
-                                    val allValid = listOf(
-                                        saveTime("daily", daily),
-                                        saveTime("incomplete", incomplete),
-                                        saveTime("previous", previous)
-                                    ).all { it }
-                                    if (!allValid) {
+                                    val parsedTimes = listOf(
+                                        "daily" to ReminderTime.parse(daily),
+                                        "incomplete" to ReminderTime.parse(incomplete),
+                                        "previous" to ReminderTime.parse(previous)
+                                    )
+                                    if (parsedTimes.any { it.second == null }) {
                                         Toast.makeText(this@MainActivity, "Saatleri SS:DD biçiminde girin (ör. 12:30).", Toast.LENGTH_LONG).show()
                                     } else {
+                                        val editor = settingsPrefs.edit()
+                                        parsedTimes.forEach { (prefix, parsed) ->
+                                            val (hour, minute) = parsed!!
+                                            editor.putInt("time_${prefix}_hour", hour)
+                                                .putInt("time_${prefix}_minute", minute)
+                                        }
+                                        editor.apply()
                                         NotificationScheduler.scheduleAll(this@MainActivity)
                                     }
                                 },

@@ -521,3 +521,4 @@ Orijinal 8 ekran görseli Arena oturumuna kullanıcı tarafından tekrar yüklen
 - `ReminderTime` Android'den bağımsız saat doğrulama/5 dk ayarlama mantığı eklendi; `ReminderTimeTest` manuel geçerlilik, ±5 dk ve gece yarısı sınırı testlerini içerir.
 - Ayarlar ekranındaki üç SS:DD alanı korundu; her alanda −5 dk/+5 dk butonları eklendi. Butonlar ilgili tercihi ve alarmı hemen günceller; manuel giriş için SAATLERİ KAYDET korunur.
 - Cihaz testi kullanıcı tarafından yapılacak; CI test/derleme sonucu ayrıca doğrulanacak.
+- İlk CI doğrulaması: run 52070957353 — unit tests, debug APK ve release APK success. Manuel kaydetme atomic doğrulamaya çevrildi ve sürüm v1.0.11/code 12 yapıldı; yeni CI ve etiket yayını takip edilecek.
