@@ -533,3 +533,5 @@ Orijinal 8 ekran görseli Arena oturumuna kullanıcı tarafından tekrar yüklen
 - `ReminderTime.options`: 96 standart 15 dk seçeneği üretir; eski kaydı 15'e bölünmeyen saat korunup listeye eklenir. `STEP_MINUTES=15`; ±15 butonları ve gece yarısı dönüşü test edildi.
 - Liste seçimi ve ±15 butonları ilgili tercihi hemen kaydeder, NotificationScheduler.scheduleAll çağrılır. Manuel SS:DD giriş callback'i ve toplu kaydet akışı kaldırıldı.
 - Sürüm v1.0.12/code 13 yapıldı; CI ve cihaz kontrol listesi takip edilecek.
+- v1.0.12 CI run 52073740608 success; release run 52074339447 success. Release/latest digestleri: standart 28d163068e5764324be7878eac9a2b85f733f8538e9a330b63d4abc8864c1cab, ozel b69fb5d03d9e729c7ed501ef4c3fc13ace230e992fc82791395baabc97157bea.
+- Teslim linkleri: releases/download/v1.0.12/RecepAyiZikirleri-v1.0.12.apk ve RecepAyiZikirleri-ozel-v1.0.12.apk. Cihazda saat düğmesine dokununca listenin açılması, seçim ve ±15 dk kaydı kullanıcı tarafından doğrulanacak.
